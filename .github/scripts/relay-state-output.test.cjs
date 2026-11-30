@@ -1,4 +1,4 @@
-const assert = require("node:assert/strict");
+﻿const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const { mkdtempSync, readFileSync, rmSync, existsSync } = require("node:fs");
 const { tmpdir } = require("node:os");
@@ -47,7 +47,7 @@ function runStep(stdout, exitCode = 0) {
 
 for (const prefix of [
   "",
-  "• Refreshing Cloudflare State Store credentials\n✓ Refreshing Cloudflare State Store credentials\n",
+  "â€¢ Refreshing Cloudflare State Store credentials\nâœ“ Refreshing Cloudflare State Store credentials\n",
 ]) {
   test(`extracts tracing config ${prefix ? "after progress output" : "from plain JSON"}`, () => {
     const result = runStep(prefix + json);
@@ -55,9 +55,9 @@ for (const prefix of [
     assert.equal(result.stdout, "::add-mask::fixture-token\n");
     assert.equal(
       result.envFile,
-      "T3CODE_RELAY_CLIENT_OTLP_TRACES_URL=https://example.invalid/traces\n" +
-        "T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET=fixture-dataset\n" +
-        "T3CODE_RELAY_CLIENT_OTLP_TRACES_TOKEN=fixture-token\n",
+      "SUBJECT_RELAY_CLIENT_OTLP_TRACES_URL=https://example.invalid/traces\n" +
+        "SUBJECT_RELAY_CLIENT_OTLP_TRACES_DATASET=fixture-dataset\n" +
+        "SUBJECT_RELAY_CLIENT_OTLP_TRACES_TOKEN=fixture-token\n",
     );
   });
 }

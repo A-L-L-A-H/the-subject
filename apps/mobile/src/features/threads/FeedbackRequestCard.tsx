@@ -9,16 +9,16 @@ import {
   type FeedbackRequestItem,
   feedbackTraceLines,
   feedbackTraceSummary,
-} from "@t3tools/client-runtime/feedback-request";
+} from "@thesubject/client-runtime/feedback-request";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@thesubject/client-runtime/state/runtime";
 import type {
   AgentFeedbackPreview,
   EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 import { Pressable, View, type ColorValue } from "react-native";

@@ -4,8 +4,8 @@ import type {
   EnvironmentId,
   ScopedThreadRef,
   SnapShotSource,
-} from "@t3tools/contracts";
-import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
+} from "@thesubject/contracts";
+import { formatAttachmentSize } from "@thesubject/client-runtime/state/attachments";
 import { T, useGT, useMessages } from "gt-react";
 import {
   CircleAlertIcon,

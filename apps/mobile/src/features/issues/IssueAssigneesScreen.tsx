@@ -8,9 +8,9 @@ import {
   issuePicksFor,
   issueWriteAfterPicks,
   noIssuePicks,
-} from "@t3tools/client-runtime/issue-selection";
-import { isSelected, toggleSelection } from "@t3tools/client-runtime/pull-request-selection";
-import type { IssueAssigneeCandidate } from "@t3tools/contracts";
+} from "@thesubject/client-runtime/issue-selection";
+import { isSelected, toggleSelection } from "@thesubject/client-runtime/pull-request-selection";
+import type { IssueAssigneeCandidate } from "@thesubject/contracts";
 import { msg, useGT } from "gt-react-native";
 import { useEffect, useState } from "react";
 

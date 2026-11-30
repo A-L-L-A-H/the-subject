@@ -25,7 +25,7 @@ import {
   type UsageSummary,
   type WorkflowRunsSnapshot,
   WS_METHODS,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";

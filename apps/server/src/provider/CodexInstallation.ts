@@ -1,13 +1,13 @@
-// @effect-diagnostics nodeBuiltinImport:off - Effect has no incremental digest.
+﻿// @effect-diagnostics nodeBuiltinImport:off - Effect has no incremental digest.
 import {
   ProviderDriverKind,
   type ProviderInstallState,
   type ServerProviderCompatibilityAdvisory,
-} from "@t3tools/contracts";
-import { cliArchiveTarCommand, parseChecksums } from "@t3tools/shared/cliRelease";
-import { compareSemverVersions } from "@t3tools/shared/semver";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { resolveCommandPath, resolveSpawnCommand } from "@t3tools/shared/shell";
+} from "@thesubject/contracts";
+import { cliArchiveTarCommand, parseChecksums } from "@thesubject/shared/cliRelease";
+import { compareSemverVersions } from "@thesubject/shared/semver";
+import * as HostProcess from "@thesubject/shared/HostProcess";
+import { resolveCommandPath, resolveSpawnCommand } from "@thesubject/shared/shell";
 import * as Clock from "effect/Clock";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -169,7 +169,7 @@ interface CodexInstallationService {
 export class CodexInstallation extends Context.Service<
   CodexInstallation,
   CodexInstallationService
->()("t3/provider/CodexInstallation") {
+>()("subject/provider/CodexInstallation") {
   static readonly layer = Layer.effect(
     CodexInstallation,
     Effect.gen(function* () {

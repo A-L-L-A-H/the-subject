@@ -1,4 +1,4 @@
-import * as Cause from "effect/Cause";
+﻿import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
@@ -143,7 +143,7 @@ function coalesce(jobs: ReadonlyArray<Job>): Array<Unit> {
 }
 
 const CurrentWorker = Context.Reference<number | undefined>(
-  "t3/ProviderCommitBatch/CurrentWorker",
+  "subject/ProviderCommitBatch/CurrentWorker",
   {
     defaultValue: () => undefined,
   },

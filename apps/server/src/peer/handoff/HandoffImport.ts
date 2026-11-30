@@ -1,10 +1,10 @@
-import { OrchestratorMcpFailure } from "@t3tools/contracts";
+﻿import { OrchestratorMcpFailure } from "@thesubject/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@thesubject/shared/HostProcess";
 
 import { deletePendingAttachment } from "../../assets/AttachmentUpload.ts";
 import {
@@ -36,7 +36,7 @@ export class HandoffImport extends Context.Service<
       };
     }) => Effect.Effect<ThreadImportService.ImportedWorkspace, OrchestratorMcpFailure>;
   }
->()("t3/peer/handoff/HandoffImport") {}
+>()("subject/peer/handoff/HandoffImport") {}
 
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;

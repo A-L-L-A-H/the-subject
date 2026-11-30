@@ -3,9 +3,9 @@ import {
   connectionCatalogDisplayUrl,
   hasRelayRoute,
   type EnvironmentPresentation as BaseEnvironmentPresentation,
-} from "@t3tools/client-runtime/connection";
-import { Discovery } from "@t3tools/client-runtime/relay";
-import type { EnvironmentId } from "@t3tools/contracts";
+} from "@thesubject/client-runtime/connection";
+import { Discovery } from "@thesubject/client-runtime/relay";
+import type { EnvironmentId } from "@thesubject/contracts";
 import * as Option from "effect/Option";
 import { useState } from "react";
 

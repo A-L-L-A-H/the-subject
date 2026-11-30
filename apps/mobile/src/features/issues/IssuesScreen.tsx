@@ -9,9 +9,9 @@ import {
   createIssuePageRereader,
   type EnvironmentIssueEntry,
   type HeldIssuePage,
-} from "@t3tools/client-runtime/issue-list";
-import { issueTrackerDetailText } from "@t3tools/client-runtime/state/issue-trackers";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+} from "@thesubject/client-runtime/issue-list";
+import { issueTrackerDetailText } from "@thesubject/client-runtime/state/issue-trackers";
+import { squashAtomCommandFailure } from "@thesubject/client-runtime/state/runtime";
 import type {
   EnvironmentId,
   IssueInvolvement,
@@ -19,7 +19,7 @@ import type {
   IssueListInput,
   IssueListSort,
   IssueListState,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { use, useEffect, useRef, useState, type ReactNode } from "react";

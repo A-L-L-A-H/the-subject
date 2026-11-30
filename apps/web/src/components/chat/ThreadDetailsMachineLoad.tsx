@@ -3,7 +3,7 @@ import {
   type EnvironmentId,
   type HostPressureLevel,
   worstHostPressureLevel,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import { useGT } from "gt-react";
 import { useState } from "react";
 

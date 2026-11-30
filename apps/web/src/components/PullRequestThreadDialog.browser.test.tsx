@@ -1,4 +1,4 @@
-import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef, scopeThreadRef } from "@thesubject/client-runtime/environment";
 import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
@@ -7,7 +7,7 @@ import {
   type GitResolvePullRequestResult,
   ProjectId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useRef, useState } from "react";

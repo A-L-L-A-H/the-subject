@@ -1,4 +1,4 @@
-import * as Context from "effect/Context";
+﻿import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -39,7 +39,7 @@ export class WorkspacePreviewRevisions extends Context.Service<
     /** Records a file the page requested, found or not, as part of the page. */
     readonly observe: (document: PreviewDocument, relativePath: string) => Effect.Effect<void>;
   }
->()("t3/assets/WorkspacePreviewRevisions") {}
+>()("subject/assets/WorkspacePreviewRevisions") {}
 
 const make = Effect.gen(function* () {
   const path = yield* Path.Path;

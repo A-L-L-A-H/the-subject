@@ -1,4 +1,4 @@
-import * as Effect from "effect/Effect";
+﻿import * as Effect from "effect/Effect";
 import { msg } from "gt-react";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -16,15 +16,15 @@ import {
   EnvironmentHttpUnauthorizedError,
   EnvironmentId,
   WS_METHODS,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import {
   type RelayEnvironmentLinkResponse,
   type RelayManagedEndpointProviderKind,
-} from "@t3tools/contracts/relay";
-import { EnvironmentRegistry, EnvironmentSupervisor } from "@t3tools/client-runtime/connection";
-import { request, runStream } from "@t3tools/client-runtime/rpc";
-import { ManagedRelay, relayRequestFailureDetail } from "@t3tools/client-runtime/relay";
-import { executeConnectedEnvironmentHttpRequest } from "@t3tools/client-runtime/state/environmentHttpAuth";
+} from "@thesubject/contracts/relay";
+import { EnvironmentRegistry, EnvironmentSupervisor } from "@thesubject/client-runtime/connection";
+import { request, runStream } from "@thesubject/client-runtime/rpc";
+import { ManagedRelay, relayRequestFailureDetail } from "@thesubject/client-runtime/relay";
+import { executeConnectedEnvironmentHttpRequest } from "@thesubject/client-runtime/state/environmentHttpAuth";
 
 import { m } from "../i18n/messages";
 import { resolveCloudPublicConfig } from "./publicConfig";
@@ -398,7 +398,7 @@ export const linkEnvironmentToCloud: (input: {
   const configuredRelayUrl = relayUrl();
   if (!configuredRelayUrl) {
     return yield* new CloudEnvironmentLinkError({
-      message: m(msg("{name} is not configured.", { name: "T3CODE_RELAY_URL" })),
+      message: m(msg("{name} is not configured.", { name: "SUBJECT_RELAY_URL" })),
     });
   }
   const managedTunnelsEnabled = (input.mode ?? "managed") === "managed";

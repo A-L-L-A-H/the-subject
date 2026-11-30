@@ -4,8 +4,8 @@
  *
  * @module provider-fx/client
  */
-import { ProviderDriverKind } from "@t3tools/contracts";
-import { defineProviderClient } from "@t3tools/provider-core/client";
+import { ProviderDriverKind } from "@thesubject/contracts";
+import { defineProviderClient } from "@thesubject/provider-core/client";
 
 import { FxSettings } from "./settings.ts";
 

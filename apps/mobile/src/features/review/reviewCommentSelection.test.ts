@@ -1,7 +1,7 @@
 import { decodeOptions, mFallback } from "gt-react-native";
 import { describe, expect, it } from "vite-plus/test";
-import { upgradeLegacyContextMessage } from "@t3tools/shared/composerContextLegacy";
-import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
+import { upgradeLegacyContextMessage } from "@thesubject/shared/composerContextLegacy";
+import { formatComposerContextReference } from "@thesubject/shared/composerContextReferences";
 
 import { pullRequestComposerContext } from "../../lib/composerContext";
 

@@ -1,9 +1,9 @@
 import type { Element, Root } from "hast";
 import { toHtml } from "hast-util-to-html";
 import { describe, expect, it } from "vite-plus/test";
-import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
-import { searchableMessageSegments } from "@t3tools/shared/threadFindText";
-import { extractMarkdownLinkHrefs, isMarkdownFileLinkLabel } from "@t3tools/shared/markdownLinks";
+import { serializeComposerFileLink } from "@thesubject/shared/composerTrigger";
+import { searchableMessageSegments } from "@thesubject/shared/threadFindText";
+import { extractMarkdownLinkHrefs, isMarkdownFileLinkLabel } from "@thesubject/shared/markdownLinks";
 
 import {
   decodeMarkdownLinkEscapes,

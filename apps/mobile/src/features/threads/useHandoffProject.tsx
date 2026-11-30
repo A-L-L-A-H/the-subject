@@ -1,5 +1,5 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
-import { getCloneDirectoryName } from "@t3tools/client-runtime/operations/projects";
+import { getCloneDirectoryName } from "@thesubject/client-runtime/operations/projects";
 import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
@@ -7,8 +7,8 @@ import {
   type ProjectId,
   type ScopedThreadRef,
   type TurnItemId,
-} from "@t3tools/contracts";
-import { withoutRemoteUrlCredentials } from "@t3tools/shared/cloneUrl";
+} from "@thesubject/contracts";
+import { withoutRemoteUrlCredentials } from "@thesubject/shared/cloneUrl";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 

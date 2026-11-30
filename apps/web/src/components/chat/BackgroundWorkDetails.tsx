@@ -4,10 +4,10 @@ import {
   type OrchestrationV2RemoteTaskChild,
   type ScopedThreadRef,
   type ThreadId,
-} from "@t3tools/contracts";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { ThreadStructure } from "@t3tools/client-runtime/state/shell";
-import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
+} from "@thesubject/contracts";
+import { scopeThreadRef } from "@thesubject/client-runtime/environment";
+import type { ThreadStructure } from "@thesubject/client-runtime/state/shell";
+import { backgroundWorkHoldsCompletion } from "@thesubject/shared/orchestrationV2PendingBackgroundWork";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 

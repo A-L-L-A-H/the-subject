@@ -1,5 +1,5 @@
-import { markdownParagraphLines, topLevelIndentedCodeLines } from "@t3tools/shared/markdownChunks";
-import { markdownLinkDestinationScanner } from "@t3tools/shared/markdownLinks";
+import { markdownParagraphLines, topLevelIndentedCodeLines } from "@thesubject/shared/markdownChunks";
+import { markdownLinkDestinationScanner } from "@thesubject/shared/markdownLinks";
 import * as Effect from "effect/Effect";
 import { Atom } from "effect/reactivity";
 import { GITHUB_EMOJI_ALIASES } from "./githubEmojiAliases.ts";

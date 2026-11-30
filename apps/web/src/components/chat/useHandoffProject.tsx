@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@thesubject/contracts";
 import { useGT } from "gt-react";
 import { useState } from "react";
 
