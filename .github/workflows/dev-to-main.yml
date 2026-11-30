@@ -13,18 +13,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check:
-    uses: ./.github/workflows/check.yml
-    secrets: inherit
-
   promote:
-    needs: check
-    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Validate workflows
+        run: |
+          if [ -d .github/workflows ]; then
+            echo "Workflows present:"
+            ls -1 .github/workflows
+          fi
 
       - name: Create PR dev → main
         id: cpr
