@@ -6,13 +6,13 @@ import {
   type UsageAccessRequest,
   type UsageSummary,
   type UsageSummaryInput,
-} from "@t3tools/contracts";
-import { refreshUsage, usageSummaryInput } from "@t3tools/client-runtime/state/usage";
+} from "@thesubject/contracts";
+import { refreshUsage, usageSummaryInput } from "@thesubject/client-runtime/state/usage";
 import {
   resolveUsageAccess,
   unansweredUsageAccessRequests,
-} from "@t3tools/client-runtime/state/usage-access";
-import { mergeUsage, type EnvironmentUsage, type MergedUsage } from "@t3tools/shared/usageMerge";
+} from "@thesubject/client-runtime/state/usage-access";
+import { mergeUsage, type EnvironmentUsage, type MergedUsage } from "@thesubject/shared/usageMerge";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { msg, useMessages } from "gt-react-native";
 import { use, useCallback, useMemo } from "react";

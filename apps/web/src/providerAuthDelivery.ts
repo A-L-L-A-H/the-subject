@@ -1,5 +1,5 @@
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { readCodexAuthDelivery } from "@t3tools/shared/codexAuthHandoff";
+import { runAtomCommand } from "@thesubject/client-runtime/state/runtime";
+import { readCodexAuthDelivery } from "@thesubject/shared/codexAuthHandoff";
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-react";
 

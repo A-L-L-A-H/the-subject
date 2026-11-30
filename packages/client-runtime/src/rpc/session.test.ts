@@ -9,8 +9,8 @@ import {
   WS_METHODS,
   UsageLimitSourceId,
   CALM_HOST_PRESSURE,
-} from "@t3tools/contracts";
-import { splitSocketFrame } from "@t3tools/shared/socketFrameParts";
+} from "@thesubject/contracts";
+import { splitSocketFrame } from "@thesubject/shared/socketFrameParts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";

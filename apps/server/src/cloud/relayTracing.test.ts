@@ -1,7 +1,7 @@
 import { assert, it, vi } from "@effect/vitest";
-import type { ManagedPolicyDocument } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as RelayTracing from "@t3tools/shared/relayTracing";
+import type { ManagedPolicyDocument } from "@thesubject/contracts";
+import * as HostProcess from "@thesubject/shared/HostProcess";
+import * as RelayTracing from "@thesubject/shared/relayTracing";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

@@ -1,4 +1,4 @@
-import * as Context from "effect/Context";
+﻿import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type * as Scope from "effect/Scope";
@@ -10,7 +10,7 @@ export class ThreadViewers extends Context.Service<
     readonly view: (threadId: string) => Effect.Effect<void, never, Scope.Scope>;
     readonly isViewed: (threadId: string) => boolean;
   }
->()("t3/orchestration-v2/ThreadViewers") {}
+>()("subject/orchestration-v2/ThreadViewers") {}
 
 export const layer = Layer.sync(ThreadViewers, () => {
   const viewers = new Map<string, number>();

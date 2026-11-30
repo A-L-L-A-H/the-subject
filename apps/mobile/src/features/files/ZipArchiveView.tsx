@@ -1,20 +1,20 @@
 import { FilePasswordPrompt } from "./FilePasswordPrompt";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
+import { errorDisplayMessage } from "@thesubject/client-runtime/errors";
+import { formatAttachmentSize } from "@thesubject/client-runtime/state/attachments";
 import {
   ARCHIVE_ENTRY_MAX_BYTES,
   ARCHIVE_MAX_BYTES,
   boundedZip,
-} from "@t3tools/client-runtime/zip/bounded-zip";
-import { isZipError } from "@t3tools/client-runtime/zip/error";
-import { zipErrorText } from "@t3tools/client-runtime/zip/error-messages";
-import type { EnvironmentId } from "@t3tools/contracts";
-import { filePreviewDelimiter, parseDelimitedPreview } from "@t3tools/shared/delimitedPreview";
+} from "@thesubject/client-runtime/zip/bounded-zip";
+import { isZipError } from "@thesubject/client-runtime/zip/error";
+import { zipErrorText } from "@thesubject/client-runtime/zip/error-messages";
+import type { EnvironmentId } from "@thesubject/contracts";
+import { filePreviewDelimiter, parseDelimitedPreview } from "@thesubject/shared/delimitedPreview";
 import {
   decodeFilePreviewText,
   filePreviewKind,
   hostPreviewMimeTypeFromExtension,
-} from "@t3tools/shared/filePreview";
+} from "@thesubject/shared/filePreview";
 import { LegendList } from "@legendapp/list/react-native";
 import * as Schema from "effect/Schema";
 import { fetch } from "expo/fetch";

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Standalone issue trackers as Settings manages them: one credential per tracker account in the
  * secret store, and the per-project binding that puts an account's scope beside the project's
  * git-host issues. A tracker's first account predates accounts and has no id; each added one
@@ -19,11 +19,11 @@ import {
   type IssueTrackerConnectInput,
   type IssueTrackerConnection,
   type IssueTrackerConnectionList,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import type {
   IssueTrackerCredential,
   StandaloneIssueTrackerApi,
-} from "@t3tools/source-control-core/server/IssueTracker";
+} from "@thesubject/source-control-core/server/IssueTracker";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as IssueTrackerBindings from "../persistence/IssueTrackerBindings.ts";
@@ -54,7 +54,7 @@ export class IssueTrackerConnections extends Context.Service<
       input: IssueTrackerBindProjectInput,
     ) => Effect.Effect<void, IssueTrackerConnectionError>;
   }
->()("t3/issue/IssueTrackerConnections") {}
+>()("subject/issue/IssueTrackerConnections") {}
 
 const make = Effect.gen(function* () {
   const registry = yield* IssueTrackerRegistry.IssueTrackerRegistry;

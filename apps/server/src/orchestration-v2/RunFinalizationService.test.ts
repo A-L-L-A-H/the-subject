@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+﻿import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import {
   CheckpointRef,
@@ -9,7 +9,7 @@ import {
   type OrchestrationV2ThreadShell,
   type Project,
   type RepositoryIdentity,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -51,7 +51,7 @@ const finalizationLayer = (
     ordinalWithinScope: 1,
     appRunOrdinal: null,
     status: "ready" as const,
-    ref: CheckpointRef.make(`refs/t3/test/${repositoryScopeId}`),
+    ref: CheckpointRef.make(`refs/subject/test/${repositoryScopeId}`),
   });
   return RunFinalization.layer.pipe(
     Layer.provide(

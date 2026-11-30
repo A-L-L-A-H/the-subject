@@ -3,8 +3,8 @@ import {
   type ArchivedSnapshotEntry,
   createArchivedThreadSnapshotsAtomFamily,
   makeArchivedThreadsEnvironmentKey,
-} from "@t3tools/client-runtime/state/threads";
-import type { EnvironmentId } from "@t3tools/contracts";
+} from "@thesubject/client-runtime/state/threads";
+import type { EnvironmentId } from "@thesubject/contracts";
 import { useMemo } from "react";
 
 import { appAtomRegistry } from "../../state/atom-registry";

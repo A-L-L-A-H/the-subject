@@ -1,4 +1,4 @@
-// Issues and pull requests for workflows: the same trackers and hosts the app's own Issues and
+﻿// Issues and pull requests for workflows: the same trackers and hosts the app's own Issues and
 // Pull requests pages read, through the project's credentials. A step names a project the way
 // an agent step does, by id or by folder.
 import {
@@ -17,7 +17,7 @@ import {
   ProjectId,
   TrimmedNonEmptyString,
   WorkflowReferenceKind,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -319,7 +319,7 @@ export class WorkflowForge extends Context.Service<
       ) => Effect.Effect<void, WorkflowForgeError>;
     };
   }
->()("t3/workflows/WorkflowForge") {}
+>()("subject/workflows/WorkflowForge") {}
 
 const failed =
   (what: string) =>

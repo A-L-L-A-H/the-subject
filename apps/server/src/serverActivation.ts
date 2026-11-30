@@ -1,4 +1,4 @@
-import * as Context from "effect/Context";
+﻿import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import type * as Fiber from "effect/Fiber";
@@ -6,7 +6,7 @@ import type * as Scope from "effect/Scope";
 import * as Tracer from "effect/Tracer";
 
 export class ServerActivation extends Context.Reference<Effect.Effect<void> | undefined>(
-  "t3/serverActivation",
+  "subject/serverActivation",
   { defaultValue: () => undefined },
 ) {}
 

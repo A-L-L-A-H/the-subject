@@ -1,4 +1,4 @@
-import type { IssueCommentAudience } from "@t3tools/contracts";
+import type { IssueCommentAudience } from "@thesubject/contracts";
 import { useGT } from "gt-react-native";
 import { useRef, useState } from "react";
 import { Platform, View } from "react-native";

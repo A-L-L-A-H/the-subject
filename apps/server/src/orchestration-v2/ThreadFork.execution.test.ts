@@ -1,4 +1,4 @@
-import { assert, it } from "@effect/vitest";
+﻿import { assert, it } from "@effect/vitest";
 import {
   CheckpointId,
   CheckpointRef,
@@ -18,7 +18,7 @@ import {
   ScheduledTaskId,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -33,7 +33,7 @@ import * as EventSink from "./EventSink.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
-import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@thesubject/provider-core/server/ProviderAdapter";
 
 const forkCases = (
   [
@@ -915,7 +915,7 @@ it.effect("resolves an explicit checkpoint fork to its source run", () =>
             parentCheckpointId: null,
             ordinalWithinScope: 1,
             appRunOrdinal: 1,
-            ref: CheckpointRef.make("refs/t3/checkpoint-fork/1"),
+            ref: CheckpointRef.make("refs/subject/checkpoint-fork/1"),
             status: "ready",
             files: [],
             capturedAt: now,

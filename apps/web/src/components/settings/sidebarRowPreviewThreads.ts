@@ -1,4 +1,4 @@
-import { presentThreadShell, type EnvironmentProject } from "@t3tools/client-runtime/state/models";
+import { presentThreadShell, type EnvironmentProject } from "@thesubject/client-runtime/state/models";
 import {
   type EnvironmentId,
   IssueTrackerKind,
@@ -8,7 +8,7 @@ import {
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import * as DateTime from "effect/DateTime";
 import { msg } from "gt-react";
 

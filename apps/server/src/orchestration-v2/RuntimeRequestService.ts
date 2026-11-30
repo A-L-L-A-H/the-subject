@@ -1,10 +1,10 @@
-import {
+﻿import {
   ProviderApprovalDecision,
   ProviderSessionId,
   ProviderUserInputAnswers,
   RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@thesubject/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -62,7 +62,7 @@ export interface RuntimeRequestServiceV2Shape {
 export class RuntimeRequestServiceV2 extends Context.Service<
   RuntimeRequestServiceV2,
   RuntimeRequestServiceV2Shape
->()("t3/orchestration-v2/RuntimeRequestService/RuntimeRequestServiceV2") {}
+>()("subject/orchestration-v2/RuntimeRequestService/RuntimeRequestServiceV2") {}
 
 export const layer: Layer.Layer<
   RuntimeRequestServiceV2,
