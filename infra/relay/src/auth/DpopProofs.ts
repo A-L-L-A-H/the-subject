@@ -35,7 +35,7 @@ export const DpopProofFailureCode = Schema.Union([
 ]);
 export type DpopProofFailureCode = typeof DpopProofFailureCode.Type;
 
-export class DpopProofRejected extends Schema.TaggedError<DpopProofRejected>()(
+export class DpopProofRejected extends Schema.TaggedError<DpopProofRejected, { readonly brand: unique symbol }>()(
   "DpopProofRejected",
   {
     code: DpopProofFailureCode,
