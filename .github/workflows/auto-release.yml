@@ -19,16 +19,18 @@ permissions:
   contents: write
   pull-requests: write
 
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
+
 jobs:
-  version:
+  release:
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.tag.outputs.version }}
-      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Resolve next version
         id: tag
         run: |
@@ -50,48 +52,34 @@ jobs:
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
           echo "Releasing v$version"
 
-  release:
-    needs: version
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - name: Create tag
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag "${{ needs.version.outputs.tag }}"
-          git push origin "${{ needs.version.outputs.tag }}"
+          git tag "${{ steps.tag.outputs.tag }}"
+          git push origin "${{ steps.tag.outputs.tag }}"
 
       - name: Changelog
-        id: changelog
         run: |
-          prev="$(git describe --tags --abbrev=0 "${{ needs.version.outputs.tag }}^" 2>/dev/null || echo '')"
+          prev="$(git describe --tags --abbrev=0 "${{ steps.tag.outputs.tag }}^" 2>/dev/null || echo '')"
           if [ -z "$prev" ]; then
             log="$(git log --oneline --no-merges | head -n 40)"
           else
             log="$(git log --oneline --no-merges "$prev..HEAD")"
           fi
           {
-            echo 'changelog<<EOF'
+            echo "## Release ${{ steps.tag.outputs.tag }}"
+            echo ""
+            echo "### Changes"
+            echo ""
             echo "$log" | head -n 60
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
+            echo ""
+            echo "Automated release from main."
+          } > changelog.md
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ needs.version.outputs.tag }}
-          name: Release ${{ needs.version.outputs.tag }}
-          body: |
-            ## Release ${{ needs.version.outputs.tag }}
-
-            ### Changes
-            ${{ steps.changelog.outputs.changelog }}
-
-            Automated release from main.
-          generate_release_notes: true
-          draft: false
-          prerelease: false
+        run: |
+          gh release create "${{ steps.tag.outputs.tag }}" \
+            --title "Release ${{ steps.tag.outputs.tag }}" \
+            --notes-file changelog.md \
+            --repo "${GH_REPO}"
