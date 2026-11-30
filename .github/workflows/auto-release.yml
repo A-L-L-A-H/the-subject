@@ -1,0 +1,97 @@
+name: Auto Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: "Release type"
+        required: false
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve next version
+        id: tag
+        run: |
+          release_type="${{ inputs.release_type || 'patch' }}"
+          latest="$(git tag -l 'v*' --sort=-v:refname | head -n1 || true)"
+          if [ -z "$latest" ]; then
+            version="0.1.0"
+          else
+            base="${latest#v}"
+            IFS='.' read -r major minor patch <<< "$base"
+            case "$release_type" in
+              major) major=$((major+1)); minor=0; patch=0 ;;
+              minor) minor=$((minor+1)); patch=0 ;;
+              *) patch=$((patch+1)) ;;
+            esac
+            version="$major.$minor.$patch"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing v$version"
+
+  release:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "${{ needs.version.outputs.tag }}"
+          git push origin "${{ needs.version.outputs.tag }}"
+
+      - name: Changelog
+        id: changelog
+        run: |
+          prev="$(git describe --tags --abbrev=0 "${{ needs.version.outputs.tag }}^" 2>/dev/null || echo '')"
+          if [ -z "$prev" ]; then
+            log="$(git log --oneline --no-merges | head -n 40)"
+          else
+            log="$(git log --oneline --no-merges "$prev..HEAD")"
+          fi
+          {
+            echo 'changelog<<EOF'
+            echo "$log" | head -n 60
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Release ${{ needs.version.outputs.tag }}
+          body: |
+            ## Release ${{ needs.version.outputs.tag }}
+
+            ### Changes
+            ${{ steps.changelog.outputs.changelog }}
+
+            Automated release from main.
+          generate_release_notes: true
+          draft: false
+          prerelease: false
