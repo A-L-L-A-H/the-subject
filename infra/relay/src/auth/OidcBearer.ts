@@ -2,6 +2,7 @@ import * as Effect from "effect/Effect";
 import * as Jwk from "effect/jose/Jwk";
 import * as Jwt from "effect/jose/Jwt";
 import * as Schema from "effect/Schema";
+import * as Signature from "effect/jose/Signature";
 import { HttpClient } from "effect/http";
 import * as Clock from "effect/Clock";
 import * as JoseError from "effect/jose/JoseError";
@@ -28,7 +29,7 @@ type OidcAccessTokenClaims = typeof OidcAccessTokenClaims.Type;
 let jwksCache: { readonly keys: ReadonlyArray<Jwk.PublicKey>; readonly fetchedAt: number } | null = null;
 const JWKS_CACHE_TTL_MS = 5 * 60 * 1000;
 
-const fetchJwksPublicKeys = Effect.fn("relay.oidcBearer.fetchJwks")(function* (jwksUrl: string) {
+const fetchJwksPublicKeys = Effect.fn("relay.oidcBearer.fetchJwks")<ReadonlyArray<Jwk.PublicKey>, OidcBearerVerificationFailed, HttpClient.HttpClient>(function* (jwksUrl: string) {
   const now = yield* Clock.currentTimeMillis;
   if (jwksCache && now - jwksCache.fetchedAt < JWKS_CACHE_TTL_MS) {
     return jwksCache.keys;
@@ -64,12 +65,12 @@ const fetchJwksPublicKeys = Effect.fn("relay.oidcBearer.fetchJwks")(function* (j
   return keys;
 });
 
-export const verifyOidcBearerToken = Effect.fn("relay.oidcBearer.verify")(function* (input: {
+export const verifyOidcBearerToken = Effect.fn("relay.oidcBearer.verify")<OidcAccessTokenClaims, OidcBearerVerificationFailed, HttpClient.HttpClient | Signature.Signature>(function* (input: {
   readonly jwksUrl: string;
   readonly token: string;
   readonly issuer: string;
   readonly audience: string;
-}): Effect.Effect<OidcAccessTokenClaims, OidcBearerVerificationFailed, HttpClient.HttpClient> {
+}) {
   const keys = yield* fetchJwksPublicKeys(input.jwksUrl);
   const lastErrors: unknown[] = [];
   for (const key of keys) {
