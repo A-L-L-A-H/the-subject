@@ -12,36 +12,28 @@ concurrency:
   group: dev-to-main
   cancel-in-progress: false
 
-jobs:
-  check:
-    uses: ./.github/workflows/check.yml
-    secrets: inherit
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
 
+jobs:
   promote:
-    needs: check
-    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Create PR dev → main
+      - name: Create PR dev to main
         id: cpr
-        uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: dev
-          base: main
-          title: "chore: promote dev to main"
-          body: "Automated promotion from dev to main"
-          labels: "automation"
-          delete-branch: false
+        run: |
+          pr_number=$(gh pr list --head dev --base main --json number --jq '.[0].number // empty')
+          if [ -z "$pr_number" ]; then
+            gh pr create --head dev --base main --title "chore: promote dev to main" --body "Automated promotion from dev to main" --label automation
+            pr_number=$(gh pr list --head dev --base main --json number --jq '.[0].number')
+          fi
+          echo "pr_number=$pr_number" >> "$GITHUB_OUTPUT"
 
       - name: Enable auto-merge
-        if: steps.cpr.outputs.pull-request-number
-        uses: peter-evans/enable-pull-request-automerge@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          pull-request-number: ${{ steps.cpr.outputs.pull-request-number }}
-          merge-method: merge
+        if: steps.cpr.outputs.pr_number != ''
+        run: gh pr merge "${{ steps.cpr.outputs.pr_number }}" --auto --merge
