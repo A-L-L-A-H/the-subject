@@ -26,6 +26,7 @@ describe("@thesubject/design-ui", () => {
     expect(mark.props.width).toBe(20);
     expect(panel.props.style.boxShadow).toBe("var(--ts-shadow-ink)");
     expect(badge.props.children).toBe("SELF-HOST");
+    expect(badge.props.style.color).toBe("var(--ts-primary-ink, #0a0a0c)");
     expect(dna.props.children).toBe("zine-riot");
   });
 });

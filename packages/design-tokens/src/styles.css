@@ -9,11 +9,15 @@
   --ts-ink: #0a0a0c;
   --ts-ink-muted: #4a463d;
   --ts-primary: #ffe031;
+  --ts-primary-ink: #0a0a0c;
   --ts-accent: #ff2e88;
+  --ts-accent-ink: #fff9eb;
   --ts-cyan: #0077a8;
+  --ts-grid-line: rgba(10, 10, 12, 0.14);
   --ts-shadow-ink: 4px 4px 0 0 #0a0a0c;
   --ts-border-width: 2px;
   --ts-radius: 2px;
+  --ts-label-tracking: 0.14em;
   --ts-motion-duration: 140ms;
   --ts-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -32,8 +36,11 @@
   --ts-ink: #f5efdf;
   --ts-ink-muted: #a8a293;
   --ts-primary: #ff2e88;
+  --ts-primary-ink: #fff9eb;
   --ts-accent: #ffe031;
+  --ts-accent-ink: #0a0a0c;
   --ts-cyan: #00b8f0;
+  --ts-grid-line: rgba(245, 239, 223, 0.14);
   --ts-shadow-ink: 4px 4px 0 0 #000000;
   --ts-radius: 2px;
 }
@@ -44,8 +51,11 @@
   --ts-ink: #0a0a0c;
   --ts-ink-muted: #4a463d;
   --ts-primary: #ffe031;
+  --ts-primary-ink: #0a0a0c;
   --ts-accent: #ff2e88;
+  --ts-accent-ink: #fff9eb;
   --ts-cyan: #0077a8;
+  --ts-grid-line: rgba(10, 10, 12, 0.14);
   --ts-shadow-ink: 4px 4px 0 0 #0a0a0c;
   --ts-radius: 2px;
 }
