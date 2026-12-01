@@ -1,4 +1,4 @@
-﻿const assert = require("node:assert/strict");
+const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const { mkdtempSync, readFileSync, rmSync, existsSync } = require("node:fs");
 const { tmpdir } = require("node:os");
@@ -19,7 +19,7 @@ const config = {
 const json = JSON.stringify(config, null, 2);
 
 function runStep(stdout, exitCode = 0) {
-  const runnerTemp = mkdtempSync(join(tmpdir(), "t3-relay-state-test-"));
+  const runnerTemp = mkdtempSync(join(tmpdir(), "subject-relay-state-test-"));
   try {
     const result = spawnSync(
       "bash",

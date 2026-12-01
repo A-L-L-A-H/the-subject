@@ -21,32 +21,32 @@ const RUNS_EVERYTHING = [
 // Includes cross-package reads absent from package.json dependencies.
 const EXTRA_OWNERS = [
   // Vite configs and tsconfigs of these apps import scripts/lib directly.
-  [/^scripts\/lib\//, ["@thesubject/desktop", "@thesubject/mobile", "@thesubject/web", "t3"]],
+  [/^scripts\/lib\//, ["@thesubject/desktop", "@thesubject/mobile", "@thesubject/web", "thesubject"]],
   // scripts/build-desktop-artifact.ts reads the GNOME extension manifest.
   [/^apps\/desktop\/gnome-extension\//, ["@thesubject/scripts"]],
   [/^native\/browser-secret\//, ["@thesubject/desktop"]],
   [/^native\/kde-snap-shot\//, ["@thesubject/desktop"]],
   [/^native\/libghostty-vt\//, ["@thesubject/web"]],
   // apps/server/src/cloud/ConnectReachability.test.ts checks the guide's headings.
-  [/^docs\/user\/t3-connect-troubleshooting\.md$/, ["t3"]],
+  [/^docs\/user\/t3-connect-troubleshooting\.md$/, ["thesubject"]],
 ];
 const RUST = /^native\/(resource-monitor|kde-snap-shot|hyprland-snap-shot)\//;
 
 // These tests read other packages without declaring dependencies.
 const TEST_ONLY_DEPS = {
   // Evals import the server's source to test its real model-facing text.
-  "@thesubject/evals": ["t3"],
+  "@thesubject/evals": ["thesubject"],
   "@thesubject/provider-pi": ["@thesubject/client-runtime"],
   "@thesubject/scripts": [
     "@thesubject/desktop",
     "@thesubject/mobile",
     "@thesubject/web",
-    "t3",
+    "thesubject",
     "@thesubject/provider-cursor",
   ],
 };
 // The server bundles the web build without importing it.
-const BUILD_ONLY_DEPS = { t3: ["@thesubject/web"] };
+const BUILD_ONLY_DEPS = { thesubject: ["@thesubject/web"] };
 
 const MOBILE_NATIVE =
   /^apps\/mobile\/.*\.(swift|kt|kts)$|^apps\/mobile\/(\.swiftlint\.yml|detekt\.yml|\.editorconfig|Brewfile)$|^scripts\/mobile-native-static-check\.ts$|^package\.json$|^\.github\/workflows\/ci\.yml$|^\.github\/scripts\/ci-changes\.cjs$|^\.github\/actions\/ci-changes\//;
@@ -66,7 +66,7 @@ const DESKTOP_LAUNCH = [
   /^scripts\/(smoke-desktop-app\.ts|fixtures\/desktop-launch\/)/,
 ];
 
-const OWN_TEST_JOB = new Set(["t3", "@thesubject/web", "@thesubject/monorepo"]);
+const OWN_TEST_JOB = new Set(["thesubject", "@thesubject/web", "@thesubject/monorepo"]);
 
 function readWorkspace() {
   const patterns = [];
@@ -176,13 +176,13 @@ function decide(files, packages, full) {
     affected: [...affected].sort(),
     outputs: {
       typecheck: affected.size > 0,
-      build: has("@thesubject/desktop") || has("t3") || has("@thesubject/web") || desktopLaunch,
+      build: has("@thesubject/desktop") || has("thesubject") || has("@thesubject/web") || desktopLaunch,
       desktop_launch: desktopLaunch,
       test: tested.length > 0,
       // Empty means every package the Test job covers.
       test_packages: everything ? "" : tested.map((pkg) => pkg.name).join(" "),
       test_web: has("@thesubject/web"),
-      test_server: has("t3"),
+      test_server: has("thesubject"),
       rust: everything || rust,
       release_smoke: scriptsChanged,
       mobile_native: files === null || files.some((file) => MOBILE_NATIVE.test(file)),

@@ -1,8 +1,8 @@
 # Security policy
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
+Report security vulnerabilities affecting The Subject or The Subject Tools-operated infrastructure to
+[security@thesubject.codes](mailto:security@thesubject.codes). Please do not disclose them publicly until we have had
 a reasonable opportunity to investigate and remediate them.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
+See the [full security policy](https://thesubject.codes/security-policy) for reporting details, scope,
 and safe harbor terms for good-faith research.

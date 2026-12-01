@@ -288,7 +288,7 @@ test("skips a missing PR commit but preserves other lookup failures", async () =
         rest: { repos: { listPullRequestsAssociatedWithCommit: () => {} } },
       },
       context: {
-        repo: { owner: "pingdotgg", repo: "t3code" },
+        repo: { owner: "A-L-L-A-H", repo: "thesubject" },
         payload: {
           workflow_run: { event: "pull_request", head_sha: "old-head", pull_requests: [] },
         },
