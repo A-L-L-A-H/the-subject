@@ -16,12 +16,13 @@
   Push $1
   ${If} $IsPowerShellAvailable == 0
     System::Call 'kernel32::SetEnvironmentVariable(t "THESUBJECT_INSTALL_DIR", t "$INSTDIR")'
-    nsExec::ExecToStack `"$PowerShellPath" -NoProfile -NonInteractive -C "Get-CimInstance -ClassName Win32_Process | Where-Object { $$_.ExecutablePath -and [IO.Path]::GetDirectoryName($$_.ExecutablePath) -eq $$env:THESUBJECT_INSTALL_DIR } | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($$_.ExecutablePath) } | Where-Object { $$_ -in 'The Subject (Alpha)', 'The Subject (Beta)', 'The Subject (Nightly)' } | Select-Object -First 1 | ForEach-Object { [Console]::Write($$_) }"`
+    nsExec::ExecToStack `"$PowerShellPath" -NoProfile -NonInteractive -C "Get-CimInstance -ClassName Win32_Process | Where-Object { $$_.ExecutablePath -and [IO.Path]::GetDirectoryName($$_.ExecutablePath) -eq $$env:THESUBJECT_INSTALL_DIR } | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($$_.ExecutablePath) } | Where-Object { $$_ -in 'The Subject', 'The Subject (Alpha)', 'The Subject (Beta)', 'The Subject (Nightly)' } | Select-Object -First 1 | ForEach-Object { [Console]::Write($$_) }"`
     Pop $0
     Pop $1
     System::Call 'kernel32::SetEnvironmentVariable(t "THESUBJECT_INSTALL_DIR", p 0)'
     ${If} $0 == 0
-      ${If} $1 == "The Subject (Alpha)"
+      ${If} $1 == "The Subject"
+      ${OrIf} $1 == "The Subject (Alpha)"
       ${OrIf} $1 == "The Subject (Beta)"
       ${OrIf} $1 == "The Subject (Nightly)"
         ${TheSubjectStrRep} $appRunningMessage $appRunningMessage "${PRODUCT_NAME}" $1
