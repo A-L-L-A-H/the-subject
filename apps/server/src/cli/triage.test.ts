@@ -204,8 +204,8 @@ const FAILING_AGENT_WINDOWS = `@echo Error: There is not enough space on the dis
 it.live("a failed agent launch points at the prompt it could not run", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-triage-cli-" });
-    const binDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-triage-bin-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-triage-cli-" });
+    const binDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-triage-bin-" });
     const codexHome = NodePath.join(baseDir, "codex-home");
     NodeFS.writeFileSync(NodePath.join(binDir, "codex"), FAILING_AGENT_POSIX, { mode: 0o755 });
     NodeFS.writeFileSync(NodePath.join(binDir, "codex.cmd"), FAILING_AGENT_WINDOWS);
@@ -255,13 +255,13 @@ it.live.skipIf(HostProcess.Platform.defaultValue() === "win32")(
   () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const binDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-triage-bin-" });
+      const binDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-triage-bin-" });
       // Relative to this process, as an entry like "." is to the server that checked it.
       const relativeBinDir = NodePath.relative(process.cwd(), binDir);
       // Nested deeper than the entry climbs, so from the session directory it leads nowhere.
       const climbs = relativeBinDir.split(NodePath.sep).filter((part) => part === "..").length;
       const baseDir = NodePath.join(
-        yield* fs.makeTempDirectoryScoped({ prefix: "t3-triage-cli-" }),
+        yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-triage-cli-" }),
         ...Array.from({ length: climbs }, () => "nested"),
       );
       NodeFS.mkdirSync(baseDir, { recursive: true });

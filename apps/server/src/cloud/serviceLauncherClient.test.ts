@@ -64,7 +64,7 @@ it.effect.each([3, SERVICE_LAUNCHER_PROTOCOL])(
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-trial-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-trial-" });
       const baseDir = path.join(root, ".t3");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const installed = path.join(root, ".local/bin/t3");
@@ -247,7 +247,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
         const baseDir = path.join(root, ".t3");
         const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
         const installed = path.join(root, "custom/bin/t3");
@@ -279,7 +279,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
       const baseDir = path.join(root, ".t3");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const installed = path.join(root, ".local/bin/t3");
@@ -333,7 +333,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
       const baseDir = path.join(root, ".t3");
       const installed = path.join(root, ".local/bin/t3");
       const onPath = path.join(root, "bin/t3");
@@ -371,7 +371,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
       const baseDir = path.join(root, ".t3");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const cwd = path.join(root, "work");
@@ -404,7 +404,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
       const baseDir = path.join(root, ".t3");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const cwd = path.join(root, "work");
