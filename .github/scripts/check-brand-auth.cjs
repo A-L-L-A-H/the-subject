@@ -30,6 +30,17 @@ for (const pattern of PATTERNS) {
 
 const EXCLUDES = [".repos/", "node_modules/", "dist/", "build/"];
 
+// Coordinator decision: fixtures, scenario/smoke scripts, and relay-deployment
+// workflows carry legacy env names on purpose and are not production surface.
+const EXCLUDE_EXACT = new Set([
+  "scripts/setup-worktree.ts",
+  ".github/workflows/deploy-relay.yml",
+  ".github/workflows/relay-preview.yml",
+  ".github/workflows/relay-preview-cleanup.yml",
+]);
+const EXCLUDE_SUFFIXES = [".test.ts", ".test.mjs", ".test.cjs", ".e2e.ts"];
+const EXCLUDE_PREFIXES = ["scripts/scenarios/", "scripts/smoke-", "scripts/profile-startup."];
+
 // The checker and its test are allowed to contain the forbidden patterns as
 // literals; exclude both from the scanned set so the guard does not flag itself.
 const SELF_FILES = new Set([
@@ -44,11 +55,17 @@ function normalizeSep(p) {
 function isExcluded(file) {
   if (SELF_FILES.has(file)) return true;
   if (EXCLUDES.some((ex) => file === ex || file.startsWith(ex))) return true;
-  // Test fixtures and scenarios simulate the old environment on purpose;
-  // per coordinator decision they are not production runtime surface.
-  if (/(^|\/)[^/]+\.test\.[^/]+$/.test(file)) return true;
-  if (file.endsWith(".e2e.ts")) return true;
-  if (file.startsWith("scripts/scenarios/")) return true;
+  if (EXCLUDE_EXACT.has(file)) return true;
+  if (EXCLUDE_SUFFIXES.some((suffix) => file.endsWith(suffix))) return true;
+  if (EXCLUDE_PREFIXES.some((prefix) => file.startsWith(prefix))) return true;
+  return false;
+}
+
+// Dependency names and imports reference the SDK, not the brand.
+function clerkExempt(file, line) {
+  if (file.endsWith("package.json")) return true;
+  if (line.includes("@clerk/")) return true;
+  if (line.includes("THESUBJECT_CLERK_")) return true;
   return false;
 }
 
@@ -88,10 +105,10 @@ function main() {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       for (const { pattern, re } of REGEXES) {
-        if (re.test(line)) {
-          console.log(`${file}:${i + 1}:${pattern}`);
-          violations += 1;
-        }
+        if (!re.test(line)) continue;
+        if (pattern === "clerk" && clerkExempt(file, line)) continue;
+        console.log(`${file}:${i + 1}:${pattern}`);
+        violations += 1;
       }
     }
   }
