@@ -5,10 +5,10 @@
   "type": "module",
   "main": "dist-electron/boot.cjs",
   "scripts": {
-    "ensure:electron": "node scripts/ensure-electron-runtime.mjs",
-    "start": "node scripts/start-electron.mjs",
+    "ensure:electron": "bun scripts/ensure-electron-runtime.mjs",
+    "start": "bun scripts/start-electron.mjs",
     "test": "vp test run --passWithNoTests",
-    "i18n:generate": "node scripts/i18n-generate.mjs"
+    "i18n:generate": "bun scripts/i18n-generate.mjs"
   },
   "dependencies": {
     "@crowecawcaw/xa11y": "0.15.4",

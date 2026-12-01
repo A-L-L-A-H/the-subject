@@ -424,13 +424,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     knipPasses.push(["exec", "knip", ...args]);
   }
 
-  // A version bump can leave a patch unused, causing pnpm to reject the install
-  // with ERR_PNPM_UNUSED_PATCH. Check it here as Release Smoke does in CI.
   const runPatchCheck = files.some(
     (file) =>
-      file === "pnpm-workspace.yaml" ||
-      file === "pnpm-lock.yaml" ||
-      file === ".pnpmfile.cjs" ||
+      file === "bun.lock" ||
       file.startsWith("patches/") ||
       file.startsWith("apps/mobile/deps/") ||
       file.startsWith("apps/web/deps/") ||
@@ -459,9 +455,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
       }),
     ).pipe(Effect.catch((error) => Effect.succeed({ ok: false, output: error.message })));
 
-  // Resolve without the lockfile in a temp copy to preserve the working tree and lockfile.
-  // Copy mobile modules too: they are file: dependencies, not workspace packages.
-  // Cached registry metadata limits this to patches stranded by local changes, not registry drift.
   const checkPatches = Effect.scoped(
     Effect.gen(function* () {
       const temp = yield* fs.makeTempDirectoryScoped({ prefix: "t3-patch-check-" });
@@ -471,7 +464,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
         yield* fs.copy(inRoot(relative), dest);
       });
       yield* copy("package.json");
-      yield* copy("pnpm-workspace.yaml");
       for (const pkg of packages) yield* copy(`${pkg.dir}/package.json`);
       const modulesDir = "apps/mobile/modules";
       if (yield* fs.exists(inRoot(modulesDir))) {
@@ -480,19 +472,22 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
           if (yield* fs.exists(inRoot(manifest))) yield* copy(manifest);
         }
       }
-      for (const extra of ["apps/mobile/deps", "apps/web/deps", "patches", ".pnpmfile.cjs"]) {
+      for (const extra of ["apps/mobile/deps", "apps/web/deps", "patches"]) {
         if (yield* fs.exists(inRoot(extra))) yield* copy(extra);
       }
-      const result = yield* vp(["install", "--lockfile-only", "--ignore-scripts"], temp);
-      if (result.ok || !result.output.includes("ERR_PNPM_UNUSED_PATCH")) return result;
-      return {
-        ok: false,
-        output:
-          `${result.output}\nUnused dependency patches: remove each patch named above from ` +
-          "patchedDependencies in pnpm-workspace.yaml and from patches/, " +
-          "update it to the version the install resolves, " +
-          "or pin the dependency that pulls it in to the patched version.",
-      };
+      const handle = yield* spawner.spawn(
+        ChildProcess.make("bun", ["install", "--lockfile-only", "--ignore-scripts"], {
+          cwd: temp,
+          env,
+          extendEnv: true,
+          forceKillAfter: "5 seconds",
+        }),
+      );
+      const [output, exitCode] = yield* Effect.all(
+        [Stream.mkString(Stream.decodeText(handle.all)), handle.exitCode],
+        { concurrency: 2 },
+      );
+      return { ok: exitCode === 0, output };
     }),
   ).pipe(Effect.catch((error) => Effect.succeed({ ok: false, output: error.message })));
 

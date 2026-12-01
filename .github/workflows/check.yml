@@ -16,49 +16,44 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Enable Corepack and pnpm
+      - name: Install Bun 1.4.5
         run: |
-          corepack enable
-          corepack prepare pnpm@12.14.0 --activate
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
-      - name: Cache pnpm store
-        uses: actions/cache@v4
+      - name: Cache Bun install cache
+        uses: actions/cache@v6
         with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-
+            ${{ runner.os }}-bun-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Format check
-        run: pnpm exec vp fmt --check
+        run: bun x vp fmt --check
 
       - name: Lint
-        run: pnpm exec vp lint
+        run: bun x vp lint
 
       - name: Self-host brand and auth guardrails
         run: |
-          node .github/scripts/check-brand-auth.cjs
-          node --test .github/scripts/check-brand-auth.test.cjs
+          bun .github/scripts/check-brand-auth.cjs
+          bun test --cwd .github/scripts check-brand-auth.test.cjs
 
       - name: Dead files check
-        run: pnpm run knip:check:files
+        run: bun run knip:check:files
 
       - name: Typecheck core packages and web
-        run: pnpm exec vp run --filter @thesubject/design-tokens --filter @thesubject/design-ui --filter @thesubject/intelligence --filter @thesubject/shared --filter @thesubject/web typecheck
+        run: bun x vp run --filter @thesubject/design-tokens --filter @thesubject/design-ui --filter @thesubject/intelligence --filter @thesubject/shared --filter @thesubject/web typecheck
 
       - name: Unit tests
         run: >
-          pnpm exec vp test run
+          bun x vp test run
           packages/design-tokens
           packages/design-ui
           packages/intelligence
@@ -68,6 +63,30 @@ jobs:
           apps/mobile/src/lib/mobileTheme.test.ts
           apps/desktop/src/app/DesktopClerk.test.ts
           apps/server/src/auth/local/localAuth.test.ts
+          apps/server/src/cloud/publicConfig.test.ts
+          apps/server/src/preview/PreviewBrowser.test.ts
+          apps/server/src/provider/documentTextWorker.test.ts
 
       - name: Build server and web bundle
-        run: pnpm exec vp run --filter thesubject build
+        run: bun x vp run --filter thesubject build
+
+      - name: Smoke test CLI help and live /health
+        run: |
+          bun apps/server/dist/bin.mjs --help > /dev/null
+          TMP_BASE="$(mktemp -d)"
+          bun apps/server/dist/bin.mjs --host 127.0.0.1 --port 13773 --base-dir "$TMP_BASE" --no-browser > "$TMP_BASE/server.log" 2>&1 &
+          SERVER_PID=$!
+          cleanup() {
+            kill "$SERVER_PID" 2>/dev/null || true
+            wait "$SERVER_PID" 2>/dev/null || true
+            rm -rf "$TMP_BASE"
+          }
+          trap cleanup EXIT
+          for _ in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:13773/health; then
+              exit 0
+            fi
+            sleep 0.5
+          done
+          cat "$TMP_BASE/server.log"
+          exit 1

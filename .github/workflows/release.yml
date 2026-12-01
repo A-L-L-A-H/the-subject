@@ -25,7 +25,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Install Bun 1.4.5
+        run: |
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
       - name: Resolve version
         id: meta
@@ -34,7 +39,7 @@ jobs:
           if [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           else
-            BASE_VERSION=$(node -e "console.log(require('./apps/server/package.json').version || '0.1.13')")
+            BASE_VERSION=$(bun -e "import pkg from './apps/server/package.json'; console.log(pkg.version || '0.1.13')")
             if [[ "${{ inputs.channel }}" == "stable" ]]; then
               VERSION="$BASE_VERSION"
             else
@@ -48,34 +53,27 @@ jobs:
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Cache Bun install cache
+        uses: actions/cache@v6
         with:
-          node-version: "22"
-
-      - name: Enable Corepack and pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.14.0 --activate
-
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-
+            ${{ runner.os }}-bun-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Self-host guardrail check
-        run: node .github/scripts/check-brand-auth.cjs
+        run: bun .github/scripts/check-brand-auth.cjs
 
       - name: Build server and web bundle
         env:
           APP_VERSION: ${{ steps.meta.outputs.version }}
-        run: pnpm exec vp run --filter thesubject build
+        run: bun x vp run --filter thesubject build
+
+      - name: Verify built CLI help
+        run: bun apps/server/dist/bin.mjs --help > /dev/null
 
       - name: Package server tarball and checksums
         env:
@@ -88,13 +86,28 @@ jobs:
             apps/server/dist
           (cd release-artifacts && sha256sum *.tar.gz > SHA256SUMS.txt)
 
-      - name: Validate self-host Docker image build
+      - name: Build and smoke-test self-host Docker image
         env:
           VERSION: ${{ steps.meta.outputs.version }}
-        run: docker build -t "thesubject:${VERSION}" .
+        run: |
+          docker build -t "thesubject:${VERSION}" .
+          CONTAINER_NAME="thesubject-smoke-${{ github.run_id }}"
+          docker run -d --name "$CONTAINER_NAME" -p 127.0.0.1:13774:3773 "thesubject:${VERSION}"
+          cleanup() {
+            docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for _ in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:13774/health; then
+              exit 0
+            fi
+            sleep 0.5
+          done
+          docker logs "$CONTAINER_NAME"
+          exit 1
 
       - name: Upload release artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: thesubject-release-${{ steps.meta.outputs.version }}
           path: release-artifacts/*

@@ -177,8 +177,7 @@ export function makeCloudCliOAuthConfig(
 /**
  * @deprecated cloudCliOAuthConfig removed - no Clerk dependency
  */
-export const cloudCliOAuthConfig: Config.Config<CloudCliOAuthConfig> =
-  makeCloudCliOAuthConfig();
+export const cloudCliOAuthConfig: Config.Config<CloudCliOAuthConfig> = makeCloudCliOAuthConfig();
 
 /**
  * hasCloudPublicConfig now only checks relay URL (no Clerk keys)

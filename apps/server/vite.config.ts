@@ -85,7 +85,7 @@ export default mergeConfig(
     run: {
       tasks: {
         build: {
-          command: "node scripts/cli.ts build",
+          command: "bun scripts/cli.ts build",
           dependsOn: ["@thesubject/web#build"],
           cache: false,
         },
@@ -147,7 +147,7 @@ export default mergeConfig(
         onlyBundle: false,
       },
       banner: {
-        js: "#!/usr/bin/env node\n",
+        js: "#!/usr/bin/env bun\n",
       },
       define: {
         __T3CODE_BUILD_CHANNEL__: JSON.stringify(cliBuildChannel),

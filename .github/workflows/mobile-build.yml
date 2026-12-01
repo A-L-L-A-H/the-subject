@@ -18,30 +18,25 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Enable Corepack and pnpm
+      - name: Install Bun 1.4.5
         run: |
-          corepack enable
-          corepack prepare pnpm@12.14.0 --activate
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
-      - name: Cache pnpm store
-        uses: actions/cache@v4
+      - name: Cache Bun install cache
+        uses: actions/cache@v6
         with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
           restore-keys: |
-            ${{ runner.os }}-pnpm-
+            ${{ runner.os }}-bun-
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Verify Uniwind theme generation and mobile tests
         run: |
-          pnpm exec vp run --filter @thesubject/mobile generate
-          pnpm exec vp test run apps/mobile/scripts/generate-uniwind-themes.test.ts apps/mobile/src/lib/mobileTheme.test.ts apps/mobile/src/features/cloud/CloudAuthProvider.test.ts
+          bun x vp run --filter @thesubject/mobile generate
+          bun x vp test run apps/mobile/scripts/generate-uniwind-themes.test.ts apps/mobile/src/lib/mobileTheme.test.ts apps/mobile/src/features/cloud/CloudAuthProvider.test.ts

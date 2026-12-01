@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Gitleaks
         run: |
@@ -33,19 +33,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js and pnpm audit
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+      - name: Install Bun 1.4.5
+        run: |
+          curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
       - name: Dependency audit (advisory)
         continue-on-error: true
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.14.0 --activate
-          pnpm audit --audit-level=high
+        run: bun audit --audit-level=high
 
       - name: Install Trivy
         run: |
@@ -59,7 +56,7 @@ jobs:
         run: /tmp/trivy fs --severity CRITICAL,HIGH --format sarif --output trivy-results.sarif .
 
       - name: Upload Trivy scan artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: trivy-sarif-report

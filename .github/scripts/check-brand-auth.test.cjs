@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { execSync } = require("node:child_process");
+const { execFileSync, execSync } = require("node:child_process");
 const { mkdtempSync, writeFileSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join, relative, sep } = require("node:path");
@@ -45,7 +45,7 @@ test("check-brand-auth fails on global Clerk/Alchemy and entry-surface brand vio
   let exitCode = 0;
   let stdout = "";
   try {
-    stdout = execSync(`node "${CHECKER}"`, {
+    stdout = execFileSync(process.execPath, [CHECKER], {
       cwd: dir,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
@@ -72,7 +72,7 @@ test("check-brand-auth does not flag itself", () => {
 
   let output = "";
   try {
-    output = execSync(`node "${CHECKER}"`, {
+    output = execFileSync(process.execPath, [CHECKER], {
       cwd: repoRoot,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],

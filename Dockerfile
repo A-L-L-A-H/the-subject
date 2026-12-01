@@ -1,22 +1,21 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-bookworm-slim AS builder
+FROM oven/bun:1-debian AS builder
 WORKDIR /app
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl git python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 
-RUN corepack enable && corepack prepare pnpm@12.14.0 --activate
-
 COPY . .
 
 ENV CI=true
-RUN pnpm install --frozen-lockfile \
-  && pnpm exec vp run --filter thesubject build \
-  && pnpm install --prod --frozen-lockfile --ignore-scripts
+RUN bun install --frozen-lockfile \
+  && bun x vp run --filter thesubject build \
+  && bun install --production --frozen-lockfile --ignore-scripts \
+  && mkdir -p /app/apps/server/node_modules
 
-FROM node:22-bookworm-slim AS runtime
+FROM oven/bun:1-debian AS runtime
 WORKDIR /app
 
 RUN apt-get update \
@@ -45,5 +44,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -fsS http://127.0.0.1:3773/health || exit 1
 
 USER thesubject
-ENTRYPOINT ["node", "/app/apps/server/dist/bin.mjs"]
+ENTRYPOINT ["bun", "/app/apps/server/dist/bin.mjs"]
 CMD ["--host", "0.0.0.0", "--port", "3773", "--base-dir", "/data", "--no-browser"]

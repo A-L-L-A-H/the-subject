@@ -46,7 +46,7 @@ export function isExternalCliDependency(id: string): boolean {
 }
 
 export function shouldBundleCliDependency(id: string): boolean {
-  if (id.startsWith("node:")) return false;
+  if (id.startsWith("node:") || id.startsWith("bun:")) return false;
   return !isExternalCliDependency(id);
 }
 
