@@ -1,10 +1,10 @@
 name: Check
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
-  push:
-    branches: [main, dev]
 
 permissions:
   contents: read
@@ -13,16 +13,61 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Validate workflow files
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable Corepack and pnpm
         run: |
-          # Keep required status gate green: lightweight static validation for
-          # this fork. The upstream monorepo CI needs private runners/secrets.
-          if [ -d .github/workflows ]; then
-            echo "Workflows present:"
-            ls -1 .github/workflows
-          fi
-          echo "OK"
+          corepack enable
+          corepack prepare pnpm@12.14.0 --activate
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm exec vp fmt --check
+
+      - name: Lint
+        run: pnpm exec vp lint
+
+      - name: Self-host brand and auth guardrails
+        run: |
+          node .github/scripts/check-brand-auth.cjs
+          node --test .github/scripts/check-brand-auth.test.cjs
+
+      - name: Dead files check
+        run: pnpm run knip:check:files
+
+      - name: Typecheck core packages and web
+        run: pnpm exec vp run --filter @thesubject/design-tokens --filter @thesubject/design-ui --filter @thesubject/intelligence --filter @thesubject/shared --filter @thesubject/web typecheck
+
+      - name: Unit tests
+        run: >
+          pnpm exec vp test run
+          packages/design-tokens
+          packages/design-ui
+          packages/intelligence
+          oxlint-plugin-thesubject/
+          apps/web/src/theme/themePalette.test.ts
+          apps/mobile/scripts/generate-uniwind-themes.test.ts
+          apps/mobile/src/lib/mobileTheme.test.ts
+          apps/desktop/src/app/DesktopClerk.test.ts
+          apps/server/src/auth/local/localAuth.test.ts
+
+      - name: Build server and web bundle
+        run: pnpm exec vp run --filter thesubject build
