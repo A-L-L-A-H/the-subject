@@ -43,7 +43,13 @@ function normalizeSep(p) {
 
 function isExcluded(file) {
   if (SELF_FILES.has(file)) return true;
-  return EXCLUDES.some((ex) => file === ex || file.startsWith(ex));
+  if (EXCLUDES.some((ex) => file === ex || file.startsWith(ex))) return true;
+  // Test fixtures and scenarios simulate the old environment on purpose;
+  // per coordinator decision they are not production runtime surface.
+  if (/(^|\/)[^/]+\.test\.[^/]+$/.test(file)) return true;
+  if (file.endsWith(".e2e.ts")) return true;
+  if (file.startsWith("scripts/scenarios/")) return true;
+  return false;
 }
 
 function getTrackedFiles() {
