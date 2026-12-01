@@ -17,14 +17,14 @@ import {
   browserMiniPlayerSource,
   type PreviewMiniPlayerSource,
   usePreviewMiniPlayerStore,
-} from "../../previewMiniPlayerStore";
+} from "../../stores/previewMiniPlayerStore";
 import {
   previewNavStatus,
   previewStateAtom,
   previewThreadRefsAtom,
   type ThreadPreviewState,
-} from "../../previewStateStore";
-import { useRightPanelStore } from "../../rightPanelStore";
+} from "../../stores/previewStateStore";
+import { useRightPanelStore } from "../../stores/rightPanelStore";
 import { RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY } from "../../rightPanelLayout";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { deviceEnvironment } from "../../state/device";

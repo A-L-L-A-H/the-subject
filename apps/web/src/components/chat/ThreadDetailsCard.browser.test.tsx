@@ -3,13 +3,13 @@ import { EnvironmentId, ProjectId, ThreadId, type ScopedThreadRef } from "@thesu
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { act, render } from "../../../test/render";
-import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
+import { selectThreadPanelOpen, useRightPanelStore } from "../../stores/rightPanelStore";
 import { PopoverCreateHandle } from "../ui/popover";
 import { ChatCanvasContext } from "./ChatCanvasContext";
 import { resolveChatCanvasLayout } from "./chatCanvasLayout";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
-import { useThreadRepositoryPinsStore } from "../../threadRepositoryPinsStore";
+import { useThreadRepositoryPinsStore } from "../../stores/threadRepositoryPinsStore";
 
 vi.mock(import("~/state/query"), async (original) => ({
   ...(await original()),

@@ -26,7 +26,7 @@ vi.mock(import("../state/primaryEnvironment"), async () => {
 });
 
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { THEME_APPEARANCE_MODE_STORAGE_KEY } from "../themePalette";
+import { THEME_APPEARANCE_MODE_STORAGE_KEY } from "../theme/themePalette";
 import {
   defaultThemeGeneration,
   defaultThemeToApply,

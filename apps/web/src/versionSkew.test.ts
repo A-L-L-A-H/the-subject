@@ -3,9 +3,9 @@ import type { ServerUpdateState } from "@thesubject/client-runtime/state/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const branding = vi.hoisted(() => ({ APP_VERSION: "0.0.34" }));
-vi.mock("./branding", () => branding);
+vi.mock("./branding/branding", () => branding);
 
-import { APP_VERSION } from "./branding";
+import { APP_VERSION } from "./branding/branding";
 import {
   buildVersionMismatchDismissalKey,
   dismissServerUpdateFailure,

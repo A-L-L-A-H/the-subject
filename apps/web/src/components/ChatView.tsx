@@ -193,8 +193,8 @@ import {
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   useRightPanelStore,
-} from "../rightPanelStore";
-import { isPreviewSupportedInRuntime, useThreadPreviewState } from "../previewStateStore";
+} from "../stores/rightPanelStore";
+import { isPreviewSupportedInRuntime, useThreadPreviewState } from "../stores/previewStateStore";
 import { previewRuntimeTabId } from "../browser/previewRuntimeTabId";
 import {
   ThreadPreviewMiniPlayer,
@@ -212,7 +212,7 @@ import {
   previewMiniPlayerSourceKey,
   selectThreadPreviewMiniPlayer,
   usePreviewMiniPlayerStore,
-} from "../previewMiniPlayerStore";
+} from "../stores/previewMiniPlayerStore";
 import { threadPullRequestPanelTarget } from "./pullRequest/pullRequestDetail.logic";
 import { LinkPullRequestDialogHost } from "./pullRequest/LinkPullRequestDialog";
 import { GuestPendingMessages } from "./chat/GuestShareControls";
@@ -229,7 +229,7 @@ import { isEditableFocused } from "../lib/editableFocus";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@thesubject/shared/keybindings";
 import { shortcutLabelForCommand } from "../keybindings";
 import { cn } from "~/lib/utils";
-import { COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS } from "~/workspaceTitlebar";
+import { COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS } from "~/workspace/workspaceTitlebar";
 import { toastManager } from "./ui/toast";
 import { projectScriptIdFromCommand } from "~/projectScripts";
 import { newMessageId } from "~/lib/utils";
@@ -253,7 +253,7 @@ import { useNowMinute } from "../hooks/useNowMinute";
 import { usePanelAnimationSettings, usePanelPresence } from "../panelAnimations";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useWorktreeRepositoryChoices } from "../hooks/useWorktreeRepositoryChoices";
-import { useRememberedWorktreeRepositories } from "../worktreeRepositoryChoiceStore";
+import { useRememberedWorktreeRepositories } from "../stores/worktreeRepositoryChoiceStore";
 import { useOpenPanelPullRequestUrl } from "../hooks/useOpenPanelPullRequestUrl";
 import { isPreviewFocused } from "../lib/previewFocus";
 import { getTerminalFocusOwner } from "../lib/terminalFocus";
@@ -265,7 +265,7 @@ import {
 import {
   isSameSidebarThreadRef,
   useSidebarPendingFileDropStore,
-} from "../sidebarPendingFileDropStore";
+} from "../stores/sidebarPendingFileDropStore";
 import {
   composerDraftHasUserContent,
   type ComposerFileAttachment,
@@ -274,10 +274,10 @@ import {
   composerTargetKey,
   useComposerDraftStore,
   DraftId,
-} from "../composerDraftStore";
+} from "../stores/composerDraftStore";
 import { type TerminalContextDraft } from "../lib/terminalContext";
 import { collectInlineContextIds } from "../lib/composerContextReferences";
-import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
+import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import { useKnownTerminalSessions, useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { useEnvironmentQueryRefresh } from "../state/query";
 import { revisionedQuery } from "../state/revisionedQuery";

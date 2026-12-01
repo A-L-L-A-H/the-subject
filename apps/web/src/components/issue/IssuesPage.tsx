@@ -94,7 +94,7 @@ import {
   useRightPanelStore,
   type PullRequestSurface,
   type RightPanelSurface,
-} from "~/rightPanelStore";
+} from "~/stores/rightPanelStore";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { squashAtomCommandFailure } from "@thesubject/client-runtime/state/runtime";
 import { useProjects } from "~/state/entities";

@@ -3,7 +3,7 @@ import type { AnyRouter } from "@tanstack/react-router";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import * as commandPalette from "../commandPaletteBus";
-import { DraftId, useComposerDraftStore } from "../composerDraftStore";
+import { DraftId, useComposerDraftStore } from "../stores/composerDraftStore";
 import * as previewActions from "../components/preview/previewActionBus";
 import * as settings from "../hooks/useSettings";
 import * as storage from "../hooks/useLocalStorage";

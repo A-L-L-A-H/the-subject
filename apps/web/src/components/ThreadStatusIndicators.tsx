@@ -48,7 +48,7 @@ import { useEnvironmentQuery } from "../state/query";
 import { linkedPullRequestDetailAtom, useSharedPullRequestSummary } from "../state/pullRequests";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { vcsEnvironment } from "../state/vcs";
-import { useUiStateStore } from "../uiStateStore";
+import { useUiStateStore } from "../stores/uiStateStore";
 import { sourceControlClients } from "@thesubject/client-runtime/source-control-clients";
 import {
   pullRequestMatchesSearchQuery,
@@ -60,7 +60,7 @@ import {
 } from "./Sidebar.logic";
 
 import type { SidebarThreadSummary } from "../types";
-import { formatWorktreePathForDisplay } from "../worktreeCleanup";
+import { formatWorktreePathForDisplay } from "../workspace/worktreeCleanup";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import {
   PULL_REQUEST_STATE_PRESENTATION,

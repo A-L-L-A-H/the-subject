@@ -1,7 +1,7 @@
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@thesubject/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
+import { DraftId, useComposerDraftStore } from "../../stores/composerDraftStore";
 import { importComposerThreadAttachment } from "./composerThreadImport";
 
 function deferredFile() {

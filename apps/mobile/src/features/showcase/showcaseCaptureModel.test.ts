@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { DEFAULT_MOBILE_THEME_ID } from "../../lib/mobileTheme";
 
 import {
   isShowcaseThemeApplied,
@@ -15,7 +16,7 @@ const ready: ShowcaseReadinessInput = {
   orientationSettled: true,
   themeApplied: true,
   agentActivityStaged: false,
-  themeId: "t3-code",
+  themeId: DEFAULT_MOBILE_THEME_ID,
   renderSignal: null,
   renderReports: 0,
 };
@@ -31,7 +32,10 @@ describe("showcaseSceneOnScreen", () => {
 
 describe("isShowcaseThemeApplied", () => {
   it("waits for the launch request when no theme is requested", () => {
-    const themeIds = { light: "t3-code", dark: "t3-code" } as const;
+    const themeIds = {
+      light: DEFAULT_MOBILE_THEME_ID,
+      dark: DEFAULT_MOBILE_THEME_ID,
+    } as const;
     expect(
       isShowcaseThemeApplied({ launchRequestRead: false, requestedTheme: null, themeIds }),
     ).toBe(false);
@@ -44,8 +48,8 @@ describe("isShowcaseThemeApplied", () => {
     expect(
       isShowcaseThemeApplied({
         launchRequestRead: true,
-        requestedTheme: "t3-code",
-        themeIds: { light: "t3-code", dark: "material-you" },
+        requestedTheme: DEFAULT_MOBILE_THEME_ID,
+        themeIds: { light: DEFAULT_MOBILE_THEME_ID, dark: "material-you" },
       }),
     ).toBe(false);
   });
@@ -79,7 +83,10 @@ describe("showcaseReadinessKey", () => {
         renderSignal: { scene: "review", themeId: "material-you" },
       }),
     ).toBeNull();
-    const drawn = { ...review, renderSignal: { scene: "review", themeId: "t3-code" } } as const;
+    const drawn = {
+      ...review,
+      renderSignal: { scene: "review", themeId: DEFAULT_MOBILE_THEME_ID },
+    } as const;
     const firstDraw = showcaseReadinessKey({ ...drawn, renderReports: 1 });
     expect(firstDraw).not.toBeNull();
     expect(showcaseReadinessKey({ ...drawn, renderReports: 2 })).not.toBe(firstDraw);

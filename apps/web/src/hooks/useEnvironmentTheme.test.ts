@@ -18,7 +18,7 @@ import {
   installCustomTheme,
   invalidateCustomThemes,
   publishedThemeDefinitions,
-} from "../themePalette";
+} from "../theme/themePalette";
 import { startEnvironmentThemeRepaint } from "./useEnvironmentTheme";
 
 const NIGHTFALL_THEME = {

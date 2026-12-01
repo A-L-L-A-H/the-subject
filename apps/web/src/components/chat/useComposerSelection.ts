@@ -2,7 +2,7 @@ import type { EnvironmentThreadShell } from "@thesubject/client-runtime/state/sh
 import type { UnifiedSettings } from "@thesubject/contracts";
 import { useMessages } from "gt-react";
 import type { Dispatch } from "react";
-import type { ComposerThreadTarget, DraftSessionState } from "../../composerDraftStore";
+import type { ComposerThreadTarget, DraftSessionState } from "../../stores/composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import {
@@ -28,7 +28,7 @@ import {
   type DraftThreadEnvMode,
   isSameModel,
   useComposerDraftStore,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { cancelHeldComposerSend } from "./preparingComposerImages";
 import {
   getStartedThreadModelChangeBlockReason,

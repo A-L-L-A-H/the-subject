@@ -17,7 +17,7 @@ import {
   type PreviewMiniPlayerSource,
   selectThreadPreviewMiniPlayer,
   usePreviewMiniPlayerStore,
-} from "../../previewMiniPlayerStore";
+} from "../../stores/previewMiniPlayerStore";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { deviceEnvironment } from "../../state/device";
 import { ChatCanvas } from "../chat/ChatCanvas";

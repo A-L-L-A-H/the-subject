@@ -23,7 +23,7 @@ import {
   type ComposerImageAttachment,
   type DraftId,
   composerFileNeedsReattach,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { retryAttachmentUpload, useAttachmentUploadStore } from "../../lib/attachmentUploadQueue";
 import {
   attachmentUploadFailureText,

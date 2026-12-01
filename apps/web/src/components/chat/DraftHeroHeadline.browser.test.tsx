@@ -9,10 +9,10 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { AppRoot } from "~/AppRoot";
 // The draft route loads ChatView lazily; importing it here keeps its first transform out of the test's timeout.
 import "~/components/ChatView";
-import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { DraftId, useComposerDraftStore } from "~/stores/composerDraftStore";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { getRouter } from "~/router";
-import { useUiStateStore } from "~/uiStateStore";
+import { useUiStateStore } from "~/stores/uiStateStore";
 import {
   ENVIRONMENT_ID,
   PROJECT_ID,

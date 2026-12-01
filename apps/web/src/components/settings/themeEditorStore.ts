@@ -5,7 +5,7 @@ import {
   type ThemeAppearance,
   type ThemeHalves,
   type ThemePreference,
-} from "../../themePalette";
+} from "../../theme/themePalette";
 
 export type ThemeEditorSessionInput = {
   editingThemeId: string | null;

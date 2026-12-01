@@ -7,7 +7,7 @@ import type { ChangeRequestTerminology } from "@thesubject/client-runtime/source
 import { m } from "~/i18n/messages";
 import { useShortcutModifierState } from "~/shortcutModifierState";
 import { pullRequestEnvironment } from "~/state/pullRequests";
-import { useUiStateStore } from "~/uiStateStore";
+import { useUiStateStore } from "~/stores/uiStateStore";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { resolvePullRequestMergeMethod } from "./pullRequestDetail.logic";

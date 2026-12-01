@@ -19,7 +19,7 @@ vi.mock("@thesubject/client-runtime/state/runtime", () => ({
 }));
 vi.mock("~/rpc/atomRegistry", () => ({ appAtomRegistry: {} }));
 vi.mock("~/state/preview", () => ({ previewEnvironment: { resize: mocks.resize } }));
-vi.mock("~/previewStateStore", () => ({
+vi.mock("~/stores/previewStateStore", () => ({
   updatePreviewServerSnapshot: mocks.updatePreviewServerSnapshot,
 }));
 vi.mock("~/components/ui/toast", () => ({ toastManager: { add: vi.fn() } }));

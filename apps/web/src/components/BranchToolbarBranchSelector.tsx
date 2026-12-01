@@ -1,7 +1,7 @@
 import { ThreadDetailsControl } from "./chat/ThreadDetailsControl";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import { ComposerContextLabel } from "./ComposerContextLabel";
-import { useRightPanelStore } from "../rightPanelStore";
+import { useRightPanelStore } from "../stores/rightPanelStore";
 import { scopeProjectRef, scopeThreadRef } from "@thesubject/client-runtime/environment";
 import {
   isAtomCommandInterrupted,
@@ -29,7 +29,7 @@ import {
   type Ref,
 } from "react";
 
-import { useComposerDraftStore, type DraftId } from "../composerDraftStore";
+import { useComposerDraftStore, type DraftId } from "../stores/composerDraftStore";
 import { writeTextToClipboard } from "../hooks/useCopyToClipboard";
 import { readLocalApi } from "../localApi";
 import { useOpenPrLink } from "../lib/openPullRequestLink";

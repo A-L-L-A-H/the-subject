@@ -14,7 +14,7 @@ import * as Stream from "effect/Stream";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 import { msg } from "gt-react";
 
-import { APP_VERSION } from "~/branding";
+import { APP_VERSION } from "~/branding/branding";
 import { environmentCatalog } from "~/connection/catalog";
 import { m } from "~/i18n/messages";
 import { appAtomRegistry } from "~/rpc/atomRegistry";

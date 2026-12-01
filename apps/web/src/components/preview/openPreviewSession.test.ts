@@ -19,13 +19,13 @@ import {
   hostRightPanel,
   selectActiveRightPanelSurface,
   useRightPanelStore,
-} from "~/rightPanelStore";
+} from "~/stores/rightPanelStore";
 import {
   applyPreviewServerSnapshot,
   readThreadPreviewState,
   resetPreviewStateForTests,
   setActivePreviewTab,
-} from "~/previewStateStore";
+} from "~/stores/previewStateStore";
 
 import { addBrowserSurface } from "./addBrowserSurface";
 import { openPreviewSession } from "./openPreviewSession";

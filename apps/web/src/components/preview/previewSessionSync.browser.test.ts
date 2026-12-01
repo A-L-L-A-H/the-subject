@@ -61,7 +61,7 @@ vi.mock("~/state/preview", async () => {
   };
 });
 
-import { readThreadPreviewState, resetPreviewStateForTests } from "~/previewStateStore";
+import { readThreadPreviewState, resetPreviewStateForTests } from "~/stores/previewStateStore";
 import { AppAtomRegistryProvider, appAtomRegistry } from "~/rpc/atomRegistry";
 import { previewEnvironment } from "~/state/preview";
 import { useDesktopHostedPreviewSessions } from "./usePreviewSession";

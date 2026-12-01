@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { page } from "vite-plus/test/browser";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { RightPanelSurface } from "~/rightPanelStore";
+import type { RightPanelSurface } from "~/stores/rightPanelStore";
 
 import { act, render } from "../../../test/render";
 
@@ -90,7 +90,7 @@ vi.mock("~/state/use-atom-command", () => ({
             : () => Promise.resolve({ _tag: "Success", value: {} }),
 }));
 vi.mock("~/state/query", () => ({ formatEnvironmentQueryError: () => "Device failed" }));
-vi.mock("~/rightPanelStore", () => ({
+vi.mock("~/stores/rightPanelStore", () => ({
   useRightPanelStore: {
     getState: () => ({
       byThreadKey: {},

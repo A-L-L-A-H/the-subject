@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { ComposerImageAttachment } from "../../composerDraftStore";
+import type { ComposerImageAttachment } from "../../stores/composerDraftStore";
 import { readFileAsDataUrl } from "../../lib/imageCompression";
 import { serializeComposerImages } from "./composerImagePersistence";
 

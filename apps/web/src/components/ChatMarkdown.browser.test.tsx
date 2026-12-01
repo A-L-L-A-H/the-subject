@@ -13,7 +13,7 @@ import {
   hostRightPanel,
   selectActiveRightPanelSurface,
   useRightPanelStore,
-} from "../rightPanelStore";
+} from "../stores/rightPanelStore";
 import type { MarkdownExtensions } from "../markdown/wordsHast";
 import { setMarkdownTaskChecked } from "@thesubject/shared/markdownTaskEdits";
 import { HostImageUrlContext } from "./chat/hostImageUrl";

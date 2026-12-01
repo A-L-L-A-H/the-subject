@@ -133,7 +133,7 @@ vi.mock(import("../files/projectFilesQueryState"), async (original) => ({
 }));
 
 import { scopeProjectRef } from "@thesubject/client-runtime/environment";
-import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
+import { DraftId, useComposerDraftStore } from "../../stores/composerDraftStore";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { assetEnvironment } from "../../state/assets";
 import { buildSidebarProjectSnapshots } from "../../sidebarProjectGrouping";

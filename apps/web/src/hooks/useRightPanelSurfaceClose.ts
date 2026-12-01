@@ -7,26 +7,26 @@ import {
 import { scopedThreadKey, scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { getTerminalLabel } from "@thesubject/shared/terminalLabelsCopy";
 import { agentControlledBrowserCloseConfirmation } from "../components/ChatView.logic";
-import { useClosedViewStore } from "../closedViewStore";
+import { useClosedViewStore } from "../stores/closedViewStore";
 import { closePreviewSession } from "../components/preview/closePreviewSession";
 import { useThreadTerminalActions } from "../components/terminal/useThreadTerminalActions";
 import { m } from "../i18n/messages";
 import { confirmTerminalClose } from "../lib/terminalCloseConfirm";
 import { focusPanelTerminalAfterClose } from "../lib/terminalFocus";
 import { readLocalApi } from "../localApi";
-import { setActivePreviewTab, useThreadPreviewState } from "../previewStateStore";
+import { setActivePreviewTab, useThreadPreviewState } from "../stores/previewStateStore";
 import {
   selectActiveRightPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
   type RightPanelSurface,
-} from "../rightPanelStore";
+} from "../stores/rightPanelStore";
 import { readThreadShell, waitForThreadShellRemoval } from "../state/entities";
 import { previewEnvironment } from "../state/preview";
 import { readEnvironmentScope, useEnvironmentScope } from "../state/session";
 import { threadEnvironment } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
-import { useTerminalUiStateStore } from "../terminalUiStateStore";
+import { useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import { useStableCallback } from "./useStableCallback";
 
 /**

@@ -708,6 +708,7 @@
     "@noble/curves": "catalog:",
     "@noble/hashes": "catalog:",
     "@thesubject/contracts": "workspace:*",
+    "@thesubject/design-tokens": "workspace:*",
     "effect": "catalog:",
     "ffi-rs": "1.3.2",
     "get-east-asian-width": "^1.6.0",

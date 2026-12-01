@@ -18,7 +18,7 @@ import {
   type DraftThreadEnvMode,
   useComposerDraftStore,
   DraftId,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { openPullRequestThreadDialog } from "./ChatOverlayHosts";
 interface PullRequestDraftThreadInput {
   readonly routeKind: "server" | "draft";

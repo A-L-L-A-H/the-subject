@@ -1,7 +1,7 @@
 import type { EnvironmentId, PullRequestLinkedThreadsResult } from "@thesubject/contracts";
 
-import type { DraftId } from "./composerDraftStore";
-import { dispatchCommandPalette, isCommandPaletteMounted } from "./commandPaletteStore";
+import type { DraftId } from "./stores/composerDraftStore";
+import { dispatchCommandPalette, isCommandPaletteMounted } from "./stores/commandPaletteStore";
 
 export interface CommandPaletteLinkedThreads {
   readonly environmentId: EnvironmentId;

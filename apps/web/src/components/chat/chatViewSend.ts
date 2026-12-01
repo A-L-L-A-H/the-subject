@@ -33,7 +33,7 @@ import {
   type ComposerThreadTarget,
   useComposerDraftStore,
   DraftId,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@thesubject/shared/composerContextReferences";
 import { createModelSelection } from "@thesubject/shared/model";
 import type { ProviderInstanceEntry } from "../../providerInstances";

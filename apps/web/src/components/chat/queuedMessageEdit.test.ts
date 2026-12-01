@@ -15,7 +15,7 @@ import {
   useComposerDraftStore,
   type ComposerFileAttachment,
   type ComposerImageAttachment,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { readAttachmentUpload, useAttachmentUploadStore } from "../../lib/attachmentUploadQueue";
 import { environmentContextRecord, responseContextRecord } from "../../lib/composerContextRecords";
 import { formatInlineContextReference } from "../../lib/composerContextReferences";

@@ -2,9 +2,9 @@ import { EnvironmentId, ThreadId, type ScopedThreadRef } from "@thesubject/contr
 import { scopedThreadKey } from "@thesubject/client-runtime/environment";
 import { expect, it, vi } from "vite-plus/test";
 import { act, render } from "../../test/render";
-import { useClosedViewStore } from "../closedViewStore";
-import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
-import { useTerminalUiStateStore } from "../terminalUiStateStore";
+import { useClosedViewStore } from "../stores/closedViewStore";
+import { selectThreadRightPanelState, useRightPanelStore } from "../stores/rightPanelStore";
+import { useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import { useRightPanelSurfaceClose } from "./useRightPanelSurfaceClose";
 
 const fixture = vi.hoisted(() => ({
@@ -21,7 +21,7 @@ vi.mock("../lib/terminalCloseConfirm", () => ({
 vi.mock("../components/ChatView.logic", () => ({
   agentControlledBrowserCloseConfirmation: () => null,
 }));
-vi.mock("../previewStateStore", () => ({
+vi.mock("../stores/previewStateStore", () => ({
   useThreadPreviewState: () => ({ sessions: fixture.previewSessions, desktopByTabId: {} }),
   setActivePreviewTab: () => {},
   beginPreviewSessionClose: () => {},
@@ -43,7 +43,7 @@ vi.mock("../state/entities", () => ({
   waitForThreadShellRemoval: async () => true,
 }));
 vi.mock("../state/terminalSessions", () => ({ useKnownTerminalSessions: () => null }));
-vi.mock("../composerDraftStore", async () => {
+vi.mock("../stores/composerDraftStore", async () => {
   const Schema = await import("effect/Schema");
   return {
     useComposerDraftStore: () => null,

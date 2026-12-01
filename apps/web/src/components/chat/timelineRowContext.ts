@@ -1,4 +1,4 @@
-import type { ToolCallDiffTarget } from "../../diffPanelStore";
+import type { ToolCallDiffTarget } from "../../stores/diffPanelStore";
 import type { SideThreadOpenIntent } from "@thesubject/client-runtime/side-thread";
 import type { ThreadRunSummary } from "@thesubject/client-runtime/state/models";
 import type {

@@ -5,7 +5,7 @@ import {
 } from "@thesubject/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ComposerImageAttachment } from "../../composerDraftStore";
+import type { ComposerImageAttachment } from "../../stores/composerDraftStore";
 import { buildMessageContext, previewAnnotationContextId } from "../../lib/composerContextRecords";
 import {
   reconcileAttachmentContextReferences,

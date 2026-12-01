@@ -5,7 +5,7 @@ import {
   resolveFittedBrowserViewport,
   type BrowserViewportResizeDirection,
 } from "~/browser/browserViewportLayout";
-import type { PreviewMiniPlayerPosition, PreviewMiniPlayerSize } from "~/previewMiniPlayerStore";
+import type { PreviewMiniPlayerPosition, PreviewMiniPlayerSize } from "~/stores/previewMiniPlayerStore";
 
 import type { DeviceScreenSize } from "@thesubject/client-runtime/device/stream";
 

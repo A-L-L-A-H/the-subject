@@ -107,7 +107,7 @@ import { isModelPickerOpen } from "../modelPickerVisibility";
 import { isMacPlatform } from "~/lib/utils";
 import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
-import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
+import { useSidebarPendingFileDropStore } from "../stores/sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
   groupIconFallbacks,
@@ -121,11 +121,11 @@ import {
   getSidebarProjectSettingsKey,
   type SidebarProjectSnapshot,
 } from "../sidebarProjectGrouping";
-import { resolveProjectExpanded, useUiStateStore } from "../uiStateStore";
+import { resolveProjectExpanded, useUiStateStore } from "../stores/uiStateStore";
 import {
   getThreadKeysToDeselectAfterDelete,
   useThreadSelectionStore,
-} from "../threadSelectionStore";
+} from "../stores/threadSelectionStore";
 import {
   canTurnThreadIntoProject,
   useAcknowledgeThreadWoke,
@@ -271,7 +271,7 @@ import {
   DraftId,
   useComposerDraftStore,
   usePromotingDraftThreadKeys,
-} from "../composerDraftStore";
+} from "../stores/composerDraftStore";
 import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
 import {
   SidebarSearchResultRow,

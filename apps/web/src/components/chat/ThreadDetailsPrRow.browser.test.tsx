@@ -10,7 +10,7 @@ import {
   type ScopedThreadRef,
   type ThreadIssueLink,
 } from "@thesubject/contracts";
-import { DraftId } from "~/composerDraftStore";
+import { DraftId } from "~/stores/composerDraftStore";
 import { AsyncResult } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -129,8 +129,8 @@ vi.mock(import("../ui/toast"), async (original) => {
 });
 
 import { act, render as renderUi } from "../../../test/render";
-import { useComposerDraftStore } from "~/composerDraftStore";
-import { useUiStateStore } from "~/uiStateStore";
+import { useComposerDraftStore } from "~/stores/composerDraftStore";
+import { useUiStateStore } from "~/stores/uiStateStore";
 import { ThreadDetailsPrRow } from "./ThreadDetailsPrRow";
 import { ThreadDetailsThreadPrRows } from "./ThreadDetailsPrRows";
 

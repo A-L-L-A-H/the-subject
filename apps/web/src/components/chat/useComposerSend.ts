@@ -3,7 +3,7 @@ import { msg } from "gt-react";
 import { thrownErrorMessage } from "@thesubject/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import { isClearComposerCommand, parseSideChatCommand } from "@thesubject/shared/composerTrigger";
-import { readWorktreeBaseBranch } from "../../worktreeRepositoryChoiceStore";
+import { readWorktreeBaseBranch } from "../../stores/worktreeRepositoryChoiceStore";
 import { armFreshSession, disarmFreshSession, readFreshSessionArm } from "./freshSessionArms";
 import {
   mergeDirectPreviewAnnotation,
@@ -85,7 +85,7 @@ import {
   type DraftThreadEnvMode,
   useComposerDraftStore,
   DraftId,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import type { TerminalContextDraft } from "../../lib/terminalContext";
 import {
   collectInlineContextIds,
@@ -132,7 +132,7 @@ import {
 import { fileAttachmentCapabilityBlockReason } from "./composerAttachmentFiles";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { readEnvironmentScope } from "../../state/session";
-import { ensureWorktreeLayoutApproved } from "../../worktreeLayoutApproval";
+import { ensureWorktreeLayoutApproved } from "../../workspace/worktreeLayoutApproval";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import {
   ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
@@ -151,10 +151,10 @@ import type {
   EnvironmentThreadShell,
 } from "@thesubject/client-runtime/state/shell";
 import type { Dispatch } from "react";
-import type { ComposerThreadTarget } from "../../composerDraftStore";
+import type { ComposerThreadTarget } from "../../stores/composerDraftStore";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import type { SessionPhase } from "../../types";
-import type { DraftSessionState } from "../../composerDraftStore";
+import type { DraftSessionState } from "../../stores/composerDraftStore";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import type { useLogicalProjectEnvironments } from "../../hooks/useLogicalProjectEnvironments";
 import type { useDraftEnvironmentRouting } from "./useDraftEnvironmentRouting";

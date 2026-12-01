@@ -2,8 +2,8 @@ import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { EnvironmentId, ThreadId } from "@thesubject/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
-import { useTerminalUiStateStore } from "../terminalUiStateStore";
+import { selectThreadRightPanelState, useRightPanelStore } from "../stores/rightPanelStore";
+import { useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import {
   consumePendingTerminalFocus,
   focusActiveDrawerTerminal,

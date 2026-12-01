@@ -14,10 +14,10 @@ import { scopedThreadKey } from "@thesubject/client-runtime/environment";
 import { lazy, Suspense } from "react";
 import { LinkedThreadPane } from "./LinkedThreadPane";
 import SideThreadPane from "./SideThreadPane";
-import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
+import type { ComposerImageAttachment, DraftId } from "../../stores/composerDraftStore";
 import type { ShortcutMatchContext } from "../../keybindings";
 import type { SideChatParentPanel } from "../../lib/sideChatPane";
-import { type RightPanelSurface, useRightPanelStore } from "../../rightPanelStore";
+import { type RightPanelSurface, useRightPanelStore } from "../../stores/rightPanelStore";
 import {
   PersistentThreadTerminalPanel,
   type PersistentThreadTerminalPanelProps,

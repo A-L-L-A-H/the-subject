@@ -41,7 +41,7 @@ import {
   type ComposerContextReference,
   producerIdFromComposerContextId,
 } from "./composerContextReferences";
-import type { ComposerFileAttachment, ComposerImageAttachment } from "~/composerDraftStore";
+import type { ComposerFileAttachment, ComposerImageAttachment } from "~/stores/composerDraftStore";
 import type { AttachmentUploadState } from "./attachmentUploadState";
 import { normalizeElementContextSelection } from "./elementContext";
 import {

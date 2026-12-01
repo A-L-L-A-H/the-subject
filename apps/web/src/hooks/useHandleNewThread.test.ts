@@ -205,7 +205,7 @@ vi.mock("react", () => ({
 vi.mock("../components/Sidebar.logic", () => ({
   orderItemsByPreferredIds: ({ items }: { items: unknown[] }) => items,
 }));
-vi.mock("../composerDraftStore", () => {
+vi.mock("../stores/composerDraftStore", () => {
   const useComposerDraftStore = Object.assign(() => null, {
     getState: () => testState.draftStore,
   });
@@ -262,7 +262,7 @@ vi.mock("../state/server", () => ({
 vi.mock("../threadRoutes", () => ({
   resolveThreadRouteTarget: () => testState.openDraftRoute,
 }));
-vi.mock("../uiStateStore", () => ({
+vi.mock("../stores/uiStateStore", () => ({
   legacyProjectCwdPreferenceKey: () => "remote-project",
   useUiStateStore: () => [],
 }));

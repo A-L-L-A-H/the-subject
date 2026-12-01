@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@thesubject/client-runtime/state/runtime", () => ({ runAtomCommand: vi.fn() }));
-vi.mock("../uiStateStore", () => ({
+vi.mock("../stores/uiStateStore", () => ({
   useUiStateStore: { getState: () => ({ threadLastVisitedAtById: state.localVisits }) },
 }));
 vi.mock("../state/threads", async () => {

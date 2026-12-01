@@ -6,7 +6,7 @@ import {
   type ComposerImageAttachment,
   DraftId,
   useComposerDraftStore,
-} from "../composerDraftStore";
+} from "../stores/composerDraftStore";
 import { showThreadUndoNotice } from "../hooks/showThreadUndoNotice";
 import { discardComposerDraft } from "./discardComposerDraft";
 

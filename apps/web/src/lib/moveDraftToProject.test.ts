@@ -3,7 +3,7 @@ import type { EnvironmentProject } from "@thesubject/client-runtime/state/shell"
 import { EnvironmentId, ProjectId } from "@thesubject/contracts";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { DraftId, useComposerDraftStore } from "../composerDraftStore";
+import { DraftId, useComposerDraftStore } from "../stores/composerDraftStore";
 import { readPendingWorkspaceDefault } from "./draftWorkspaceDefaults";
 import { moveDraftToProject } from "./moveDraftToProject";
 

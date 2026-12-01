@@ -17,7 +17,7 @@ import {
   type DraftId,
   type PersistedComposerImageAttachment,
   useComposerDraftStore,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import {
   LAST_USED_PROJECT_STORAGE_KEY,
   lastUsedProjectKeySchema,

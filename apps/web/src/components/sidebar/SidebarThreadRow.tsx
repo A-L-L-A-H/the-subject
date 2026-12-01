@@ -3,7 +3,7 @@ import { asLaunchingThread } from "@thesubject/client-runtime/state/thread-inbox
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
-import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
+import { formatWorktreePathForDisplay } from "../../workspace/worktreeCleanup";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { requestCustomSnooze } from "../CustomSnoozeDialog";
 import { useSupportsMultiplePullRequests } from "~/hooks/useSupportsMultiplePullRequests";
@@ -76,10 +76,10 @@ import { msg, T, useGT, useMessages, Var } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 
-import { useRightPanelStore } from "../../rightPanelStore";
+import { useRightPanelStore } from "../../stores/rightPanelStore";
 import { useOpenPrLink } from "../../lib/openPullRequestLink";
-import { useUiStateStore } from "../../uiStateStore";
-import { useThreadSelectionStore } from "../../threadSelectionStore";
+import { useUiStateStore } from "../../stores/uiStateStore";
+import { useThreadSelectionStore } from "../../stores/threadSelectionStore";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useNowSecond } from "../../hooks/useNowSecond";
 import { vcsEnvironment, vcsBranchRevalidation } from "../../state/vcs";
@@ -154,7 +154,7 @@ import {
 } from "./sidebarRowLayout";
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
-import { useThreadHasUnsentDraft } from "../../composerDraftStore";
+import { useThreadHasUnsentDraft } from "../../stores/composerDraftStore";
 import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";

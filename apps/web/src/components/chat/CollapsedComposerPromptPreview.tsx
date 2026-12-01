@@ -16,7 +16,7 @@ import {
 import type { ReactElement } from "react";
 
 import { splitPromptIntoComposerSegments } from "~/composer-editor-mentions";
-import { composerFileNeedsReattach } from "~/composerDraftStore";
+import { composerFileNeedsReattach } from "~/stores/composerDraftStore";
 import type {
   ComposerDraftContextRecord,
   ComposerDraftContextRecords,

@@ -6,7 +6,7 @@ import { Atom } from "effect/reactivity";
 
 import { brandProviderInstanceEntries, deriveProviderInstanceEntries } from "~/providerInstances";
 import { serverEnvironment } from "~/state/server";
-import { contextChipAccentWithHueOf } from "~/themePalette";
+import { contextChipAccentWithHueOf } from "~/theme/themePalette";
 import { ContextChipPopover } from "../contextChipParts";
 import { ProviderInstanceIcon, providerLogoColor } from "./ProviderInstanceIcon";
 import { getDisplayModelName } from "./providerIconUtils";

@@ -118,7 +118,7 @@ import {
   useRightPanelStore,
   type PullRequestSurface,
   type RightPanelSurface,
-} from "~/rightPanelStore";
+} from "~/stores/rightPanelStore";
 import { useSidebarProjectGroups } from "~/hooks/useSidebarProjectGroups";
 import {
   pullRequestEnvironment,

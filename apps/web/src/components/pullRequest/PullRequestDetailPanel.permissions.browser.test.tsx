@@ -10,7 +10,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import appCss from "~/index.css?inline";
 import { BackgroundThreadContext } from "~/components/chat/backgroundThread";
-import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { DraftId, useComposerDraftStore } from "~/stores/composerDraftStore";
 import { isMacPlatform } from "~/lib/utils";
 import { act, fakeTimers, render } from "../../../test/render";
 

@@ -1,12 +1,12 @@
 import type { RunId, ScopedThreadRef, ThreadLinkedPullRequest } from "@thesubject/contracts";
 import { scopedThreadKey } from "@thesubject/client-runtime/environment";
 import { useEffect, useRef } from "react";
-import { useDiffPanelStore } from "../diffPanelStore";
+import { useDiffPanelStore } from "../stores/diffPanelStore";
 import {
   selectActiveRightPanelSurface,
   pullRequestSurface,
   useRightPanelStore,
-} from "../rightPanelStore";
+} from "../stores/rightPanelStore";
 import type { TurnDiffSummary } from "../types";
 import {
   observeProactivePanelUserChoice,

@@ -2,7 +2,7 @@ import type { AnyRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vite-plus/test";
 
 import { isMacPlatform } from "../lib/utils";
-import { useThreadSelectionStore } from "../threadSelectionStore";
+import { useThreadSelectionStore } from "../stores/threadSelectionStore";
 import { installChatRouteCommands } from "./chatRouteCommands";
 
 type Match = { readonly routeId: string; readonly pathname: string };

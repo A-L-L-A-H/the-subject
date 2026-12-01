@@ -35,7 +35,7 @@ import { useCodeViewScrollRestore } from "./diffs/useCodeViewScrollRestore";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { useOpenInPreferredEditor } from "../editorPreferences";
 import { useFileContextMenuHandler } from "../fileContextMenu";
-import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
+import { type DraftId, useComposerDraftStore } from "../stores/composerDraftStore";
 import { openDiffFilePrimaryAction, resolveDiffPathForWorkspace } from "../diffFileActions";
 import { toolCallDiff } from "../lib/toolCallDiff";
 import { useCheckpointDiff, useTurnItemDetail } from "~/state/queries";
@@ -48,7 +48,7 @@ import {
   selectThreadDiffPanelSelection,
   useDiffPanelSessionStore,
   useDiffPanelStore,
-} from "../diffPanelStore";
+} from "../stores/diffPanelStore";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { isTestChangedFile } from "@thesubject/shared/changedFileKind";
 import { resolvePathLinkTarget } from "@thesubject/shared/fileLinks";

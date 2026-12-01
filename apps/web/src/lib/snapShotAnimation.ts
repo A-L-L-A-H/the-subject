@@ -1,7 +1,7 @@
 import { scopedThreadKey } from "@thesubject/client-runtime/environment";
 import type { ScopedThreadRef, SnapShotSource } from "@thesubject/contracts";
 
-import type { DraftId } from "../composerDraftStore";
+import type { DraftId } from "../stores/composerDraftStore";
 import { getDesktopSnapShotBridge } from "./desktopSnapShot";
 
 type SnapShotTarget = DraftId | ScopedThreadRef;

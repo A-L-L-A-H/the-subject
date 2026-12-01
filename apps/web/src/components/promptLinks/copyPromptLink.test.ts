@@ -4,7 +4,7 @@ import { formatComposerContextReference } from "@thesubject/shared/composerConte
 import { parseNewThreadLink } from "@thesubject/shared/promptLinks";
 import { describe, expect, it } from "vite-plus/test";
 
-import { useComposerDraftStore } from "~/composerDraftStore";
+import { useComposerDraftStore } from "~/stores/composerDraftStore";
 
 import { composerPromptLink } from "./copyPromptLink";
 

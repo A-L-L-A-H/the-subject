@@ -6,7 +6,7 @@ import { m } from "../i18n/messages";
 import { useCustomThemes } from "../hooks/useCustomThemes";
 import { useEnvironmentThemeDefinitions } from "../hooks/useEnvironmentTheme";
 import { useTheme } from "../hooks/useTheme";
-import { getThemeDefinition } from "../themePalette";
+import { getThemeDefinition } from "../theme/themePalette";
 import {
   ADDON_ICON_CLASS,
   ITEM_ICON_CLASS,

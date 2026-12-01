@@ -2,7 +2,12 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 
 import "@fontsource-variable/inter";
+import { applyGenreDna } from "@thesubject/design-ui";
 import "./index.css";
+
+if (typeof document !== "undefined") {
+  applyGenreDna(document.documentElement, "tactical-hud", "subtle");
+}
 
 import { trackKeyboardLayout } from "./keyboardLayout";
 import { startAppServices } from "./appInit";

@@ -16,7 +16,7 @@ import {
   type PromptLinkRepository,
 } from "@thesubject/shared/promptLinks";
 
-import { type ComposerThreadTarget, useComposerDraftStore } from "~/composerDraftStore";
+import { type ComposerThreadTarget, useComposerDraftStore } from "~/stores/composerDraftStore";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { configuredHostedAppUrl } from "~/hostedPairing";
 import { draftModelSelectionApplies } from "~/lib/chatThreadActions";

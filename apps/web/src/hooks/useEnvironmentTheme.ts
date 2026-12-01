@@ -5,7 +5,7 @@ import {
   environmentThemeDefinitionsAtom,
   storePublishedEnvironmentThemes,
   type ThemeDefinition,
-} from "../themePalette";
+} from "../theme/themePalette";
 import { refreshTheme } from "./useTheme";
 
 export function useEnvironmentThemeDefinitions(): ReadonlyArray<ThemeDefinition> {

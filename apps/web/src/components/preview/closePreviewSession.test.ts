@@ -11,9 +11,9 @@ import {
   applyPreviewServerSnapshot,
   readThreadPreviewState,
   resetPreviewStateForTests,
-} from "~/previewStateStore";
+} from "~/stores/previewStateStore";
 
-import { useClosedViewStore } from "~/closedViewStore";
+import { useClosedViewStore } from "~/stores/closedViewStore";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { primaryEnvironmentIdAtom } from "~/state/primaryEnvironment";
 

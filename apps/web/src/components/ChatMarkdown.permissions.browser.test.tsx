@@ -12,7 +12,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import { act, render } from "../../test/render";
-import { useRightPanelStore } from "../rightPanelStore";
+import { useRightPanelStore } from "../stores/rightPanelStore";
 
 const state = vi.hoisted(() => ({
   allowed: true,

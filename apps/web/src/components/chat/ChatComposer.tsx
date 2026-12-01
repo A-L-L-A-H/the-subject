@@ -15,7 +15,7 @@ import {
 } from "./runtimeModeConfig";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
 import { usePrimaryEnvironmentId } from "../../state/environments";
-import { useRightPanelStore } from "~/rightPanelStore";
+import { useRightPanelStore } from "~/stores/rightPanelStore";
 import {
   importPastedComposerText,
   type PastedComposerClipboard,
@@ -121,7 +121,7 @@ import {
   resolveLiveComposerDraftTarget,
   useComposerDraftStore,
   useComposerThreadDraft,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { buildDraftThreadRouteParams, buildThreadRouteParams } from "../../threadRoutes";
 import { ComposerStashBadge } from "./ComposerStashBadge";
 import { ComposerStashMenu } from "./ComposerStashMenu";

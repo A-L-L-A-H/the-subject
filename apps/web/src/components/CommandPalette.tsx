@@ -103,7 +103,7 @@ import {
 import type { LegendListRef } from "@legendapp/list/react";
 import { useAtomValue } from "@effect/atom-react";
 
-import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
+import { type DraftId, useComposerDraftStore } from "../stores/composerDraftStore";
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstraps";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
@@ -180,12 +180,12 @@ import {
   getCommandPaletteReturnFocus,
   useCommandPaletteMount,
   useCommandPaletteStore,
-} from "../commandPaletteStore";
+} from "../stores/commandPaletteStore";
 import {
   PULL_REQUESTS_PANEL_REF,
   selectActiveRightPanel,
   useRightPanelStore,
-} from "../rightPanelStore";
+} from "../stores/rightPanelStore";
 import { getLatestThreadForProject, sortThreads } from "@thesubject/client-runtime/state/thread-sort";
 import { effectiveSnoozed } from "@thesubject/client-runtime/state/thread-settled";
 import {
@@ -201,7 +201,7 @@ import {
   parseWslUncPath,
   resolveProjectPickerTarget,
   resolveWslProjectSelection,
-} from "../wslPaths";
+} from "../workspace/wslPaths";
 import {
   resolveCommandPaletteProject,
   ADDON_ICON_CLASS,

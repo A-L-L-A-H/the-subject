@@ -11,9 +11,9 @@ import { AsyncResult } from "effect/reactivity";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { scopedThreadKey } from "@thesubject/client-runtime/environment";
-import { useDiffPanelStore } from "../diffPanelStore";
-import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "../previewMiniPlayerStore";
-import { useRightPanelStore } from "../rightPanelStore";
+import { useDiffPanelStore } from "../stores/diffPanelStore";
+import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "../stores/previewMiniPlayerStore";
+import { useRightPanelStore } from "../stores/rightPanelStore";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -150,7 +150,7 @@ vi.mock("../components/Sidebar.logic", () => ({
   getFallbackThreadIdAfterDelete: () => null,
   pinOrderKeyBetween: () => "a",
 }));
-vi.mock("../composerDraftStore", () => ({
+vi.mock("../stores/composerDraftStore", () => ({
   useComposerDraftStore: (select: (store: unknown) => unknown) =>
     select({
       clearDraftThread: (ref: ScopedThreadRef) =>
@@ -158,13 +158,13 @@ vi.mock("../composerDraftStore", () => ({
       clearProjectDraftThreadById: () => state.localEffects.push("clear-project-draft"),
     }),
 }));
-vi.mock("../terminalUiStateStore", () => ({
+vi.mock("../stores/terminalUiStateStore", () => ({
   useTerminalUiStateStore: (select: (store: unknown) => unknown) =>
     select({
       clearTerminalUiState: () => state.localEffects.push("clear-terminal-ui"),
     }),
 }));
-vi.mock("../uiStateStore", () => ({
+vi.mock("../stores/uiStateStore", () => ({
   useUiStateStore: (select: (store: unknown) => unknown) =>
     select({
       markThreadVisited: () => state.localEffects.push("mark-visited"),

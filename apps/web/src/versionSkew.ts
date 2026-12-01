@@ -9,7 +9,7 @@ import { compareSemverVersions, parseSemver } from "@thesubject/shared/semver";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-react";
 
-import { APP_VERSION } from "./branding";
+import { APP_VERSION } from "./branding/branding";
 import { getLocalStorageItem, setLocalStorageItem } from "./hooks/useLocalStorage";
 import { m, type MessageResolver } from "./i18n/messages";
 

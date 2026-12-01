@@ -27,7 +27,7 @@ import {
 import { formatProviderSkillDisplayName } from "@thesubject/shared/inlineSkills";
 
 import type { ComposerTrigger } from "../../composer-logic";
-import type { DraftId } from "../../composerDraftStore";
+import type { DraftId } from "../../stores/composerDraftStore";
 import { basenameOfPath } from "../../pierre-icons";
 import {
   getProviderSkillsForSlashMenu,

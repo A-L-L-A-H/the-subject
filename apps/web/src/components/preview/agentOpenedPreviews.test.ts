@@ -7,7 +7,7 @@ import {
 } from "@thesubject/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "../../previewMiniPlayerStore";
+import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "../../stores/previewMiniPlayerStore";
 import {
   __testing as previewStateTesting,
   applyPreviewServerEvent,
@@ -18,8 +18,8 @@ import {
   reconcilePreviewServerSessions,
   resetPreviewStateForTests,
   type ThreadPreviewState,
-} from "../../previewStateStore";
-import { useRightPanelStore } from "../../rightPanelStore";
+} from "../../stores/previewStateStore";
+import { useRightPanelStore } from "../../stores/rightPanelStore";
 import {
   applyDeviceSnapshot,
   floatBrowserSurface,

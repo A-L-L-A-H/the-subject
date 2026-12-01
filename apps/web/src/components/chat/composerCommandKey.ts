@@ -25,7 +25,7 @@ import {
   type ThreadContextRecord,
 } from "@thesubject/contracts";
 import { type ReviewCommentContext } from "../../reviewCommentContext";
-import { composerTargetKey } from "../../composerDraftStore";
+import { composerTargetKey } from "../../stores/composerDraftStore";
 import {
   type ComposerListEdit,
   listContinuationForEnter,

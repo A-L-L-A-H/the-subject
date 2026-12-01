@@ -4,7 +4,7 @@ import { m } from "~/i18n/messages";
 import type { EnvironmentServerConfig } from "@thesubject/client-runtime/connection";
 import type { EnvironmentThreadShell } from "@thesubject/client-runtime/state/shell";
 import type { Dispatch } from "react";
-import type { ComposerThreadTarget } from "../../composerDraftStore";
+import type { ComposerThreadTarget } from "../../stores/composerDraftStore";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import {
   isThreadWokeUnseen,
@@ -49,14 +49,14 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@thesubject/client-runtime/state/runtime";
-import { useUiStateStore } from "../../uiStateStore";
+import { useUiStateStore } from "../../stores/uiStateStore";
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
 import { AlarmClockIcon, CheckCircle2Icon } from "lucide-react";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { titleRegenerationToast } from "../threadTitleRegenerationToast";
 import { newMessageId } from "~/lib/utils";
 import { buildThreadRouteParams } from "../../threadRoutes";
-import { composerDraftHasUserContent, useComposerDraftStore } from "../../composerDraftStore";
+import { composerDraftHasUserContent, useComposerDraftStore } from "../../stores/composerDraftStore";
 import { useEnvironmentScope, useEnvironmentScopeDenied } from "~/state/session";
 import { threadEnvironment } from "../../state/threads";
 import { vcsEnvironment } from "../../state/vcs";

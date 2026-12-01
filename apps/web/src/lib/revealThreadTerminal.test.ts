@@ -2,8 +2,8 @@ import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { EnvironmentId, ThreadId } from "@thesubject/contracts";
 import { beforeEach, expect, it } from "vite-plus/test";
 
-import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
-import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
+import { selectThreadRightPanelState, useRightPanelStore } from "../stores/rightPanelStore";
+import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import { revealThreadTerminal } from "./revealThreadTerminal";
 
 const threadRef = scopeThreadRef(EnvironmentId.make("local"), ThreadId.make("settled-thread"));

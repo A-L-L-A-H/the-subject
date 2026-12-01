@@ -44,7 +44,7 @@ import type {
 } from "@thesubject/client-runtime/connection";
 import type { WsRpcProtocolClient } from "@thesubject/client-runtime/rpc";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@thesubject/shared/keybindings";
-import { APP_VERSION } from "~/branding";
+import { APP_VERSION } from "~/branding/branding";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

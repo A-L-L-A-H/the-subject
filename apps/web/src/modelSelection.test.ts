@@ -14,7 +14,7 @@ import {
 } from "@thesubject/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 import { createModelSelection } from "@thesubject/shared/model";
-import { deriveEffectiveComposerModelState } from "./composerDraftStore";
+import { deriveEffectiveComposerModelState } from "./stores/composerDraftStore";
 import { getComposerProviderState } from "./components/chat/composerProviderState";
 import { resolveComposerProviderSelection } from "./components/ChatView.logic";
 import {

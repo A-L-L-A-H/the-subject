@@ -17,7 +17,7 @@ import {
   startAgentOpenedPreviews,
   resetDeviceSessionBaselinesForTests,
 } from "../components/preview/agentOpenedPreviews";
-import { usePreviewMiniPlayerStore } from "../previewMiniPlayerStore";
+import { usePreviewMiniPlayerStore } from "../stores/previewMiniPlayerStore";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { deviceEnvironment, useDeviceState } from "./device";
 

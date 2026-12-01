@@ -6,7 +6,7 @@ import {
   workspaceRelativeFilePath,
 } from "@thesubject/shared/path";
 
-import { useRightPanelStore } from "./rightPanelStore";
+import { useRightPanelStore } from "./stores/rightPanelStore";
 import { resolvePathLinkTarget } from "@thesubject/shared/fileLinks";
 
 interface OpenDiffFilePrimaryActionInput {

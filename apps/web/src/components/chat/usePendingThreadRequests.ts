@@ -26,7 +26,7 @@ import {
   type ComposerThreadDraftState,
   type DraftId,
   useComposerDraftStore,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import {
   getUploadedAttachments,

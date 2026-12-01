@@ -5,7 +5,7 @@ import {
 import { ApprovalRequestId, EnvironmentId, RuntimeRequestId, ThreadId } from "@thesubject/contracts";
 import { threadContextRecord } from "@thesubject/shared/composerContextReferences";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
-import { composerTargetKey, useComposerDraftStore } from "./composerDraftStore";
+import { composerTargetKey, useComposerDraftStore } from "./stores/composerDraftStore";
 import {
   addPreparingComposerImages,
   cancelPreparingComposerImages,

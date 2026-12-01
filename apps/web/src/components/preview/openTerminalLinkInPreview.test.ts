@@ -7,12 +7,12 @@ import type { OpenPreviewMutation } from "~/browser/openFileInPreview";
 import * as previewRuntime from "~/browser/previewRuntime";
 import { openTerminalLinkInPreview } from "./openTerminalLinkInPreview";
 
-vi.mock("~/previewStateStore", () => ({
+vi.mock("~/stores/previewStateStore", () => ({
   applyPreviewServerSnapshot: vi.fn(),
   isPreviewSupportedInRuntime: () => true,
 }));
 
-vi.mock("~/rightPanelStore", () => ({
+vi.mock("~/stores/rightPanelStore", () => ({
   useRightPanelStore: {
     getState: () => ({ openBrowser: vi.fn() }),
   },

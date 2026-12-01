@@ -2,14 +2,14 @@ import { EnvironmentId, ThreadId } from "@thesubject/contracts";
 import { expect, it, vi } from "vite-plus/test";
 
 import { act, render } from "../../../test/render";
-import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
+import { DraftId, useComposerDraftStore } from "../../stores/composerDraftStore";
 import { removeLocalStorageItem } from "../../hooks/useLocalStorage";
 import { isMacPlatform } from "../../lib/utils";
 import {
   PROMPT_STASH_STORAGE_KEY,
   usePromptStashStore,
   writePromptStashStorageForTest,
-} from "../../promptStashStore";
+} from "../../stores/promptStashStore";
 import {
   addPreparingComposerImages,
   countPreparingComposerImages,

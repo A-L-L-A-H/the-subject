@@ -8,7 +8,7 @@ import {
   dispatchCommandPalette,
   useCommandPaletteMount,
   useCommandPaletteStore,
-} from "../commandPaletteStore";
+} from "../stores/commandPaletteStore";
 import { useThemeEditorStore } from "../components/settings/themeEditorStore";
 import { installCommandPaletteCommands } from "./commandPaletteCommands";
 

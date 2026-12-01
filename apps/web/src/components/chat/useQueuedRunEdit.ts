@@ -39,7 +39,7 @@ import {
   type ComposerFileAttachment,
   type ComposerImageAttachment,
   type ComposerThreadTarget,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import {
   awaitAttachmentUploads,

@@ -26,7 +26,7 @@ import {
   useComposerDraftStore,
   type ComposerThreadDraftState,
   type DraftSessionState,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import {
   draftPenClassName,
   draftSurfaceClassName,

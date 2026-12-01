@@ -1,0 +1,73 @@
+/* Thesubject anti-mainstream DNA tokens (--ts-*) with --mw-* compatibility aliases */
+:root {
+  --ts-font-display: "Anton", "Space Grotesk", "Inter Variable", system-ui, sans-serif;
+  --ts-font-sans: "Space Grotesk", "Inter Variable", system-ui, sans-serif;
+  --ts-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --ts-paper: #f5efdf;
+  --ts-paper-raised: #fff9eb;
+  --ts-ink: #0a0a0c;
+  --ts-ink-muted: #4a463d;
+  --ts-primary: #ffe031;
+  --ts-accent: #ff2e88;
+  --ts-cyan: #0077a8;
+  --ts-shadow-ink: 4px 4px 0 0 #0a0a0c;
+  --ts-border-width: 2px;
+  --ts-radius: 2px;
+  --ts-motion-duration: 140ms;
+  --ts-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --mw-paper: var(--ts-paper);
+  --mw-paper-raised: var(--ts-paper-raised);
+  --mw-ink: var(--ts-ink);
+  --mw-primary: var(--ts-primary);
+  --mw-accent: var(--ts-accent);
+  --mw-shadow-ink: var(--ts-shadow-ink);
+}
+
+:root.dark,
+[data-dna="tactical-hud"] {
+  --ts-paper: #09090b;
+  --ts-paper-raised: #121216;
+  --ts-ink: #f5efdf;
+  --ts-ink-muted: #a8a293;
+  --ts-primary: #ff2e88;
+  --ts-accent: #ffe031;
+  --ts-cyan: #00b8f0;
+  --ts-shadow-ink: 4px 4px 0 0 #000000;
+  --ts-radius: 2px;
+}
+
+[data-dna="zine-riot"] {
+  --ts-paper: #f5efdf;
+  --ts-paper-raised: #fff9eb;
+  --ts-ink: #0a0a0c;
+  --ts-ink-muted: #4a463d;
+  --ts-primary: #ffe031;
+  --ts-accent: #ff2e88;
+  --ts-cyan: #0077a8;
+  --ts-shadow-ink: 4px 4px 0 0 #0a0a0c;
+  --ts-radius: 2px;
+}
+
+[data-dna="shonen-anime"] {
+  --ts-primary: #ff2e88;
+  --ts-accent: #ffe031;
+  --ts-shadow-ink: 5px 5px 0 0 var(--ts-ink);
+  --ts-radius: 0px;
+}
+
+[data-dna="cozy-story"] {
+  --ts-primary: #ffe031;
+  --ts-accent: #0077a8;
+  --ts-shadow-ink: 2px 2px 0 0 var(--ts-ink);
+  --ts-radius: 6px;
+}
+
+[data-motion-profile="subtle"] {
+  --ts-motion-duration: 140ms;
+}
+
+[data-motion-profile="none"] {
+  --ts-motion-duration: 0ms;
+}

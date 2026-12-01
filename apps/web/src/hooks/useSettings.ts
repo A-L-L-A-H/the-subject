@@ -39,7 +39,7 @@ import {
   resolveThemeHalf,
   subscribeToThemePreview,
   themeAllowsSidebarArtwork,
-} from "~/themePalette";
+} from "~/theme/themePalette";
 import {
   modelPreferencesMigrationPatch,
   resolveModelPreferences,

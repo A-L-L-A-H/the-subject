@@ -8,7 +8,7 @@ import {
 import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { describe, expect, it } from "vite-plus/test";
 
-import { selectActiveRightPanelSurface, useRightPanelStore } from "../rightPanelStore";
+import { selectActiveRightPanelSurface, useRightPanelStore } from "../stores/rightPanelStore";
 import {
   assistantCitationFromLocation,
   assistantCitationNavigation,

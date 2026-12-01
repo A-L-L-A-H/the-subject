@@ -32,8 +32,8 @@ import { DEFAULT_CLIENT_SETTINGS } from "@thesubject/contracts/settings";
 import { __setClientSettingsForTests } from "../hooks/useSettings";
 import { ToastProvider } from "../components/ui/toast";
 import { AppAtomRegistryProvider } from "../rpc/atomRegistry";
-import { ISSUES_PANEL_REF, useRightPanelStore } from "../rightPanelStore";
-import { useDiffPanelStore } from "../diffPanelStore";
+import { ISSUES_PANEL_REF, useRightPanelStore } from "../stores/rightPanelStore";
+import { useDiffPanelStore } from "../stores/diffPanelStore";
 import { useOpenChangeRequestLink } from "./openPullRequestLink";
 
 const environmentId = EnvironmentId.make("local");

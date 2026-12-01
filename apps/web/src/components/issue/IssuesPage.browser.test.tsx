@@ -59,7 +59,7 @@ import {
   ISSUES_PANEL_REF,
   selectThreadRightPanelState,
   useRightPanelStore,
-} from "~/rightPanelStore";
+} from "~/stores/rightPanelStore";
 import { IssuesPage } from "./IssuesPage";
 
 function setup() {

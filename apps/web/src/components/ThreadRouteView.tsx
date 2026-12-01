@@ -13,8 +13,8 @@ import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundT
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
-import { useComposerDraftStore } from "../composerDraftStore";
-import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
+import { useComposerDraftStore } from "../stores/composerDraftStore";
+import { useSidebarPendingFileDropStore } from "../stores/sidebarPendingFileDropStore";
 import {
   useEnvironmentThreadRefs,
   useAnyEnvironmentHiding,

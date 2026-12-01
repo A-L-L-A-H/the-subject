@@ -5,7 +5,7 @@ import { userEvent } from "vite-plus/test/browser";
 
 import { act, fakeTimers, render } from "../../test/render";
 import { registerModelPickerContent } from "../modelPickerVisibility";
-import { useTerminalUiStateStore } from "../terminalUiStateStore";
+import { useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import {
   THREAD_JUMP_HINT_SHOW_DELAY_MS,
   useSnoozeWakeClock,

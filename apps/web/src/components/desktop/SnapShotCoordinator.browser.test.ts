@@ -6,7 +6,7 @@ import {
   DraftId,
   hydrateImagesFromPersisted,
   useComposerDraftStore,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import * as imageCompression from "../../lib/imageCompression";
 import {
   questionAttachmentDraftId,

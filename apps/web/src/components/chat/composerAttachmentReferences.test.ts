@@ -6,7 +6,7 @@ import {
   composerTargetKey,
   type ComposerImageAttachment,
   useComposerDraftStore,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { imageContextReference } from "../../lib/composerContextRecords";
 import { ensureInlineContextReferences } from "../../lib/composerContextReferences";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";

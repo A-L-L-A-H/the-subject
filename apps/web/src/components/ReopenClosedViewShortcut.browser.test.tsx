@@ -82,14 +82,14 @@ vi.mock(import("./ui/toast"), async (original) => {
   return { ...actual, toastManager: { ...actual.toastManager, add: state.toast } };
 });
 
-import { useClosedViewStore } from "../closedViewStore";
+import { useClosedViewStore } from "../stores/closedViewStore";
 import {
   ISSUES_PANEL_REF,
   PULL_REQUESTS_PANEL_REF,
   selectThreadRightPanelState,
   useRightPanelStore,
-} from "../rightPanelStore";
-import { useTerminalUiStateStore } from "../terminalUiStateStore";
+} from "../stores/rightPanelStore";
+import { useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import { writePullRequestListPreferences } from "./pullRequest/pullRequestListPreferences";
 import { ReopenClosedViewShortcut } from "./ReopenClosedViewShortcut";
 

@@ -9,7 +9,7 @@ import {
   useComposerDraftStore,
   type ComposerFileAttachment,
   type ComposerImageAttachment,
-} from "../composerDraftStore";
+} from "../stores/composerDraftStore";
 
 const mocks = vi.hoisted(() => ({
   connectionStateAtom: vi.fn(),

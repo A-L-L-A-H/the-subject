@@ -3,7 +3,7 @@ import type { ScopedThreadRef } from "@thesubject/contracts";
 import { useNavigate } from "@tanstack/react-router";
 
 import { type LinkedThreadSurface, linkedThreadRouteParams } from "../linkedThreadSurface";
-import { type ThreadSurface, useRightPanelStore } from "../rightPanelStore";
+import { type ThreadSurface, useRightPanelStore } from "../stores/rightPanelStore";
 import { buildThreadRouteParams } from "../threadRoutes";
 
 /**

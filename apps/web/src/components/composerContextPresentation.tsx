@@ -17,8 +17,8 @@ import { msg, T, useGT, useMessages } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 import { ComposerContextActionsContext } from "./composerContextActions";
 
-import type { ComposerFileAttachment, ComposerImageAttachment } from "~/composerDraftStore";
-import { composerFileNeedsReattach } from "~/composerDraftStore";
+import type { ComposerFileAttachment, ComposerImageAttachment } from "~/stores/composerDraftStore";
+import { composerFileNeedsReattach } from "~/stores/composerDraftStore";
 import { useTheme } from "~/hooks/useTheme";
 import {
   attachmentUploadFailureText,

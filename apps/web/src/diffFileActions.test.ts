@@ -3,7 +3,7 @@ import { EnvironmentId, ThreadId } from "@thesubject/contracts";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { openDiffFilePrimaryAction, resolveDiffPathForWorkspace } from "./diffFileActions";
-import { selectThreadRightPanelState, useRightPanelStore } from "./rightPanelStore";
+import { selectThreadRightPanelState, useRightPanelStore } from "./stores/rightPanelStore";
 
 const THREAD_REF = scopeThreadRef(
   EnvironmentId.make("environment-local"),

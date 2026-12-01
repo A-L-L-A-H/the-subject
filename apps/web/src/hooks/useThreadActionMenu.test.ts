@@ -94,7 +94,7 @@ vi.mock("@thesubject/client-runtime/state/project-grouping", () => ({
 vi.mock("../sidebarProjectGrouping", () => ({
   buildPhysicalToLogicalProjectKeyMap: () => new Map(),
 }));
-vi.mock("../uiStateStore", () => ({
+vi.mock("../stores/uiStateStore", () => ({
   useUiStateStore: (select: (store: unknown) => unknown) =>
     select({
       markThreadUnread: () => recordEffect("mark-unread"),

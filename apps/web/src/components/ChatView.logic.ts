@@ -76,7 +76,7 @@ import {
   type ComposerImageAttachment,
   type DraftId,
   type DraftThreadState,
-} from "../composerDraftStore";
+} from "../stores/composerDraftStore";
 import * as Schema from "effect/Schema";
 import { threadHasStarted } from "../lib/chatThreadActions";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -97,13 +97,13 @@ import {
   terminalContextReference,
 } from "../lib/composerContextRecords";
 import type { ComposerDispatchMode } from "@thesubject/client-runtime/state/composer-dispatch";
-import type { DraftThreadEnvMode } from "../composerDraftStore";
+import type { DraftThreadEnvMode } from "../stores/composerDraftStore";
 import { type ComposerSubmissionIntent } from "../composer-logic";
 import type { ReviewCommentContext } from "../reviewCommentContext";
 import { derivePhase, type TimelineEntry } from "../session-logic";
-import type { PreviewMiniPlayerSource } from "../previewMiniPlayerStore";
-import type { DesktopPreviewOverlay } from "../previewStateStore";
-import type { RightPanelSurface } from "../rightPanelStore";
+import type { PreviewMiniPlayerSource } from "../stores/previewMiniPlayerStore";
+import type { DesktopPreviewOverlay } from "../stores/previewStateStore";
+import type { RightPanelSurface } from "../stores/rightPanelStore";
 import {
   NO_PROVIDER_MODEL_SELECTION,
   resolveSelectableProviderInstanceEntry,

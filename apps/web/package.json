@@ -35,6 +35,8 @@
     "@pierre/words": "file:deps/pierre-words-0.2.2-t3.4-7c04b7f1.tgz",
     "@thesubject/client-runtime": "workspace:*",
     "@thesubject/contracts": "workspace:*",
+    "@thesubject/design-tokens": "workspace:*",
+    "@thesubject/design-ui": "workspace:*",
     "@thesubject/provider-core": "workspace:*",
     "@thesubject/secret-provider-definitions": "workspace:*",
     "@thesubject/shared": "workspace:*",

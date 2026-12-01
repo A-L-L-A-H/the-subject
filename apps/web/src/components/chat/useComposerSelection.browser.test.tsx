@@ -41,7 +41,7 @@ import {
   deriveEffectiveComposerModelState,
   queuedRunEditDraftId,
   useComposerDraftStore,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { AppAtomRegistryProvider, appAtomRegistry } from "../../rpc/atomRegistry";
 import { useComposerSelection } from "./useComposerSelection";
 

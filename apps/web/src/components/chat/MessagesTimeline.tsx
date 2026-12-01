@@ -4,7 +4,7 @@ import type { ThreadRunSummary } from "@thesubject/client-runtime/state/models";
 import { threadErrorText } from "@thesubject/client-runtime/state/threads";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
-import type { ToolCallDiffTarget } from "../../diffPanelStore";
+import type { ToolCallDiffTarget } from "../../stores/diffPanelStore";
 import { AudioPreviewUnmountContext } from "../files/AudioPreview";
 import { ThreadFindTimelineContext } from "./ThreadFindProvider";
 import { MarkdownFindContext } from "./markdownFindContext";

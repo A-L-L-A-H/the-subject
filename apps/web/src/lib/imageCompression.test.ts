@@ -12,7 +12,7 @@ import {
 } from "./imageCompression";
 
 import type { SnapShotSource } from "@thesubject/contracts";
-import { hydrateImagesFromPersisted } from "../composerDraftStore";
+import { hydrateImagesFromPersisted } from "../stores/composerDraftStore";
 import { resizeSnapShotSource } from "./snapShotSource";
 
 const mocks = vi.hoisted(() => ({

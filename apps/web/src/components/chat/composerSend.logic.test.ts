@@ -1,7 +1,7 @@
 import { EnvironmentId, ThreadId } from "@thesubject/contracts";
 import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { describe, expect, it } from "vite-plus/test";
-import type { ComposerThreadDraftState } from "../../composerDraftStore";
+import type { ComposerThreadDraftState } from "../../stores/composerDraftStore";
 import { formatInlineContextReference } from "../../lib/composerContextReferences";
 import { threadContextReference } from "../../lib/composerContextRecords";
 import { threadContextRecord } from "@thesubject/shared/composerContextReferences";

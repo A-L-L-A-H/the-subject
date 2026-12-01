@@ -14,7 +14,7 @@ import type {
   ThreadId,
 } from "@thesubject/contracts";
 import { create } from "zustand";
-import { DraftId, useComposerDraftStore } from "./composerDraftStore";
+import { DraftId, useComposerDraftStore } from "./stores/composerDraftStore";
 import {
   cancelPreparingComposerImages,
   countPreparingComposerImages,

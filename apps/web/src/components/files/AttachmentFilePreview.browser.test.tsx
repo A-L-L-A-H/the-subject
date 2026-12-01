@@ -83,7 +83,7 @@ import { initializeI18n } from "~/i18n/initializeI18n";
 import { startI18n, whenLocaleReady } from "~/i18n/runtime";
 import { ensureLocalApi } from "~/localApi";
 import { refreshTheme, setAppearanceMode } from "~/hooks/useTheme";
-import { THEME_APPEARANCE_MODE_STORAGE_KEY } from "~/themePalette";
+import { THEME_APPEARANCE_MODE_STORAGE_KEY } from "~/theme/themePalette";
 import { AttachmentFilePreview } from "./AttachmentFilePreview";
 import LargeTextViewer from "./LargeTextViewer";
 import VirtualTablePreview from "./VirtualTablePreview";

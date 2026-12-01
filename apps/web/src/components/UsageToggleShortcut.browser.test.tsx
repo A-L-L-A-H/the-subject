@@ -32,7 +32,7 @@ vi.mock(import("@tanstack/react-router"), async (original) => ({
   useNavigate: (() => state.navigate) as never,
 }));
 
-import { useCommandPaletteMount } from "../commandPaletteStore";
+import { useCommandPaletteMount } from "../stores/commandPaletteStore";
 import { installCommandPaletteCommands } from "../shortcuts/commandPaletteCommands";
 import { registerNavigationHistoryCommands } from "./AppSidebarLayout";
 

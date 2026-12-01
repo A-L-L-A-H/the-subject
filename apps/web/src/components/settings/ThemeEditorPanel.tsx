@@ -29,7 +29,7 @@ import {
   type ThemeColors,
   type ThemeColorRole,
   type ThemeDefinition,
-} from "../../themePalette";
+} from "../../theme/themePalette";
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";

@@ -2,7 +2,7 @@ import type { ScopedProjectRef } from "@thesubject/contracts";
 import { resolveProjectSettings } from "@thesubject/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@thesubject/shared/usageLimits";
 
-import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
+import { type DraftId, useComposerDraftStore } from "../stores/composerDraftStore";
 import { resolveProjectDefaultProviderModelSelection } from "../providerInstances";
 import { readProject } from "../state/entities";
 import { readEnvironment, readEnvironmentProviders } from "../state/environments";

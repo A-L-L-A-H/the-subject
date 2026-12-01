@@ -15,7 +15,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
-import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { DraftId, useComposerDraftStore } from "~/stores/composerDraftStore";
 import type { ComposerHandleRef } from "~/composerHandleContext";
 import { AppAtomRegistryProvider, appAtomRegistry } from "~/rpc/atomRegistry";
 import { gitEnvironment } from "~/state/git";

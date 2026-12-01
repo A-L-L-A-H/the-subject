@@ -7,7 +7,7 @@ import { isSvgAttachment } from "@thesubject/shared/image";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { ReadOnlySourcePreview } from "../files/AttachmentFilePreview";
-import { useRightPanelStore } from "~/rightPanelStore";
+import { useRightPanelStore } from "~/stores/rightPanelStore";
 import { COMPOSER_CONTEXT_KINDS } from "@thesubject/contracts";
 import { formatAttachmentSize } from "@thesubject/client-runtime/state/attachments";
 import { use, type ReactNode } from "react";

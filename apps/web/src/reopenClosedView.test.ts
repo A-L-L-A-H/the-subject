@@ -8,16 +8,16 @@ import { AsyncResult } from "effect/reactivity";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import * as previewRuntime from "./browser/previewRuntime";
-import { type ClosedViewEntry, useClosedViewStore } from "./closedViewStore";
+import { type ClosedViewEntry, useClosedViewStore } from "./stores/closedViewStore";
 import { __setClientSettingsForTests } from "./hooks/useSettings";
-import { readThreadPreviewState, resetPreviewStateForTests } from "./previewStateStore";
+import { readThreadPreviewState, resetPreviewStateForTests } from "./stores/previewStateStore";
 import { planNextReopen, type ReopenOwnerState, reopenClosedView } from "./reopenClosedView";
 import {
   hostRightPanel,
   selectThreadRightPanelState,
   type ThreadRightPanelState,
   useRightPanelStore,
-} from "./rightPanelStore";
+} from "./stores/rightPanelStore";
 
 const threadRef = {
   environmentId: "local" as ScopedThreadRef["environmentId"],

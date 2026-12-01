@@ -12,7 +12,7 @@ import {
   renameTheme,
   updateCustomTheme,
   type ThemeDefinition,
-} from "../../themePalette";
+} from "../../theme/themePalette";
 import {
   humanizeThemeName,
   numberedThemeName,
@@ -20,7 +20,7 @@ import {
   parseThemeImport,
   resolveThemeLabelCollisions,
   truncateThemeName,
-} from "../../vscodeThemeImport";
+} from "../../theme/vscodeThemeImport";
 import { Alert } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "../ui/dialog";

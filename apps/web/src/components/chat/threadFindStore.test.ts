@@ -2,7 +2,7 @@ import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { EnvironmentId, MessageId, ThreadId } from "@thesubject/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { hostRightPanel } from "../../rightPanelStore";
+import { hostRightPanel } from "../../stores/rightPanelStore";
 
 import {
   attachThreadFindTimeline,

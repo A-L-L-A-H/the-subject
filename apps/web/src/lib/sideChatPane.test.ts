@@ -2,8 +2,8 @@ import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { EnvironmentId, ThreadId } from "@thesubject/contracts";
 import { expect, it } from "vite-plus/test";
 
-import { selectActiveRightPanelSurface, useRightPanelStore } from "../rightPanelStore";
-import { selectThreadRightPanelState } from "../rightPanelStore";
+import { selectActiveRightPanelSurface, useRightPanelStore } from "../stores/rightPanelStore";
+import { selectThreadRightPanelState } from "../stores/rightPanelStore";
 import { openSideThread, resolveThreadOpenRoute } from "./sideChatPane";
 
 const environmentId = EnvironmentId.make("environment:test");

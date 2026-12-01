@@ -8,7 +8,7 @@ import {
   subscribeToCustomThemes,
   type ThemeAppearance,
   type ThemeDefinition,
-} from "../../themePalette";
+} from "../../theme/themePalette";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { useThemeEditorStore } from "./themeEditorStore";
 

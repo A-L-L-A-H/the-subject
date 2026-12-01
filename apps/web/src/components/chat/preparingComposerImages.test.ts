@@ -2,7 +2,7 @@ import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { EnvironmentId, ProviderDriverKind, ThreadId } from "@thesubject/contracts";
 import { expect, it } from "vite-plus/test";
 
-import { composerTargetKey, useComposerDraftStore } from "../../composerDraftStore";
+import { composerTargetKey, useComposerDraftStore } from "../../stores/composerDraftStore";
 import {
   addPreparingComposerImages,
   cancelHeldComposerSend,

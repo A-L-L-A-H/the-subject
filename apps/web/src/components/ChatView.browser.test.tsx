@@ -30,14 +30,14 @@ import { AppRoot } from "~/AppRoot";
 // The route loads ChatView lazily, and its first transform (React Compiler over ~4k lines)
 // takes 6-11s; importing it here keeps that out of the test's timeout.
 import "~/components/ChatView";
-import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
-import { selectThreadDiffPanelSelection, useDiffPanelStore } from "~/diffPanelStore";
+import { DraftId, useComposerDraftStore } from "~/stores/composerDraftStore";
+import { selectThreadDiffPanelSelection, useDiffPanelStore } from "~/stores/diffPanelStore";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import stylesheet from "~/index.css?inline";
 import { environmentContextRecord } from "~/lib/composerContextRecords";
 import { startWorkspaceFocus } from "~/lib/workspaceFocus";
-import { usePromptStashStore } from "~/promptStashStore";
-import { useRightPanelStore } from "~/rightPanelStore";
+import { usePromptStashStore } from "~/stores/promptStashStore";
+import { useRightPanelStore } from "~/stores/rightPanelStore";
 import { getRouter } from "~/router";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { environmentThreadDetails } from "~/state/threads";

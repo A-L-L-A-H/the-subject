@@ -24,7 +24,7 @@ import {
   composerFileMatchesReattachMarker,
   composerFileNeedsReattach,
   useComposerDraftStore,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { type PendingUserInput } from "../../session-logic";
 import {
   asKnownContextRecord,

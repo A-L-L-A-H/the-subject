@@ -28,7 +28,7 @@ import {
   provisionDesktopSshEnvironment,
   secondaryRegistrationsToRetainAfterTopologyRead,
 } from "./platform.ts";
-import { APP_VERSION } from "../branding.ts";
+import { APP_VERSION } from "../branding/branding.ts";
 
 const TARGET: DesktopSshEnvironmentTarget = {
   alias: "devbox",

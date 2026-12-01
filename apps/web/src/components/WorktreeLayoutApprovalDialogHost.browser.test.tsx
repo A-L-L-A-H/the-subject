@@ -51,7 +51,7 @@ vi.mock(
 );
 
 import { act, render } from "../../test/render";
-import { ensureWorktreeLayoutApproved } from "../worktreeLayoutApproval";
+import { ensureWorktreeLayoutApproved } from "../workspace/worktreeLayoutApproval";
 import { WorktreeLayoutApprovalDialogHost } from "./WorktreeLayoutApprovalDialogHost";
 
 const ask = (command: string) => {

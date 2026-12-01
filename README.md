@@ -1,121 +1,62 @@
-<p align="center">
-  <a href="https://thesubject.codes">
-    <img src="./assets/prod/thesubject-black-web-icon-192x192.png" width="80" height="80" alt="The Subject logo" />
-  </a>
-</p>
-
 <h1 align="center">The Subject</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
-
 <p align="center">
-  <a href="https://thesubject.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/the-subject-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.thesubject.thesubject">Android</a> ·
-  <a href="https://app.thesubject.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
+  <strong>Self-hosted, anti-mainstream control plane for coding agents across Server, Web, CLI, Desktop, and Mobile.</strong>
 </p>
 
-<p align="center">
-  <a href="https://thesubject.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="The Subject on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
-</p>
+The Subject orchestrates local and remote coding agents (`Codex`, `Claude Code`, `Cursor`, `OpenCode`, `Grok Build`, `Antigravity`, `Kiro`, `Pi`, `Muse Code`, `fx`, and any [ACP](./docs/user/providers-acp.md) agent) behind a unified WebSocket/Effect runtime — with zero mandatory SaaS lock-in, third-party auth SDKs, or enterprise tracker bloat.
 
-The Subject runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
+## Core Philosophy & Visual DNA
 
-It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, The Subject can control it.
+- **Self-Hosted by Default:** Local session verification (`scrypt` + HMAC), zero external auth dependencies, clean multi-stage Docker runtime on `/data` with `/health` probes.
+- **Anti-Mainstream DNA (`@thesubject/design-tokens` & `@thesubject/design-ui`):** Built-in `tactical-hud` dark cockpit and `zine-riot` ink/cream themes (`shonen-anime` and `cozy-story` presets supported), paired with `"subtle"` motion defaults (zero idle GPU repaint loops).
+- **Five Surfaces Kept Intact:** Server + Web (`apps/server`, `apps/web`), CLI (`thesubject`), Electron Desktop (`apps/desktop`), and React Native iOS/Android (`apps/mobile`).
+- **Focused Source Control:** Supports GitHub, GitLab, and Forgejo.
+- **Moonwitness Ready (`@thesubject/intelligence`):** Clean contract landing zone for local AI runtimes, hybrid model routing, and provenance-backed knowledge/corpus indexing. See [MIGRATION_CONTRACTS.md](./docs/architecture/MIGRATION_CONTRACTS.md).
 
-## What you get
-
-- **Your subscriptions.** The Subject does not resell tokens. It drives the agents you are already signed in to.
-- **Every agent in one place.** Change models in the middle of a thread. Let Claude hand a task to Codex.
-- **Desktop, web, and phone.** One server, and every client shows the same threads. There are apps for iOS and Android.
-- **Remote ready.** Run agents on any machine. Connect over your local network, Tailscale, or [The Subject Connect](./docs/user/remote-access.md).
-- **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request with one button.
-- **Fast.** Performance is a feature here. We measure it, and we treat a dropped frame as a bug.
-- **Open.** Source code is MIT licensed. If you don't like something, fork it under your own branding (see [Trademarks and forks](#trademarks-and-forks)).
-
-## Install
-
-### Desktop app
-
-[Download The Subject](https://thesubject.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
-
-| Platform       | Command                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| macOS          | `brew install --cask the-subject`                                        |
-| Windows        | `winget install TheSubject.TheSubject` or `scoop install extras/thesubject`     |
-| Arch Linux     | `yay -S thesubject-bin`                                                  |
-| Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#thesubject`         |
-| Debian, Ubuntu | `.deb` from [Releases](https://github.com/A-L-L-A-H/the-subject/releases) |
-
-### Command line
-
-This installs the `thesubject` command. Run `thesubject` to start the server and open the web app.
+## Quickstart (Self-Hosted Docker)
 
 ```bash
-curl -fsSL https://thesubject.codes/install.sh | sh
+cp .env.example .env
+docker compose up -d --build
 ```
 
-On Windows, in PowerShell:
+The server listens on `http://localhost:3773` (health check: `GET /health`) and persists runtime state in `/data`.
 
-```powershell
-irm https://thesubject.codes/install.ps1 | iex
+## Quickstart (From Source CLI / Monorepo)
+
+Requirements: Node.js `>=22.16.0` and `pnpm@12.14.0`.
+
+```bash
+pnpm install
+pnpm exec vp run --filter thesubject build
+node apps/server/dist/bin.mjs --host 0.0.0.0 --port 3773 --no-browser
 ```
 
-To try it once without an install, run `npx thesubject@latest`.
+For local development across workspaces:
 
-### Phone
+```bash
+pnpm run dev
+```
 
-Get the app from the [App Store](https://apps.apple.com/us/app/the-subject-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.thesubject.thesubject). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
+## Workspace Structure
 
-### Sign in to an agent
+- `apps/server` — Event-sourced Effect orchestration server, local auth, MCP/ACP bridges, WebSocket transport, and static web bundle host.
+- `apps/web` — Modular React + Vite UI (`src/{branding,theme,stores,workspace,components,routes}`).
+- `apps/desktop` — Electron desktop wrapper with single-instance coordination and native previews.
+- `apps/mobile` — Expo / React Native client for iOS and Android.
+- `packages/design-tokens` — `@thesubject/design-tokens`: DNA presets, Riot palette, `--ts-*` / `--mw-*` CSS tokens.
+- `packages/design-ui` — `@thesubject/design-ui`: `applyGenreDna`, `BrandMark`, `InkPanel`, `RiotBadge`, `GenreDnaBadge`.
+- `packages/intelligence` — `@thesubject/intelligence`: Local AI runtime, routing policy, knowledge/corpus & research contracts.
+- `packages/contracts`, `packages/shared`, `packages/client-runtime` — Shared schemas, pure helpers, and multi-surface client state.
 
-The Subject needs one agent that is installed and signed in. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
+## Verification & CI
 
-[Provider setup](./docs/user/install.md#providers) has the steps for each agent. [Install The Subject](./docs/user/install.md) covers nightly builds, AppImage, WSL, and NixOS.
+- **Check Pipeline (`.github/workflows/check.yml`):** Formatting (`vp fmt --check`), linting (`vp lint`), self-host brand/auth guardrails (`check-brand-auth.cjs`), dead-file check (`knip:check:files`), unit tests, and production bundle build (`thesubject`).
+- **Security Pipeline (`.github/workflows/security.yml`):** Secret scanning (`gitleaks`), filesystem vulnerability scan (`trivy`), and dependency audit.
+- **Release Pipeline (`.github/workflows/release.yml`):** Builds server/web tarballs, checksums, Docker image verification, and GitHub Releases (`v*.*.*`).
 
-## "Wait, what are you selling me?"
+## License & Trademarks
 
-Nothing. We built The Subject because we wanted the best possible development experience with agents. We were inspired by existing solutions like the Codex desktop app, Conductor, Claude Desktop and Cursor Glass, but none met our bar.
-
-We wanted something performant, remote-ready, and truly open. If we ever go the wrong direction, we want you to have everything you need to fork the source code and build the tool that you want, under your own name and branding.
-
-## Documentation
-
-- [Install and first run](./docs/user/install.md)
-- [Remote access from a phone or another machine](./docs/user/remote-access.md)
-- [Permission modes](./docs/user/permission-modes.md)
-- [Source control](./docs/user/source-control.md)
-- [Connect outside agents over MCP](./docs/user/outside-agents.md)
-- [FAQ](./docs/user/faq.md)
-
-[All docs](./docs/README.md) has the full list.
-
-## Contributing
-
-We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
-
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you report a bug or open a pull request.
-- Put feature requests in [Ideas](https://github.com/A-L-L-A-H/the-subject/discussions/categories/ideas).
-- Build from source with the [development runbook](./docs/operations/00_development.md#first-checkout). The [architecture overview](./docs/internals/01_architecture.md) explains how it works.
-- Get help in [Discord](https://discord.gg/jn4EGJjrvv).
-
-## License
-
-The source code in this repository is licensed under the [MIT License](./LICENSE).
-
-## Trademarks and forks
-
-The MIT license applies **only to the source code**. It does not grant any rights to The Subject's trademarks, branding, or trade dress, including the **The Subject** name, wordmark, logos, and application icons.
-
-If you fork, redistribute, or build on The Subject's source code:
-
-- **Use your own branding.** Replace the The Subject name, wordmark, logos, and application icons in any public fork, redistributed build, website, package, or app store listing.
-- **Be explicitly clear that your project is unofficial.** Do not use the The Subject name, wordmark, logo, or branding in your own projects without making it unmistakably clear that your project is unofficial and not affiliated with or endorsed by The Subject.
-
-Using our name, wordmark, logo, or branding in a way that suggests official status or affiliation is trademark infringement and unlawful. **Any project indicating or implying that it is an official version of The Subject when it is not will be pursued to the full extent of the law.**
-
-See [TRADEMARK.md](./TRADEMARK.md) for the full trademark and branding policy.
+- Source code is licensed under the [MIT License](./LICENSE).
+- Brand assets, wordmarks, and trademarks remain governed by [TRADEMARK.md](./TRADEMARK.md).

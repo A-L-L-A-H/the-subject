@@ -1,7 +1,7 @@
 import type { EnvironmentId, ProjectId } from "@thesubject/contracts";
 
 import type { OpenPreviewMutation } from "./browser/openFileInPreview";
-import type { ClosedView, ClosedViewEntry } from "./closedViewStore";
+import type { ClosedView, ClosedViewEntry } from "./stores/closedViewStore";
 import { openPreviewSession } from "./components/preview/openPreviewSession";
 import {
   rightPanelHostRef,
@@ -9,7 +9,7 @@ import {
   selectThreadRightPanelState,
   type ThreadRightPanelState,
   useRightPanelStore,
-} from "./rightPanelStore";
+} from "./stores/rightPanelStore";
 
 export interface ReopenOwnerState {
   environmentKnown: boolean;

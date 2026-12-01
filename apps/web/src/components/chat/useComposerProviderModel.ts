@@ -2,7 +2,7 @@ import {
   type DraftId,
   deriveEffectiveComposerModelState,
   useComposerDraftModelState,
-} from "../../composerDraftStore";
+} from "../../stores/composerDraftStore";
 import { draftModelSelectionApplies } from "../../lib/chatThreadActions";
 import {
   type ModelSelection,

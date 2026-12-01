@@ -4,7 +4,7 @@ import { squashAtomCommandFailure } from "@thesubject/client-runtime/state/runti
 import type { ScopedProjectRef } from "@thesubject/contracts";
 import { msg } from "gt-react";
 
-import { useComposerDraftStore } from "../composerDraftStore";
+import { useComposerDraftStore } from "../stores/composerDraftStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { releaseProjectDraftUploads } from "../lib/composerDraftUploads";
 import { waitForProjectRemoval } from "../state/entities";

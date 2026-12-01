@@ -16,7 +16,7 @@ import {
   withImplicitFastModeDefault,
 } from "@thesubject/shared/model";
 
-import type { DraftId } from "../../composerDraftStore";
+import type { DraftId } from "../../stores/composerDraftStore";
 import { getProviderModelCapabilities, keepsUnavailableModelOptions } from "../../providerModels";
 import {
   getReasoningTraitStep,

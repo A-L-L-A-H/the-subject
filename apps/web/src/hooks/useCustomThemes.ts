@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { getCustomThemes, subscribeToCustomThemes } from "../themePalette";
+import { getCustomThemes, subscribeToCustomThemes } from "../theme/themePalette";
 
 const EMPTY_CUSTOM_THEMES: readonly [] = [];
 

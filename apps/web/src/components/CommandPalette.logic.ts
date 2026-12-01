@@ -12,7 +12,7 @@ import {
 } from "@thesubject/shared/paletteSearch";
 import { threadSearchSubject } from "@thesubject/client-runtime/state/thread-search";
 import type { CommandPaletteLinkedThreads } from "../commandPaletteBus";
-import type { DraftId } from "../composerDraftStore";
+import type { DraftId } from "../stores/composerDraftStore";
 import {
   addProjectRemoteSourceLabel,
   addProjectRemoteSourcePathHint,

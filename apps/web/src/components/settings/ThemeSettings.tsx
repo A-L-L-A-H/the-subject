@@ -27,7 +27,7 @@ import {
   GROVE_THEME,
   IRIS_THEME,
   OCEAN_THEME,
-} from "../../themePalette";
+} from "../../theme/themePalette";
 import {
   AlertDialog,
   AlertDialogClose,

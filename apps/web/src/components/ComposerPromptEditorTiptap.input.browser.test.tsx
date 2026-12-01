@@ -1,4 +1,4 @@
-import type { ComposerFileAttachment } from "../composerDraftStore";
+import type { ComposerFileAttachment } from "../stores/composerDraftStore";
 import { formatInlineContextReference } from "../lib/composerContextReferences";
 import { fileContextReference } from "../lib/composerContextRecords";
 import {

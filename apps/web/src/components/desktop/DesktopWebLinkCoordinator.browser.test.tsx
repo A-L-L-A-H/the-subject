@@ -100,12 +100,12 @@ vi.mock(import("../../state/use-atom-command"), async (original) => {
 
 import { AppAtomRegistryProvider, appAtomRegistry } from "../../rpc/atomRegistry";
 import { allReachableShellsLiveAtom } from "../../state/shell";
-import { selectThreadDiffPanelSelection, useDiffPanelStore } from "../../diffPanelStore";
+import { selectThreadDiffPanelSelection, useDiffPanelStore } from "../../stores/diffPanelStore";
 import {
   selectActiveRightPanel,
   selectActiveRightPanelSurface,
   useRightPanelStore,
-} from "../../rightPanelStore";
+} from "../../stores/rightPanelStore";
 import { DesktopWebLinkCoordinator } from "./DesktopWebLinkCoordinator";
 
 const discoverySettled = allReachableShellsLiveAtom as Atom.Writable<boolean>;

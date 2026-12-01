@@ -81,7 +81,7 @@ vi.mock(import("./previewBridge"), async (original) => ({
     onFindResult: vi.fn(() => () => undefined),
   } as never,
 }));
-vi.mock(import("~/browserHistoryStore"), async (original) => ({
+vi.mock(import("~/stores/browserHistoryStore"), async (original) => ({
   ...(await original()),
   recordVisitForThread: mocks.recordVisitForThread,
 }));
@@ -96,7 +96,7 @@ vi.mock(import("~/browser/browserDefaults"), async (original) => ({
   useBrowserDefaults: () => STUB_BROWSER_DEFAULTS,
   getBrowserDefaults: () => STUB_BROWSER_DEFAULTS,
 }));
-vi.mock(import("~/previewStateStore"), async (original) => ({
+vi.mock(import("~/stores/previewStateStore"), async (original) => ({
   ...(await original()),
   rememberPreviewUrl: mocks.rememberPreviewUrl,
   useThreadPreviewState: (() => ({
@@ -181,12 +181,12 @@ vi.mock(import("~/browser/ServerBrowserSurface"), async (original) => ({
   )) as never,
 }));
 
-import { useComposerDraftStore } from "~/composerDraftStore";
+import { useComposerDraftStore } from "~/stores/composerDraftStore";
 import { commitBrowserViewportChange } from "~/browser/browserViewportActions";
 import { resolveResponsiveBrowserViewportSize } from "~/browser/browserViewportLayout";
 import { useBrowserPointerStore } from "~/browser/browserPointerStore";
 import { previewRuntimeTabId } from "~/browser/previewRuntimeTabId";
-import { usePreviewMiniPlayerStore } from "~/previewMiniPlayerStore";
+import { usePreviewMiniPlayerStore } from "~/stores/previewMiniPlayerStore";
 import { dispatchPreviewAction } from "./previewActionBus";
 import { PreviewView } from "./PreviewView";
 import { ToastProvider } from "~/components/ui/toast";

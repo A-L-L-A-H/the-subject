@@ -8,13 +8,13 @@ import {
   searchOpenVsxThemes,
   type OpenVsxThemeExtension,
   type OpenVsxThemeSort,
-} from "../../openVsxThemes";
+} from "../../theme/openVsxThemes";
 import {
   getCustomThemes,
   getStoredCustomThemeCollection,
   replaceCustomThemeCollection,
   type ThemeDefinition,
-} from "../../themePalette";
+} from "../../theme/themePalette";
 import { sourceControlIcon } from "../../sourceControlPresentation";
 import {
   AlertDialog,

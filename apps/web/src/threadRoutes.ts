@@ -3,7 +3,7 @@ import type { EnvironmentShellStatus } from "@thesubject/client-runtime/state/sh
 import type { EnvironmentThreadState } from "@thesubject/client-runtime/state/threads";
 import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@thesubject/contracts";
 import * as Option from "effect/Option";
-import type { DraftId } from "./composerDraftStore";
+import type { DraftId } from "./stores/composerDraftStore";
 
 export type ThreadRouteTarget =
   | {

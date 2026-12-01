@@ -1,5 +1,5 @@
-import type { DraftId } from "~/composerDraftStore";
-import { useComposerDraftStore } from "~/composerDraftStore";
+import type { DraftId } from "~/stores/composerDraftStore";
+import { useComposerDraftStore } from "~/stores/composerDraftStore";
 import { resolveEnvironmentMachineKind, type ScopedProjectRef } from "@thesubject/contracts";
 import { scopedProjectKey, scopeProjectRef } from "@thesubject/client-runtime/environment";
 import { isScratchProject } from "@thesubject/client-runtime/state/projects";
