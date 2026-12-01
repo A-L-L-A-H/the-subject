@@ -1,4 +1,7 @@
-import { type EnvironmentContextRecord, resolveEnvironmentMachineKind } from "@thesubject/contracts";
+import {
+  type EnvironmentContextRecord,
+  resolveEnvironmentMachineKind,
+} from "@thesubject/contracts";
 
 import { useGT } from "gt-react";
 

@@ -34,7 +34,10 @@ import type {
 } from "@thesubject/contracts";
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import { splitsSurrogatePair } from "@thesubject/shared/assistantCitations";
-import { PROJECT_FAVICON_EXTENSIONS, isProjectFaviconPath } from "@thesubject/shared/projectFavicon";
+import {
+  PROJECT_FAVICON_EXTENSIONS,
+  isProjectFaviconPath,
+} from "@thesubject/shared/projectFavicon";
 import { scoreSubsequenceMatch } from "@thesubject/shared/searchRanking";
 
 import * as VcsProcess from "../vcs/VcsProcess.ts";

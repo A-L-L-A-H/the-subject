@@ -25,7 +25,11 @@ import type {
   ProjectSearchEntriesResult,
 } from "@thesubject/contracts";
 import * as HostProcess from "@thesubject/shared/HostProcess";
-import { isExplicitRelativePath, isNetworkPath, isWindowsAbsolutePath } from "@thesubject/shared/path";
+import {
+  isExplicitRelativePath,
+  isNetworkPath,
+  isWindowsAbsolutePath,
+} from "@thesubject/shared/path";
 import { normalizeSearchQuery } from "@thesubject/shared/searchRanking";
 
 import { expandHomePath } from "@thesubject/provider-core/server/pathExpansion";

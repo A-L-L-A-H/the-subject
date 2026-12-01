@@ -620,4 +620,3 @@ export const pairCommand = Command.make("pair", {
     }).pipe(Effect.provide(FetchHttpClient.layer)),
   ),
 );
-

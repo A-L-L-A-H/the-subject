@@ -1,4 +1,7 @@
-import { type OrchestrationV2UserInputQuestion, TrimmedNonEmptyString } from "@thesubject/contracts";
+import {
+  type OrchestrationV2UserInputQuestion,
+  TrimmedNonEmptyString,
+} from "@thesubject/contracts";
 import type { AcpAdapterV2Flavor } from "@thesubject/provider-acp/server/adapter";
 import * as Schema from "effect/Schema";
 

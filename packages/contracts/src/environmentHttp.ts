@@ -524,10 +524,13 @@ export const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
   "the-host-runs-an-older-t3-code",
   "t3-connect-returned-an-error",
 ] as const;
-export type TheSubjectConnectTroubleshootingSection = (typeof T3_CONNECT_TROUBLESHOOTING_SECTIONS)[number];
+export type TheSubjectConnectTroubleshootingSection =
+  (typeof T3_CONNECT_TROUBLESHOOTING_SECTIONS)[number];
 
 /** Clients, the CLI, and server logs link here as "More info". */
-export function t3ConnectTroubleshootingUrl(section: TheSubjectConnectTroubleshootingSection): string {
+export function t3ConnectTroubleshootingUrl(
+  section: TheSubjectConnectTroubleshootingSection,
+): string {
   return `https://github.com/A-L-L-A-H/the-subject/blob/main/docs/user/remote-connect-troubleshooting.md#${section}`;
 }
 

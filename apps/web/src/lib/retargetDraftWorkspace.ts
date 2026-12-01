@@ -3,7 +3,10 @@ import {
   type ScopedProjectRef,
   type T3ProjectFile,
 } from "@thesubject/contracts";
-import { resolveNewThreadEnvMode, resolveProjectSettings } from "@thesubject/shared/projectSettings";
+import {
+  resolveNewThreadEnvMode,
+  resolveProjectSettings,
+} from "@thesubject/shared/projectSettings";
 
 import type { DraftSessionState } from "../stores/composerDraftStore";
 import { readProject, readThreadShells } from "../state/entities";

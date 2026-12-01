@@ -360,7 +360,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const service = yield* ServerSettingsModule.ServerSettingsService;
-      const dotfiles = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-settings-dotfiles-" });
+      const dotfiles = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-settings-dotfiles-",
+      });
       const linkedSettingsPath = path.join(dotfiles, "settings.json");
       yield* fs.writeFileString(linkedSettingsPath, `{ "responseStreamingMode": "turn" }`);
       yield* fs.remove(config.settingsPath, { force: true });
@@ -3907,7 +3909,9 @@ it.effect("starts with symlinked settings when the settings directory watch fail
       const config = yield* ServerConfig.ServerConfig;
       const service = yield* ServerSettingsModule.ServerSettingsService;
       settingsDirectory = path.dirname(config.settingsPath);
-      const dotfiles = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-settings-dotfiles-" });
+      const dotfiles = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-settings-dotfiles-",
+      });
       const target = path.join(dotfiles, "settings.json");
       yield* fs.writeFileString(target, `{ "responseStreamingMode": "paragraph" }`);
       yield* fs.remove(config.settingsPath, { force: true });

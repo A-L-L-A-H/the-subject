@@ -1,7 +1,4 @@
-import {
-  CONNECT_OAUTH_SCOPES,
-  DEFAULT_HOSTED_APP_URL,
-} from "@thesubject/shared/connectAuth";
+import { CONNECT_OAUTH_SCOPES, DEFAULT_HOSTED_APP_URL } from "@thesubject/shared/connectAuth";
 import { isRelayTracingEnabled } from "@thesubject/shared/otelEnvironment";
 import { normalizeSecureRelayUrl } from "@thesubject/shared/relayUrl";
 import * as Config from "effect/Config";

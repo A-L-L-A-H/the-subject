@@ -186,7 +186,10 @@ import {
   selectActiveRightPanel,
   useRightPanelStore,
 } from "../stores/rightPanelStore";
-import { getLatestThreadForProject, sortThreads } from "@thesubject/client-runtime/state/thread-sort";
+import {
+  getLatestThreadForProject,
+  sortThreads,
+} from "@thesubject/client-runtime/state/thread-sort";
 import { effectiveSnoozed } from "@thesubject/client-runtime/state/thread-settled";
 import {
   cn,

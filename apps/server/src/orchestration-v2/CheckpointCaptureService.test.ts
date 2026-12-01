@@ -1565,7 +1565,9 @@ it.layer(layerProjectionStoreTest)("CheckpointCaptureServiceV2", (it) => {
         ),
       ).pipe(
         Layer.provide(
-          ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "thesubject-capture-test-" }),
+          ServerConfig.ServerConfig.layerTest(process.cwd(), {
+            prefix: "thesubject-capture-test-",
+          }),
         ),
         Layer.provide(layerNode),
       );

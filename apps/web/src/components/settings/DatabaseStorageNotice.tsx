@@ -184,7 +184,9 @@ function ReclaimRow({
       title={gt("{amount} on {environment}", { amount, environment: label })}
       description={
         status.reclaimFailure === undefined
-          ? gt("Restarts The Subject there. It will be offline for about {minutes} min.", { minutes })
+          ? gt("Restarts The Subject there. It will be offline for about {minutes} min.", {
+              minutes,
+            })
           : gt("The last attempt failed: {reason}", { reason: status.reclaimFailure })
       }
       control={
@@ -208,9 +210,9 @@ function ReclaimRow({
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   <T>
-                    The Subject on <Var>{label}</Var> stops, rebuilds its database, and starts again. It
-                    will be offline for about <Var>{minutes}</Var> min. Running agents stop when it
-                    restarts.
+                    The Subject on <Var>{label}</Var> stops, rebuilds its database, and starts
+                    again. It will be offline for about <Var>{minutes}</Var> min. Running agents
+                    stop when it restarts.
                   </T>
                 </AlertDialogDescription>
               </AlertDialogHeader>

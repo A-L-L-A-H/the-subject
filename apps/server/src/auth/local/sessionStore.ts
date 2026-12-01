@@ -5,7 +5,7 @@ const scrypt = NodeUtil.promisify(NodeCrypto.scrypt);
 
 /**
  * Password authentication using scrypt KDF
- * 
+ *
  * Format: salt:hash (both hex-encoded)
  * - salt: 16 bytes (32 hex chars)
  * - hash: 32 bytes (64 hex chars) derived via scrypt

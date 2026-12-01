@@ -7,7 +7,12 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodePath from "node:path";
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, ProviderInstanceId, ProviderSessionId, ThreadId } from "@thesubject/contracts";
+import {
+  EnvironmentId,
+  ProviderInstanceId,
+  ProviderSessionId,
+  ThreadId,
+} from "@thesubject/contracts";
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -907,7 +912,9 @@ it.layer(layerTest)("CodexDriver", (it) => {
   it.effect("probes again when auth.json in the Codex home changes", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const codexHome = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-codex-auth-watch-" });
+      const codexHome = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-codex-auth-watch-",
+      });
       const watchedPath = yield* Deferred.make<string>();
       const homeEvents = yield* Queue.unbounded<FileSystem.WatchEvent>();
       const probes = yield* Queue.unbounded<void>();

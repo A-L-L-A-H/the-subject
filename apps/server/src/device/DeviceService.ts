@@ -35,7 +35,10 @@
 import { extractPng } from "@thesubject/shared/png";
 import { SshCommandError } from "@thesubject/ssh/errors";
 import * as FileSystem from "effect/FileSystem";
-import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@thesubject/shared/nodeRuntime";
+import {
+  resolveNodeExecutable,
+  nodeRuntimeUnavailableMessage,
+} from "@thesubject/shared/nodeRuntime";
 import * as Path from "effect/Path";
 import {
   DeviceToolchainInstallError,

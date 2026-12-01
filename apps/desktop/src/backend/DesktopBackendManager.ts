@@ -1309,4 +1309,3 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
     waitForReady,
   } satisfies DesktopBackendInstance;
 });
-

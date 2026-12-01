@@ -75,7 +75,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
     ])("t3 connect $subcommand names `t3 $hint` with --base-dir", ({ subcommand, hint }) =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-connect-hint-test-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-connect-hint-test-",
+        });
 
         yield* Command.runWith(makeCli({ cloudEnabled: true }), { version: "0.0.0" })([
           "connect",
@@ -138,7 +140,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         }
 
         const fs = yield* FileSystem.FileSystem;
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-connect-unlink-test-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-connect-unlink-test-",
+        });
         const state = yield* makePersistedServerRuntimeState({
           config: { host: "127.0.0.1", devUrl: undefined },
           port: address.port,
@@ -285,7 +289,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
     it.effect("tells the user to restart a server that is already running, not to start one", () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-connect-link-test-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-connect-link-test-",
+        });
         const relayClientPath = `${baseDir}/bin/cloudflared`;
         yield* fs.makeDirectory(`${baseDir}/bin`, { recursive: true });
         yield* fs.writeFileString(

@@ -47,14 +47,15 @@ describe("Local Session Authentication", () => {
   it("should not make network calls on offline start", async () => {
     // Test: offlineStartMakesNoNetworkCall
     // Verify no fetch to *.t3.codes or Clerk during local auth
-    
+
     const originalFetch = global.fetch;
     const fetchCalls: string[] = [];
 
     try {
       // Mock fetch to track calls
       global.fetch = async (input: RequestInfo | URL, _init?: RequestInit) => {
-        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        const url =
+          typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
         fetchCalls.push(url);
         return new Response(JSON.stringify({ error: "Blocked by test" }), { status: 500 });
       };
@@ -77,7 +78,7 @@ describe("Local Session Authentication", () => {
         "clerk.com",
         "clerk.t3.codes",
       ];
-      
+
       for (const call of fetchCalls) {
         for (const pattern of blockedPatterns) {
           expect(call).not.toContain(pattern);
@@ -93,7 +94,7 @@ describe("Local Session Authentication", () => {
   it("should use thesubject issuer for remote connections", async () => {
     // Test: remoteConnectUsesSubjectToken
     // Verify remote connections use self-issued tokens, not Clerk
-    
+
     const mockRemoteConfig = {
       endpointUrl: "https://remote.thesubject.codes/api",
       token: "subject-local-session-token",
@@ -102,7 +103,7 @@ describe("Local Session Authentication", () => {
     // Token should be self-issued HMAC from SessionStore
     expect(mockRemoteConfig.token).not.toContain("clerk");
     expect(mockRemoteConfig.token).not.toContain("t3-");
-    
+
     // Issuer should be thesubject, not T3/Clerk
     // This will be verified in actual RemoteConnectionConfig usage
   });
@@ -110,7 +111,7 @@ describe("Local Session Authentication", () => {
   it("should use thesubject issuer for MCP OAuth", async () => {
     // Test: mcpOAuthUsesThesubjectIssuer
     // Verify MCP OAuth tokens use thesubject issuer/audience
-    
+
     const mockMcpOAuthToken = {
       iss: "thesubject",
       aud: "mcp-client",
@@ -120,7 +121,7 @@ describe("Local Session Authentication", () => {
     expect(mockMcpOAuthToken.iss).toBe("thesubject");
     expect(mockMcpOAuthToken.iss).not.toContain("t3");
     expect(mockMcpOAuthToken.iss).not.toContain("clerk");
-    
+
     // Real implementation in apps/server/src/auth/McpOAuth.ts
     // should use "thesubject" as issuer/audience namespace
   });
@@ -129,9 +130,9 @@ describe("Local Session Authentication", () => {
 describe("Password Verifier (scrypt)", () => {
   it("should generate cryptographically secure password verifiers", async () => {
     const password = "test-password-123";
-    
+
     // Generate salt and hash
-    const salt = crypto.randomBytes(16);
+    const salt = NodeCrypto.randomBytes(16);
     const derived = (await scrypt(password, salt, 32)) as Buffer;
     const verifier = `${salt.toString("hex")}:${derived.toString("hex")}`;
 

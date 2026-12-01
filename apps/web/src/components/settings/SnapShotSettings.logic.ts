@@ -1,4 +1,8 @@
-import type { ClientSettingsPatch, DesktopSnapShotState, SnapShotSound } from "@thesubject/contracts";
+import type {
+  ClientSettingsPatch,
+  DesktopSnapShotState,
+  SnapShotSound,
+} from "@thesubject/contracts";
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";

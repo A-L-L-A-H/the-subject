@@ -3,7 +3,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 
 /**
  * Migration 121: SubjectAccounts table
- * 
+ *
  * Adds subject_accounts table for self-owned password authentication.
  * Schema: id (PK), email (UNIQUE), passwordVerifier (scrypt), createdAt
  */

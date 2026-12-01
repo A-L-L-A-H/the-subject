@@ -60,7 +60,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("GitWorkflowServi
   it.effect("reads no HEAD path from a removed worktree without spawning Git", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const parent = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-removed-wt-" });
+      const parent = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-removed-wt-",
+      });
       const removed = `${parent}/removed`;
       const workflow = yield* GitWorkflowService.GitWorkflowService;
       assert.strictEqual(yield* workflow.headPath(removed), null);

@@ -19,7 +19,9 @@ export function applyGenreDna(
   root: DnaRootTarget | null | undefined,
   preset: GenreDnaPreset = DEFAULT_DARK_GENRE_DNA,
   motionProfile: MotionProfile = DEFAULT_MOTION_PROFILE,
-  appearance: DesignAppearance = preset === "zine-riot" || preset === "cozy-story" ? "light" : "dark",
+  appearance: DesignAppearance = preset === "zine-riot" || preset === "cozy-story"
+    ? "light"
+    : "dark",
 ) {
   const resolved = resolveGenreDna(preset, appearance, motionProfile);
   if (root) {
@@ -44,15 +46,7 @@ export function BrandMark(props: {
       aria-label={props.title ?? "The Subject"}
       className={props.className}
     >
-      <rect
-        x="2"
-        y="2"
-        width="28"
-        height="28"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="2.5"
-      />
+      <rect x="2" y="2" width="28" height="28" rx="2" stroke="currentColor" strokeWidth="2.5" />
       <path
         d="M6.5 9H17.5V12.5H13.5V23H10.5V12.5H6.5V9ZM19.5 9H25.5V12H20.5C19.8 12 19.3 12.5 19.3 13.1C19.3 13.7 19.8 14.2 20.5 14.2H23.2C25 14.2 26.2 15.4 26.2 17.4C26.2 19.5 24.9 21 23 21H17.5V18H22.7C23.3 18 23.8 17.5 23.8 16.9C23.8 16.3 23.3 15.8 22.7 15.8H20C18.2 15.8 17 14.6 17 12.6C17 10.6 18.1 9 19.5 9Z"
         fill="currentColor"

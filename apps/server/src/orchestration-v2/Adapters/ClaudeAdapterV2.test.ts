@@ -1569,7 +1569,9 @@ describe("ClaudeAdapterV2 append-system-prompt-file launch argument", () => {
       instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID,
       settings: { ...DEFAULT_CLAUDE_SETTINGS, launchArgs },
       environment: {},
-      attachmentsDir: yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-append-" }),
+      attachmentsDir: yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-append-",
+      }),
       fileSystem,
       path: yield* Path.Path,
       random: yield* SecureRandom.SecureRandom,
@@ -1658,7 +1660,9 @@ describe("ClaudeAdapterV2 append-system-prompt-file launch argument", () => {
     Effect.scoped(
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
-        const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-append-cwd-" });
+        const cwd = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-append-cwd-",
+        });
         const plain = yield* startTurnWithLaunchArgs("", cwd);
         const { exit, opened } = yield* startTurnWithLaunchArgs(
           '--append-system-prompt "-- Always answer in English"',
@@ -1686,7 +1690,9 @@ describe("ClaudeAdapterV2 append-system-prompt-file launch argument", () => {
   it.effect("sends append launch arguments to Claude after the T3 instructions", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-append-cwd-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-append-cwd-",
+      });
       yield* fileSystem.writeFileString(NodePath.join(cwd, "rules.md"), "File sentinel\n");
       const plain = yield* startTurnWithLaunchArgs("", cwd);
       const { exit, opened } = yield* startTurnWithLaunchArgs(
@@ -1721,7 +1727,9 @@ describe("ClaudeAdapterV2 append-system-prompt-file launch argument", () => {
   ])("merges %s beneath T3's settings", (launchArgs) =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-settings-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-settings-",
+      });
       yield* fileSystem.writeFileString(
         NodePath.join(cwd, "user-settings.json"),
         '{"skillOverrides":{"lint":"off"},"showThinkingSummaries":false}',
@@ -1762,7 +1770,9 @@ describe("ClaudeAdapterV2 append-system-prompt-file launch argument", () => {
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
       const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-home-" });
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-home-cwd-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-home-cwd-",
+      });
       yield* fileSystem.makeDirectory(NodePath.join(home, ".claude"));
       yield* fileSystem.writeFileString(
         NodePath.join(home, ".claude", "settings.json"),
@@ -1834,7 +1844,9 @@ describe("ClaudeAdapterV2 append-system-prompt-file launch argument", () => {
   ] as const)("fails the turn before opening Claude for %s", ([launchArgs, expectedMessage]) =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-append-cwd-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-append-cwd-",
+      });
       const { exit, opened } = yield* startTurnWithLaunchArgs(launchArgs, cwd);
       assert.lengthOf(opened, 0);
       assert.isTrue(Exit.isFailure(exit));
@@ -1866,7 +1878,9 @@ describe("ClaudeAdapterV2 provider installation gate", () => {
         instanceId,
         settings: DEFAULT_CLAUDE_SETTINGS,
         environment: {},
-        attachmentsDir: yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-gate-" }),
+        attachmentsDir: yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-gate-",
+        }),
         fileSystem,
         path: yield* Path.Path,
         random: yield* SecureRandom.SecureRandom,
@@ -5349,8 +5363,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-remote-" });
-        const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-remote-cwd-" });
+        const home = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-remote-",
+        });
+        const cwd = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-remote-cwd-",
+        });
         const remoteFile = path.join(home, "remote-settings.json");
         const sdk = yield* Effect.promise(() =>
           vi.importActual<typeof ClaudeSdk>("@anthropic-ai/claude-agent-sdk"),
@@ -5445,8 +5463,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     it.effect("drops false bypass switches from --settings before they reach the SDK", () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
-        const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-launch-" });
-        const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-launch-cwd-" });
+        const home = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-launch-",
+        });
+        const cwd = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-launch-cwd-",
+        });
         const sdk = yield* Effect.promise(() =>
           vi.importActual<typeof ClaudeSdk>("@anthropic-ai/claude-agent-sdk"),
         );
@@ -5532,7 +5554,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           const home = yield* fileSystem.makeTempDirectoryScoped({
             prefix: "thesubject-claude-auto-home-",
           });
-          const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-auto-cwd-" });
+          const cwd = yield* fileSystem.makeTempDirectoryScoped({
+            prefix: "thesubject-claude-auto-cwd-",
+          });
           yield* fileSystem.makeDirectory(path.join(cwd, ".claude"));
           if (file !== null) {
             yield* fileSystem.writeFileString(
@@ -6059,8 +6083,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
 
         // POSIX resolves local settings at the repository root; Windows uses cwd.
         // Local settings beat user settings wherever they are found.
-        const repo = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-repo-" });
-        const worktree = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-wt-" });
+        const repo = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-repo-",
+        });
+        const worktree = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-wt-",
+        });
         const worktreeGitDir = path.join(repo, ".git", "worktrees", "wt");
         yield* fileSystem.makeDirectory(worktreeGitDir, { recursive: true });
         yield* fileSystem.writeFileString(path.join(worktreeGitDir, "commondir"), "../..\n");
@@ -6095,7 +6123,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         );
 
         // Project settings beat user settings, and the process env applies only when no file sets it.
-        const project = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-project-" });
+        const project = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-project-",
+        });
         yield* fileSystem.makeDirectory(path.join(project, ".claude"));
         yield* fileSystem.writeFileString(
           path.join(project, ".claude", "settings.json"),
@@ -6559,7 +6589,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const homePath = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-claude-skill-dispatch-" });
+        const homePath = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-skill-dispatch-",
+        });
         for (const [name, userOnly] of [
           ["interrogate", true],
           ["implement", true],
@@ -7198,7 +7230,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const homePath = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-claude-skill-handoff-" });
+      const homePath = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-skill-handoff-",
+      });
       const directory = path.join(homePath, "skills", "review");
       yield* fs.makeDirectory(directory, { recursive: true });
       yield* fs.writeFileString(
@@ -8525,8 +8559,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           vi.importActual<typeof ClaudeSdk>("@anthropic-ai/claude-agent-sdk"),
         );
         vi.mocked(ClaudeSdk.resolveSettings).mockImplementation(sdk.resolveSettings);
-        const probeCwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-probe-" });
-        const project = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-project-" });
+        const probeCwd = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-probe-",
+        });
+        const project = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-project-",
+        });
         const overridden = yield* fileSystem.makeTempDirectoryScoped({
           prefix: "thesubject-claude-local-",
         });
@@ -8597,8 +8635,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         assert.equal(yield* openedModel(overridden), "claude-haiku-4-5");
 
         // A linked worktree and a repository subdirectory read the main checkout's local file.
-        const repo = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-repo-" });
-        const worktree = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-wt-" });
+        const repo = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-repo-",
+        });
+        const worktree = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-wt-",
+        });
         const worktreeGitDir = path.join(repo, ".git", "worktrees", "wt");
         yield* fileSystem.makeDirectory(worktreeGitDir, { recursive: true });
         yield* fileSystem.writeFileString(path.join(worktreeGitDir, "commondir"), "../..\n");
@@ -12193,8 +12235,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-compact-" });
-        const project = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-compact-" });
+        const home = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-compact-",
+        });
+        const project = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "thesubject-claude-compact-",
+        });
         if (userSettings !== undefined) {
           yield* fileSystem.writeFileString(path.join(home, "settings.json"), userSettings);
         }
@@ -12364,8 +12410,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-home-" });
-      const first = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-first-" });
-      const second = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-second-" });
+      const first = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-first-",
+      });
+      const second = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-second-",
+      });
       for (const [directory, window] of [
         [first, 150_000],
         [second, 180_000],
@@ -12474,7 +12524,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     }) {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-stale-" });
+      const configDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-stale-",
+      });
       const projectDir = path.join(configDir, "projects", "-workspace");
       yield* fileSystem.makeDirectory(projectDir, { recursive: true });
       const transcriptOpened = yield* Deferred.make<void>();
@@ -23299,7 +23351,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
   it.effect("shows a forked skill's work from its transcript while it runs, once", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-fork-" });
+      const configDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-fork-",
+      });
       const subagentsDir = NodePath.join(
         configDir,
         "projects",
@@ -25378,7 +25432,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
   ) =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
-      const configDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-claude-wf-" });
+      const configDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "thesubject-claude-wf-",
+      });
       const transcriptDir = NodePath.join(configDir, "projects", "workflow");
       yield* fileSystem.makeDirectory(transcriptDir, { recursive: true });
       yield* fileSystem.writeFileString(

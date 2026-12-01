@@ -1,5 +1,9 @@
 import { thrownErrorMessage } from "@thesubject/client-runtime/errors";
-import type { DesktopBridge, DesktopUpdateChannel, DesktopUpdateState } from "@thesubject/contracts";
+import type {
+  DesktopBridge,
+  DesktopUpdateChannel,
+  DesktopUpdateState,
+} from "@thesubject/contracts";
 import { acceptsTrackSwitchRelease } from "@thesubject/shared/cliRelease";
 import { msg } from "gt-react";
 

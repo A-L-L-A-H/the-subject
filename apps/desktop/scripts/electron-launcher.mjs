@@ -269,7 +269,8 @@ function resolveMacBundleInfoPlistStrings(executableName) {
     CFBundleIconFile: "icon.icns",
     NSScreenCaptureUsageDescription:
       "The Subject captures the active window when you use the snapshot shortcut.",
-    NSDocumentsFolderUsageDescription: "The Subject reads project files you open in the desktop app.",
+    NSDocumentsFolderUsageDescription:
+      "The Subject reads project files you open in the desktop app.",
   };
 }
 

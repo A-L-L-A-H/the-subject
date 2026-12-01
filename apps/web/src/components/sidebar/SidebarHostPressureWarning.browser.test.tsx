@@ -1,4 +1,9 @@
-import { CALM_HOST_PRESSURE, EnvironmentId, type HostPressure, ThreadId } from "@thesubject/contracts";
+import {
+  CALM_HOST_PRESSURE,
+  EnvironmentId,
+  type HostPressure,
+  ThreadId,
+} from "@thesubject/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, render } from "../../../test/render";

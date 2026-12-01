@@ -1,9 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { readSessionToken, issueLocalSession, verifyLocalSession, revokeLocalSession } from "./index.js";
+import {
+  readSessionToken,
+  issueLocalSession,
+  verifyLocalSession,
+  revokeLocalSession,
+} from "./index.js";
 
 /**
  * Client runtime auth tests
- * 
+ *
  * Tests local session token management in client-runtime
  * without dependency on Clerk or T3 services.
  */
@@ -11,12 +16,12 @@ import { readSessionToken, issueLocalSession, verifyLocalSession, revokeLocalSes
 describe("Client Runtime Auth", () => {
   it("should issue and verify local session tokens", async () => {
     const ref = { id: "user-123" };
-    
+
     // Issue a local session
     const token = await issueLocalSession(ref);
     expect(token).toBeTruthy();
     expect(typeof token).toBe("string");
-    
+
     // Verify the token
     const isValid = await verifyLocalSession(token);
     expect(isValid).toBe(true);
@@ -28,7 +33,7 @@ describe("Client Runtime Auth", () => {
 
   it("should revoke local sessions", async () => {
     const ref = { id: "user-456" };
-    
+
     const token = await issueLocalSession(ref);
     expect(token).toBeTruthy();
 

@@ -5,7 +5,11 @@ import {
   isRepositoryRootProject,
 } from "@thesubject/client-runtime/state/project-grouping";
 import type { EnvironmentProject } from "@thesubject/client-runtime/state/shell";
-import { repositoryGroupingKeyOf, type EnvironmentId, type ServerConfig } from "@thesubject/contracts";
+import {
+  repositoryGroupingKeyOf,
+  type EnvironmentId,
+  type ServerConfig,
+} from "@thesubject/contracts";
 import { fileBasename } from "@thesubject/shared/path";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";

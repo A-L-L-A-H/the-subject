@@ -22,7 +22,11 @@ import {
   threadSearchMatchKey,
   threadSearchSubject,
 } from "@thesubject/client-runtime/state/thread-search";
-import { foldSearchQuery, rankSearchItems, scoreThreadSearch } from "@thesubject/shared/paletteSearch";
+import {
+  foldSearchQuery,
+  rankSearchItems,
+  scoreThreadSearch,
+} from "@thesubject/shared/paletteSearch";
 import {
   createInboxReturnTracker,
   isThreadWorking,

@@ -2,7 +2,10 @@ import { scopedThreadKey } from "@thesubject/client-runtime/environment";
 import type { ScopedThreadRef } from "@thesubject/contracts";
 
 import { selectThreadRightPanelState, useRightPanelStore } from "../stores/rightPanelStore";
-import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../stores/terminalUiStateStore";
+import {
+  selectThreadTerminalUiState,
+  useTerminalUiStateStore,
+} from "../stores/terminalUiStateStore";
 
 export type TerminalFocusOwner = "drawer" | "right-panel";
 

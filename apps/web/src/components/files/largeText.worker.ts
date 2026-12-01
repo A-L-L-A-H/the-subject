@@ -1,4 +1,7 @@
-import { createCsvPreviewDetector, parseDelimitedPreview } from "@thesubject/shared/delimitedPreview";
+import {
+  createCsvPreviewDetector,
+  parseDelimitedPreview,
+} from "@thesubject/shared/delimitedPreview";
 import {
   LARGE_TEXT_MAX_BYTES,
   LARGE_TEXT_MAX_ROWS,

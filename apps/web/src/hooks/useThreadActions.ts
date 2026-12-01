@@ -56,7 +56,10 @@ import { clearThreadPreviewState } from "../stores/previewStateStore";
 import { useRightPanelStore } from "../stores/rightPanelStore";
 import { useTerminalUiStateStore } from "../stores/terminalUiStateStore";
 import { buildThreadRouteParams, resolveThreadRouteRef } from "../threadRoutes";
-import { formatWorktreePathForDisplay, getOrphanedWorktreePathForThread } from "../workspace/worktreeCleanup";
+import {
+  formatWorktreePathForDisplay,
+  getOrphanedWorktreePathForThread,
+} from "../workspace/worktreeCleanup";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { useClientSettings } from "./useSettings";
 import * as ThreadUndo from "@thesubject/client-runtime/state/thread-undo";

@@ -7,7 +7,11 @@ import {
 } from "@thesubject/client-runtime/state/shell";
 import { threadSearchSubject } from "@thesubject/client-runtime/state/thread-search";
 import type { EnvironmentId } from "@thesubject/contracts";
-import { foldSearchQuery, rankSearchItems, scoreThreadSearch } from "@thesubject/shared/paletteSearch";
+import {
+  foldSearchQuery,
+  rankSearchItems,
+  scoreThreadSearch,
+} from "@thesubject/shared/paletteSearch";
 import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
 

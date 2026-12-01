@@ -216,12 +216,16 @@ const makeLayer = (input: {
       } as unknown as TextGeneration.TextGeneration["Service"]),
     ),
     Layer.provide(ServerSettings.layerTest({ reviewGuidesEnabled: input.enabled ?? true })),
-    Layer.provide(ServerConfig.layerTest(input.root, { prefix: "thesubject-review-guide-config-" })),
+    Layer.provide(
+      ServerConfig.layerTest(input.root, { prefix: "thesubject-review-guide-config-" }),
+    ),
   );
 
 const layerBase = Layer.mergeAll(
   GitVcsDriver.layer.pipe(
-    Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "thesubject-review-guide-git-" })),
+    Layer.provide(
+      ServerConfig.layerTest(process.cwd(), { prefix: "thesubject-review-guide-git-" }),
+    ),
     Layer.provideMerge(VcsProcess.layer),
   ),
   SqlitePersistence.layerMemory,

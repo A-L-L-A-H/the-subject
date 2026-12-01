@@ -159,7 +159,10 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
       yield* fs.writeFileString(shim, "@echo off\r\n");
       const hostCommand = (platform: NodeJS.Platform, env: Record<string, string>) =>
         resolveHostCliCommand("doctor", ["--base-dir", "C:\\Users\\Jane Doe\\.t3"]).pipe(
-          Effect.provideService(HostProcess.ExecutablePath, "C:\\Program Files\\The Subject\\t3.exe"),
+          Effect.provideService(
+            HostProcess.ExecutablePath,
+            "C:\\Program Files\\The Subject\\t3.exe",
+          ),
           Effect.provideService(HostProcess.Arguments, [
             "C:\\Program Files\\The Subject\\t3.exe",
             "C:\\Program Files\\The Subject\\resources\\app.asar\\apps\\server\\dist\\bin.mjs",

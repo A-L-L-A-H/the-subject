@@ -10,12 +10,7 @@ import {
 
 describe("@thesubject/design-tokens", () => {
   it("exposes all four genre DNA presets and defaults to subtle motion", () => {
-    expect(GENRE_DNA_PRESETS).toEqual([
-      "tactical-hud",
-      "zine-riot",
-      "shonen-anime",
-      "cozy-story",
-    ]);
+    expect(GENRE_DNA_PRESETS).toEqual(["tactical-hud", "zine-riot", "shonen-anime", "cozy-story"]);
     expect(DEFAULT_DARK_GENRE_DNA).toBe("tactical-hud");
     expect(DEFAULT_LIGHT_GENRE_DNA).toBe("zine-riot");
     expect(DEFAULT_MOTION_PROFILE).toBe("subtle");

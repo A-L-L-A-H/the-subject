@@ -27,7 +27,10 @@ import {
   selectProjectGroupingSettings,
   type ProjectGroupingSettings,
 } from "@thesubject/client-runtime/state/project-grouping";
-import { resolveNewThreadEnvMode, resolveProjectSettings } from "@thesubject/shared/projectSettings";
+import {
+  resolveNewThreadEnvMode,
+  resolveProjectSettings,
+} from "@thesubject/shared/projectSettings";
 import {
   readProjects,
   readThreadShell,

@@ -37,7 +37,10 @@ import {
   createInboxReturnTracker,
   isThreadWorking,
 } from "@thesubject/client-runtime/state/thread-inbox";
-import { activeThreadSortKey, sortSettledThreads } from "@thesubject/client-runtime/state/thread-sort";
+import {
+  activeThreadSortKey,
+  sortSettledThreads,
+} from "@thesubject/client-runtime/state/thread-sort";
 import {
   nextShownOrder,
   threadSearchMatchKey,

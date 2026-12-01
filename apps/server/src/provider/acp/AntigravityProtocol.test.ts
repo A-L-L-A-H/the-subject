@@ -23,7 +23,10 @@ import {
 } from "@thesubject/provider-acp/server/runtimeModel";
 import { acpToolCallDiffPatch } from "@thesubject/provider-acp/server/adapter";
 import { acpChangedPathsOfToolCall } from "@thesubject/provider-acp/server/clientPolicy";
-import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@thesubject/shared/toolOutput";
+import {
+  MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
+  toolOutputImages,
+} from "@thesubject/shared/toolOutput";
 
 const isSessionNotification = Schema.is(AcpWireSchema.SessionNotification);
 

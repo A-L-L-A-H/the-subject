@@ -1,4 +1,8 @@
-import type { PullRequestListEntry, PullRequestSummary, ScopedThreadRef } from "@thesubject/contracts";
+import type {
+  PullRequestListEntry,
+  PullRequestSummary,
+  ScopedThreadRef,
+} from "@thesubject/contracts";
 import {
   ArrowLeftIcon,
   ChevronRightIcon,

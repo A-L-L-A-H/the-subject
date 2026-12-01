@@ -1,3 +1,4 @@
+import { DEFAULT_MOTION_PROFILE } from "@thesubject/design-tokens";
 import {
   BUILT_IN_THEMES,
   T3_CHAT_THEME,
@@ -16,6 +17,7 @@ import {
 } from "@thesubject/shared/themePreview";
 
 export const DEFAULT_MOBILE_THEME_ID = MOBILE_DEFAULT_THEME_ID;
+export const MOBILE_DEFAULT_MOTION_PROFILE = DEFAULT_MOTION_PROFILE;
 export const MOBILE_THEME_IDS = [...SHARED_MOBILE_THEME_IDS, "material-you"] as const;
 export type MobileThemeId = SharedMobileThemeId | "material-you";
 export type MobileThemeAppearance = ThemeAppearance;

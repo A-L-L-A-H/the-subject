@@ -90,7 +90,9 @@ export function createIntelligenceRegistry(): IntelligenceRegistry {
       return {
         runtimeId: first.id,
         locality: policy.preferLocal ? "local" : policy.locality,
-        reason: policy.preferLocal ? "selected first available local runtime" : "selected default runtime",
+        reason: policy.preferLocal
+          ? "selected first available local runtime"
+          : "selected default runtime",
       };
     },
     upsertKnowledge(record) {

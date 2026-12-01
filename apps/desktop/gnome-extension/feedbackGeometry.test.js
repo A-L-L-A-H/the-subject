@@ -5,7 +5,9 @@ const window = (pid, title) => ({ get_pid: () => pid, get_title: () => title });
 
 it("activates only a window of the process authenticated by D-Bus", () => {
   const target = window(42, "The Subject");
-  expect(findCaptureDestination([window(99, "The Subject"), target], 42, "The Subject")).toBe(target);
+  expect(findCaptureDestination([window(99, "The Subject"), target], 42, "The Subject")).toBe(
+    target,
+  );
   expect(findCaptureDestination([window(99, "The Subject")], 42, "The Subject")).toBeUndefined();
   expect(findCaptureDestination([target], 42, "Title before navigation")).toBe(target);
 });

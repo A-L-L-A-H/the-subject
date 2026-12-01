@@ -1,7 +1,10 @@
 import type { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 import { isAtomCommandInterrupted } from "@thesubject/client-runtime/state/runtime";
 import { T, useMessages, Var } from "gt-react";
-import { parsePullRequestAnchor, pullRequestLinkCommit } from "@thesubject/shared/pullRequestAnchor";
+import {
+  parsePullRequestAnchor,
+  pullRequestLinkCommit,
+} from "@thesubject/shared/pullRequestAnchor";
 import type { EnvironmentId, PullRequestRef } from "@thesubject/contracts";
 import {
   cloneElement,

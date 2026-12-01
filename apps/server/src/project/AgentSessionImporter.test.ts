@@ -1230,7 +1230,9 @@ it.effect("repeated imports reach linked-worktree sessions behind the scan budge
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-import-worktree-budget-" });
+    const root = yield* fs.makeTempDirectoryScoped({
+      prefix: "thesubject-import-worktree-budget-",
+    });
     const repo = path.join(root, "repo");
     const worktree = path.join(root, "feature");
     const worktreeGitDir = path.join(repo, ".git", "worktrees", "feature");

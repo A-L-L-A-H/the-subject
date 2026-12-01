@@ -1,7 +1,11 @@
 import { resolveProviderProbeTimeoutMs } from "@thesubject/provider-core/server/snapshotProbe";
 import * as NodeURL from "node:url";
 
-import type { ChatAttachment, ModelSelection, ProviderApprovalDecision } from "@thesubject/contracts";
+import type {
+  ChatAttachment,
+  ModelSelection,
+  ProviderApprovalDecision,
+} from "@thesubject/contracts";
 import {
   createOpencodeClient,
   type Agent,

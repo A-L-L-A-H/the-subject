@@ -21,7 +21,11 @@ import {
   threadSearchSubject,
   type ThreadSearchShell,
 } from "@thesubject/client-runtime/state/thread-search";
-import { foldSearchQuery, rankSearchItems, scoreThreadSearch } from "@thesubject/shared/paletteSearch";
+import {
+  foldSearchQuery,
+  rankSearchItems,
+  scoreThreadSearch,
+} from "@thesubject/shared/paletteSearch";
 import {
   type ContextMenuItem,
   type EnvironmentId,
@@ -29,7 +33,10 @@ import {
   type ScopedThreadRef,
   type ThreadId,
 } from "@thesubject/contracts";
-import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@thesubject/contracts/settings";
+import type {
+  SidebarProjectSortOrder,
+  SidebarThreadSortOrder,
+} from "@thesubject/contracts/settings";
 import type { AsyncResult } from "effect/reactivity";
 import {
   effectiveSnoozed,
@@ -57,7 +64,10 @@ import { isTerminalFocused, subscribeToTerminalFocusChanges } from "../lib/termi
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isModelPickerOpen, subscribeToModelPickerVisibility } from "../modelPickerVisibility";
 import { shortcutModifierStore } from "../shortcutModifierState";
-import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../stores/terminalUiStateStore";
+import {
+  selectThreadTerminalUiState,
+  useTerminalUiStateStore,
+} from "../stores/terminalUiStateStore";
 import { selectActiveRightPanel, useRightPanelStore } from "../stores/rightPanelStore";
 
 export function shouldNavigateAfterThreadPark(input: {

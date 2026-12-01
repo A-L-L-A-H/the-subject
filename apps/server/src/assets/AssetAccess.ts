@@ -37,7 +37,10 @@ import {
   PROJECT_FAVICON_FALLBACK_MARKER,
 } from "@thesubject/shared/projectFavicon";
 import { isNetworkPath } from "@thesubject/shared/path";
-import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@thesubject/shared/toolOutput";
+import {
+  MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
+  toolOutputImages,
+} from "@thesubject/shared/toolOutput";
 import * as Clock from "effect/Clock";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";

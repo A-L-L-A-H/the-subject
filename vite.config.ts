@@ -345,7 +345,9 @@ export default defineConfig({
       },
       {
         files: ["packages/client-runtime/src/state/**", "apps/{web,mobile,desktop}/src/**"],
-        rules: { "thesubject/no-rpc-permission-bypass": ["error", { allowRawClientAccess: false }] },
+        rules: {
+          "thesubject/no-rpc-permission-bypass": ["error", { allowRawClientAccess: false }],
+        },
       },
       {
         files: [
@@ -676,7 +678,10 @@ export default defineConfig({
           "apps/mobile/src/native/useEnrichedLinkVariants.ts",
         ],
         rules: {
-          "thesubject/no-mobile-uniwind-theme-escape-hatches": ["error", { allowUniwindTheme: true }],
+          "thesubject/no-mobile-uniwind-theme-escape-hatches": [
+            "error",
+            { allowUniwindTheme: true },
+          ],
         },
       },
     ],

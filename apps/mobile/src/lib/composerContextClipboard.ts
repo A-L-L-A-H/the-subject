@@ -19,7 +19,10 @@ import {
   threadContextsOutsideEnvironment,
   threadLinkContextReferences,
 } from "@thesubject/shared/composerContextReferences";
-import { executeAtomQuery, squashAtomCommandFailure } from "@thesubject/client-runtime/state/runtime";
+import {
+  executeAtomQuery,
+  squashAtomCommandFailure,
+} from "@thesubject/client-runtime/state/runtime";
 import { resolveAssetUrl } from "@thesubject/client-runtime/state/assets";
 import * as Option from "effect/Option";
 import { appAtomRegistry } from "../state/atom-registry";

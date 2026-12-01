@@ -730,7 +730,9 @@ it.effect("show returns a --messages count larger than one call can spread", () 
 it.effect("show rejects a negative --messages before reaching the server", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-thread-show-messages-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({
+      prefix: "thesubject-thread-show-messages-",
+    });
     const show = (messages: string) =>
       Command.runWith(threadCommand, { version: "0.0.0" })([
         "show",
@@ -837,7 +839,9 @@ it.live("resolves a path inside a git worktree of the project's repository to th
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-thread-worktree-" });
+    const root = yield* fileSystem.makeTempDirectoryScoped({
+      prefix: "thesubject-thread-worktree-",
+    });
     const repo = path.join(root, "sample");
     const worktree = path.join(root, "worktrees", "sample", "t3-8ff64c24");
     const feature = path.join(root, "wt", "feature");

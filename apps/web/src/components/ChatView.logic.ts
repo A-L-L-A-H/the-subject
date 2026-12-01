@@ -17,7 +17,10 @@ import {
 } from "@thesubject/shared/orchestrationV2ThreadError";
 import * as Option from "effect/Option";
 import type { SetStateAction } from "react";
-import { applyClaudePromptEffortPrefix, resolvePromptInjectedEffort } from "@thesubject/shared/model";
+import {
+  applyClaudePromptEffortPrefix,
+  resolvePromptInjectedEffort,
+} from "@thesubject/shared/model";
 import { getProviderModelCapabilities } from "../providerModels";
 import { sanitizeThreadErrorMessage, thrownErrorMessage } from "@thesubject/client-runtime/errors";
 import type { EnvironmentThread, ThreadStructure } from "@thesubject/client-runtime/state/shell";

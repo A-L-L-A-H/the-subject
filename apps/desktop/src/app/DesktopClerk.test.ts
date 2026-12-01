@@ -12,7 +12,9 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeEach, vi } from "vite-plus/test";
 
-const clerkStateDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "thesubject-desktop-lock-"));
+const clerkStateDir = NodeFS.mkdtempSync(
+  NodePath.join(NodeOS.tmpdir(), "thesubject-desktop-lock-"),
+);
 afterAll(() => {
   NodeFS.rmSync(clerkStateDir, { recursive: true, force: true });
 });

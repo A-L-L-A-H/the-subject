@@ -1,7 +1,11 @@
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
-import { EnvironmentId, USAGE_CONTRACT_VERSION, type UsageProviderKind } from "@thesubject/contracts";
+import {
+  EnvironmentId,
+  USAGE_CONTRACT_VERSION,
+  type UsageProviderKind,
+} from "@thesubject/contracts";
 import { type RouteProp, useIsFocused, useRoute } from "@react-navigation/native";
 import {
   updatingProvidersLabel,
@@ -23,7 +27,10 @@ import {
   formatUsd,
   makeWindow,
 } from "@thesubject/shared/usageFormat";
-import { formatUsageContractMismatch, usageSourceMessages } from "@thesubject/shared/usageFormatCopy";
+import {
+  formatUsageContractMismatch,
+  usageSourceMessages,
+} from "@thesubject/shared/usageFormatCopy";
 import { msg, T, useGT, useLocale, useMessages, Var } from "gt-react-native";
 import { use, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";

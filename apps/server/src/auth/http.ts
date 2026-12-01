@@ -605,4 +605,3 @@ export const layer = HttpApiBuilder.group(
       );
   }),
 );
-

@@ -974,7 +974,9 @@ it.layer(NodeServices.layer)("thesubject update checks the database before switc
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-mirror-401-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-update-mirror-401-",
+      });
       const service = Layer.mock(BootService.BootService, {
         status: Effect.succeed<BootService.BootServiceStatus>({
           supported: true,

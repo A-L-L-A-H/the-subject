@@ -4,7 +4,12 @@ import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@thesubject/client-runtime/environment";
 import { visibleLinkedThreads } from "@thesubject/client-runtime/state/threads";
 import { settlePromise, squashAtomCommandFailure } from "@thesubject/client-runtime/state/runtime";
-import type { EnvironmentId, PullRequestRef, ScopedThreadRef, ThreadId } from "@thesubject/contracts";
+import type {
+  EnvironmentId,
+  PullRequestRef,
+  ScopedThreadRef,
+  ThreadId,
+} from "@thesubject/contracts";
 import { MessageSquareIcon } from "lucide-react";
 import { Branch, msg, T, useGT } from "gt-react";
 import { useState } from "react";

@@ -4,7 +4,10 @@ import {
   linkBatchFailureLabel,
   linkWithMintedCode,
 } from "@thesubject/client-runtime/link-batch";
-import { ANOTHER_ADDRESS, linkRequestFailureMessage } from "@thesubject/client-runtime/link-request";
+import {
+  ANOTHER_ADDRESS,
+  linkRequestFailureMessage,
+} from "@thesubject/client-runtime/link-request";
 import {
   AuthAccessWriteScope,
   type AuthMcpClientAccess,

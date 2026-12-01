@@ -80,4 +80,3 @@ const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(RelayDeliveryProof, make);
-

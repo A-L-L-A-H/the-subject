@@ -3,7 +3,10 @@ import { isScratchProject } from "@thesubject/client-runtime/state/projects";
 import type { EnvironmentProject } from "@thesubject/client-runtime/state/shell";
 import type { ProjectReadFileResult } from "@thesubject/contracts";
 import { DEFAULT_SERVER_SETTINGS, T3_PROJECT_FILE_NAME } from "@thesubject/contracts";
-import { resolveNewThreadEnvMode, resolveProjectSettings } from "@thesubject/shared/projectSettings";
+import {
+  resolveNewThreadEnvMode,
+  resolveProjectSettings,
+} from "@thesubject/shared/projectSettings";
 import { parseT3ProjectFile } from "@thesubject/shared/t3ProjectFile";
 
 import { m } from "../../i18n/messages";

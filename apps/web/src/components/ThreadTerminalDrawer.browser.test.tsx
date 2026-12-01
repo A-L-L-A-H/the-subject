@@ -12,7 +12,10 @@ import {
   type TerminalSummary,
 } from "@thesubject/contracts";
 import { Cause } from "effect";
-import { compileResolvedKeybindingsConfig, DEFAULT_KEYBINDINGS } from "@thesubject/shared/keybindings";
+import {
+  compileResolvedKeybindingsConfig,
+  DEFAULT_KEYBINDINGS,
+} from "@thesubject/shared/keybindings";
 import { Atom, AsyncResult } from "effect/reactivity";
 import type { GhosttyTerminalSurfaceOptions } from "~/terminal/ghostty/surface";
 import { AppAtomRegistryProvider, appAtomRegistry } from "../rpc/atomRegistry";

@@ -101,7 +101,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))((it) => {
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-policy-templates-blank-" });
+        const cwd = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-policy-templates-blank-",
+        });
         yield* Effect.acquireRelease(
           Effect.sync(() => {
             const previous = process.cwd();

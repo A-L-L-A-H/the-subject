@@ -80,7 +80,10 @@ import {
   type ProviderSubagentStatus,
 } from "@thesubject/client-runtime/state/thread-execution";
 import { formatModelSlugName, resolveSelectableModel } from "@thesubject/shared/model";
-import { AuthOrchestrationOperateScope, isProviderNativeSubagentThread } from "@thesubject/contracts";
+import {
+  AuthOrchestrationOperateScope,
+  isProviderNativeSubagentThread,
+} from "@thesubject/contracts";
 import type { QueuedRunEdit } from "../../state/queued-run-edit";
 import type { FollowUpBehavior } from "../../lib/followUpBehavior";
 import type { ActiveTurnComposerAction } from "@thesubject/client-runtime/state/composer-dispatch";

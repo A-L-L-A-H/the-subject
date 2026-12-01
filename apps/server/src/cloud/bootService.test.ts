@@ -622,7 +622,9 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
     Effect.gen(function* () {
       const path = yield* Path.Path;
       const fs = yield* FileSystem.FileSystem;
-      const shellConfigHome = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-xdg-config-" });
+      const shellConfigHome = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-xdg-config-",
+      });
       const { makeService, home, control } = yield* makeHarness(
         "linux",
         undefined,

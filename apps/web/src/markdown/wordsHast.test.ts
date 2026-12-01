@@ -3,7 +3,10 @@ import { toHtml } from "hast-util-to-html";
 import { describe, expect, it } from "vite-plus/test";
 import { serializeComposerFileLink } from "@thesubject/shared/composerTrigger";
 import { searchableMessageSegments } from "@thesubject/shared/threadFindText";
-import { extractMarkdownLinkHrefs, isMarkdownFileLinkLabel } from "@thesubject/shared/markdownLinks";
+import {
+  extractMarkdownLinkHrefs,
+  isMarkdownFileLinkLabel,
+} from "@thesubject/shared/markdownLinks";
 
 import {
   decodeMarkdownLinkEscapes,

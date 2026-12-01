@@ -38,8 +38,8 @@ Enable Clerk's Native API, add `thesubject-dev://app/` and `thesubject://app/` t
 
 In Clerk **Native applications > Allowlist for mobile SSO redirect**, allow each variant's callback:
 
-| Variant     | Callback                                      |
-| ----------- | --------------------------------------------- |
+| Variant     | Callback                                             |
+| ----------- | ---------------------------------------------------- |
 | Development | `clerk://com.thesubject.thesubject.dev.callback`     |
 | Preview     | `clerk://com.thesubject.thesubject.preview.callback` |
 | Production  | `clerk://com.thesubject.thesubject.callback`         |

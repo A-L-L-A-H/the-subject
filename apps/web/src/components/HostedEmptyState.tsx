@@ -1,4 +1,9 @@
-import { useAuth, retryClerkLoad, useClerkLoadFailed, useT3ConnectAuthPrompt } from "~/auth/selfHostAuthStub";
+import {
+  useAuth,
+  retryClerkLoad,
+  useClerkLoadFailed,
+  useT3ConnectAuthPrompt,
+} from "~/auth/selfHostAuthStub";
 import type { EnvironmentId } from "@thesubject/contracts";
 import { Link } from "@tanstack/react-router";
 import { T } from "gt-react";

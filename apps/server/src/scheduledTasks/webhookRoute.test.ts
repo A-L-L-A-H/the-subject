@@ -189,13 +189,19 @@ describe("webhook route", () => {
       });
       yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-thesubject-relay-delivery": proof });
       yield* send("/api/hooks/id/tok", relayHeaders);
-      yield* send("/api/hooks/id/tok", { ...relayHeaders, "x-thesubject-relay-delivery": forgedProof });
+      yield* send("/api/hooks/id/tok", {
+        ...relayHeaders,
+        "x-thesubject-relay-delivery": forgedProof,
+      });
       yield* send("/api/hooks/id/tok", {
         ...relayHeaders,
         "x-thesubject-relay-delivery-id": "relay-2",
         "x-thesubject-relay-delivery": proof,
       });
-      yield* send("/api/hooks/other/tok", { ...relayHeaders, "x-thesubject-relay-delivery": proof });
+      yield* send("/api/hooks/other/tok", {
+        ...relayHeaders,
+        "x-thesubject-relay-delivery": proof,
+      });
       yield* Effect.promise(() => dispose());
       expect(received.map((request) => request.relayDeliveryId)).toEqual([
         "relay-1",
@@ -362,4 +368,3 @@ describe("webhook route", () => {
     }
   });
 });
-

@@ -153,9 +153,9 @@ export const RelayAgentActivityAggregateState = Schema.Struct({
 export type RelayAgentActivityAggregateState = typeof RelayAgentActivityAggregateState.Type;
 
 export const RelayManagedEndpointProviderKind = Schema.Literals([
-   "manual",
-   "cloudflare_tunnel",
-   "subject_relay",
+  "manual",
+  "cloudflare_tunnel",
+  "subject_relay",
 ]);
 export type RelayManagedEndpointProviderKind = typeof RelayManagedEndpointProviderKind.Type;
 
@@ -1347,6 +1347,3 @@ export const RelayApi = HttpApi.make("RelayApi")
     "Control-plane API for linking T3 environments, connecting authorized clients, and publishing agent activity.",
   );
 export type RelayApi = typeof RelayApi;
-
-
-

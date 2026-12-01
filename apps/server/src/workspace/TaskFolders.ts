@@ -21,7 +21,10 @@
   T3_PROJECT_FILE_NAME,
 } from "@thesubject/contracts";
 import { resolveProjectSettings } from "@thesubject/shared/projectSettings";
-import { flattenTemporaryWorktreeBranchName, isTemporaryWorktreeBranch } from "@thesubject/shared/git";
+import {
+  flattenTemporaryWorktreeBranchName,
+  isTemporaryWorktreeBranch,
+} from "@thesubject/shared/git";
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import { windowsSystem32Path } from "@thesubject/shared/windowsSystem";
 import * as KeyedLock from "@thesubject/shared/KeyedLock";

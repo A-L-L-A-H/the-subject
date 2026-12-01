@@ -590,7 +590,10 @@ effectIt.layer(NodeServices.layer)("resolveCommandPath", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const cwd = yield* fs.makeTempDirectoryScoped({ directory: ".", prefix: "thesubject-path-" });
+        const cwd = yield* fs.makeTempDirectoryScoped({
+          directory: ".",
+          prefix: "thesubject-path-",
+        });
         const directory = `${cwd}/bin \u00a0"`;
         yield* fs.makeDirectory(directory);
         const executable = `${directory}/audit-command`;
@@ -618,7 +621,9 @@ effectIt.layer(NodeServices.layer)("resolveCommandPath", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-backslash-path-" });
+        const directory = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-backslash-path-",
+        });
         const command = "lint\\fast";
         const executable = path.join(directory, command);
         yield* fs.writeFileString(executable, "#!/bin/sh\n");
@@ -718,7 +723,9 @@ effectIt.layer(NodeServices.layer)("resolveCommandPath", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-case-sensitive-path-" });
+        const cwd = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-case-sensitive-path-",
+        });
         const executable = path.join(cwd, "audit-command.cmd");
         yield* fs.writeFileString(executable, "@echo off\n");
 
@@ -913,7 +920,9 @@ console.log(JSON.stringify({ resolved, resolvedGit }));
         const cwd = yield* fs.realPath(
           yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-empty-path-cwd-" }),
         );
-        const listed = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-empty-path-listed-" });
+        const listed = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-empty-path-listed-",
+        });
         const empty = yield* fs.realPath(
           yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-empty-path-absent-" }),
         );

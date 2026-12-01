@@ -457,7 +457,9 @@ describe("t3 pair", () => {
           runCli(["pair"]).pipe(
             Effect.provideService(HostProcess.WorkingDirectory, worktree),
             Effect.provide(
-              ConfigProvider.layer(ConfigProvider.fromEnv({ env: { THESUBJECT_HOME: sharedHome } })),
+              ConfigProvider.layer(
+                ConfigProvider.fromEnv({ env: { THESUBJECT_HOME: sharedHome } }),
+              ),
             ),
             Effect.flip,
           ),
@@ -615,7 +617,10 @@ describe("t3 pair", () => {
             if (String(input) === "http://127.0.0.2:3773/.well-known/thesubject/environment") {
               return Response.json(testDescriptor);
             }
-            assert.equal(String(input), "https://pair-test.tail.ts.net/.well-known/thesubject/environment");
+            assert.equal(
+              String(input),
+              "https://pair-test.tail.ts.net/.well-known/thesubject/environment",
+            );
             return new Response(null, { status: 503 });
           }),
           Effect.flip,
@@ -681,7 +686,10 @@ describe("t3 pair", () => {
             if (String(input) === "http://127.0.0.1:3773/.well-known/thesubject/environment") {
               return Response.json(testDescriptor);
             }
-            assert.equal(String(input), "https://pair-test.tail.ts.net/.well-known/thesubject/environment");
+            assert.equal(
+              String(input),
+              "https://pair-test.tail.ts.net/.well-known/thesubject/environment",
+            );
             return new Response(null, { status: 503 });
           }),
           Effect.flip,
@@ -1004,4 +1012,3 @@ describe("scripted auth output", () => {
     }),
   );
 });
-

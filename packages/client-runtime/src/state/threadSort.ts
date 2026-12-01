@@ -1,5 +1,8 @@
 import type { ProjectId } from "@thesubject/contracts";
-import type { SidebarProjectSortOrder, SidebarThreadSortOrder } from "@thesubject/contracts/settings";
+import type {
+  SidebarProjectSortOrder,
+  SidebarThreadSortOrder,
+} from "@thesubject/contracts/settings";
 import {
   generateSpreadPinOrderKeys,
   LEADING_ORDER_TIER,

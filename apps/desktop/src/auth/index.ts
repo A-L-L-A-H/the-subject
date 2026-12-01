@@ -1,6 +1,6 @@
 /**
  * Desktop auth adapter for The Subject
- * 
+ *
  * Stores session tokens in OS keychain via existing DesktopLocalEnvironmentAuth.
  * Self-owned local auth without external auth SDKs.
  */

@@ -445,7 +445,9 @@ function GateScreen({
         </GateMessage>
       );
     case "update":
-      return <GateMessage title={gt("Update The Subject on {environment}", { environment: name })} />;
+      return (
+        <GateMessage title={gt("Update The Subject on {environment}", { environment: name })} />
+      );
     case "no-relay-read":
       return (
         <GateMessage

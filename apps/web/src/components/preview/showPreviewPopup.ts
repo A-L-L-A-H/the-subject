@@ -1,6 +1,9 @@
 import type { ScopedThreadRef } from "@thesubject/contracts";
 
-import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "~/stores/previewMiniPlayerStore";
+import {
+  browserMiniPlayerSource,
+  usePreviewMiniPlayerStore,
+} from "~/stores/previewMiniPlayerStore";
 import { whenPreviewTabKnown } from "~/stores/previewStateStore";
 import { useRightPanelStore } from "~/stores/rightPanelStore";
 

@@ -190,4 +190,3 @@ describe("renderWebhookPrompt", () => {
     assert.equal(rendered.prompt, "");
   });
 });
-

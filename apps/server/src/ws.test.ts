@@ -995,7 +995,9 @@ const layerConfigSources = Layer.mergeAll(
   Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
   Layer.provideMerge(
     Layer.fresh(
-      ServerConfigModule.layerTest(process.cwd(), { prefix: "thesubject-config-subscription-test-" }),
+      ServerConfigModule.layerTest(process.cwd(), {
+        prefix: "thesubject-config-subscription-test-",
+      }),
     ),
   ),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),

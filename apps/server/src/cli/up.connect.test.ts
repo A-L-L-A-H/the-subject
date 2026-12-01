@@ -74,7 +74,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         link.desired = input.prior !== null;
         link.mode = input.prior ?? "managed";
         const fs = yield* FileSystem.FileSystem;
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-up-connect-test-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-up-connect-test-",
+        });
         yield* fs.writeFileString(`${baseDir}/service.env`, "THESUBJECT_LAN=false\n");
         const status = {
           supported: true,
@@ -133,7 +135,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         link.desired = false;
         link.mode = "managed";
         const fs = yield* FileSystem.FileSystem;
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-up-connect-test-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-up-connect-test-",
+        });
         vi.spyOn(BootService, "layer").mockReturnValue(
           Layer.succeed(
             BootService.BootService,

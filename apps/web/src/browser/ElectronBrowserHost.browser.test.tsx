@@ -56,7 +56,10 @@ import {
   __resetClientSettingsPersistenceForTests,
   ensureClientSettingsHydrated,
 } from "~/hooks/useSettings";
-import { reconcilePreviewServerSessions, resetPreviewStateForTests } from "~/stores/previewStateStore";
+import {
+  reconcilePreviewServerSessions,
+  resetPreviewStateForTests,
+} from "~/stores/previewStateStore";
 import { AppAtomRegistryProvider } from "~/rpc/atomRegistry";
 import { ElectronBrowserHost } from "./ElectronBrowserHost";
 

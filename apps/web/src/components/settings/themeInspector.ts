@@ -1,4 +1,8 @@
-import { THEME_COLOR_ROLES, getThemeColorVariable, type ThemeColorRole } from "../../theme/themePalette";
+import {
+  THEME_COLOR_ROLES,
+  getThemeColorVariable,
+  type ThemeColorRole,
+} from "../../theme/themePalette";
 
 export type ThemePaintKind = "background" | "border" | "foreground";
 

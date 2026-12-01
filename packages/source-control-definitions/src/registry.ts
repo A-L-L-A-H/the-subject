@@ -6,10 +6,6 @@ import * as GitLab from "@thesubject/source-control-gitlab/shared/definition";
 export const builtInSourceControlDefinitions = makeSourceControlDefinitionRegistry(
   [GitHub.definition, GitLab.definition, Forgejo.definition],
   {
-    recognizeRemotesIn: [
-      Forgejo.definition.kind,
-      GitHub.definition.kind,
-      GitLab.definition.kind,
-    ],
+    recognizeRemotesIn: [Forgejo.definition.kind, GitHub.definition.kind, GitLab.definition.kind],
   },
 );

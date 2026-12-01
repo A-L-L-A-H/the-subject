@@ -2603,7 +2603,9 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt("Notices for dependencies, assets, and optional tools used by The Subject.")}
+          description={gt(
+            "Notices for dependencies, assets, and optional tools used by The Subject.",
+          )}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

@@ -1,4 +1,8 @@
-import { type EnvironmentId, T3_PROJECT_FILE_NAME, type T3ProjectFile } from "@thesubject/contracts";
+import {
+  type EnvironmentId,
+  T3_PROJECT_FILE_NAME,
+  type T3ProjectFile,
+} from "@thesubject/contracts";
 import { parseT3ProjectFile } from "@thesubject/shared/t3ProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";

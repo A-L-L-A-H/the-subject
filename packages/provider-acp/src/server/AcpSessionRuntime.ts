@@ -29,7 +29,11 @@ import * as EffectAcpErrors from "effect-acp/errors";
 import type * as EffectAcpSchema from "effect-acp/compat";
 import * as EffectAcpProtocol from "effect-acp/protocol";
 import { resolveSpawnCommand } from "@thesubject/shared/shell";
-import { AgentScope, AgentScopeThreadId, RAISE_OOM_SCORE_LINE } from "@thesubject/shared/AgentScope";
+import {
+  AgentScope,
+  AgentScopeThreadId,
+  RAISE_OOM_SCORE_LINE,
+} from "@thesubject/shared/AgentScope";
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import { windowsSystem32Path } from "@thesubject/shared/windowsSystem";
 

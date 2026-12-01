@@ -7,7 +7,10 @@ import {
   ThreadId,
   TurnItemId,
 } from "@thesubject/contracts";
-import { searchableMessageSegments, searchablePlanSegments } from "@thesubject/shared/threadFindText";
+import {
+  searchableMessageSegments,
+  searchablePlanSegments,
+} from "@thesubject/shared/threadFindText";
 import { countThreadSearchOccurrences } from "@thesubject/shared/threadSearch";
 import { htmlRenderFromToolItem, mcpAppFromToolItem } from "@thesubject/shared/toolOutput";
 import * as Cache from "effect/Cache";

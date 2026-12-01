@@ -9,7 +9,10 @@ import { createBrowserHistory, createHashHistory } from "@tanstack/react-router"
 import * as Schema from "effect/Schema";
 
 import { applyAppearanceContrast } from "./theme/appearanceContrast";
-import { applyAppearanceFontVariables, TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "./theme/appearanceFonts";
+import {
+  applyAppearanceFontVariables,
+  TYPOGRAPHY_ADVANCED_STORAGE_KEY,
+} from "./theme/appearanceFonts";
 import { startElectronBrowserHost } from "./browser/ElectronBrowserHost";
 import { startBrowserProfileReporting } from "./browser/BrowserProfileReporter";
 import { startPreviewTitleRecording } from "./stores/browserHistoryStore";

@@ -7,7 +7,10 @@ import type {
 } from "@thesubject/client-runtime/device/model";
 import type { DeviceShapeProfile } from "@thesubject/client-runtime/device/shape-profile";
 import type { createPhoneInteraction } from "@thesubject/client-runtime/device/phone-interaction";
-import type { DeviceScreenSize, DeviceStreamClient } from "@thesubject/client-runtime/device/stream";
+import type {
+  DeviceScreenSize,
+  DeviceStreamClient,
+} from "@thesubject/client-runtime/device/stream";
 import { mountDeviceViewer } from "./mountDeviceViewer";
 
 const loadPhoneViewer = () => import("@thesubject/client-runtime/device/phone-viewer");

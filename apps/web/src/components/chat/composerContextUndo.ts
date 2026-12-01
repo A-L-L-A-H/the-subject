@@ -7,7 +7,10 @@ import type {
 } from "@thesubject/contracts";
 import { useEffect, useState } from "react";
 
-import type { ComposerFileAttachment, ComposerImageAttachment } from "../../stores/composerDraftStore";
+import type {
+  ComposerFileAttachment,
+  ComposerImageAttachment,
+} from "../../stores/composerDraftStore";
 import { fileContextReference, previewAnnotationContextId } from "../../lib/composerContextRecords";
 import type { TerminalContextDraft } from "../../lib/terminalContext";
 import type { ReviewCommentContext } from "../../reviewCommentContext";

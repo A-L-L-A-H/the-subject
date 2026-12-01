@@ -1,5 +1,9 @@
 import { AVAILABLE_CONNECTION_STATE } from "@thesubject/client-runtime/connection";
-import { EnvironmentId, type ServerConfig, type ServerSelfUpdateOutcome } from "@thesubject/contracts";
+import {
+  EnvironmentId,
+  type ServerConfig,
+  type ServerSelfUpdateOutcome,
+} from "@thesubject/contracts";
 import * as Effect from "effect/Effect";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";

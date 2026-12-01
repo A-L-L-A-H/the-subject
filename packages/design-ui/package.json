@@ -16,12 +16,12 @@
   "dependencies": {
     "@thesubject/design-tokens": "workspace:*"
   },
-  "peerDependencies": {
-    "react": "^19.0.0"
-  },
   "devDependencies": {
     "@types/react": "catalog:",
     "react": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }

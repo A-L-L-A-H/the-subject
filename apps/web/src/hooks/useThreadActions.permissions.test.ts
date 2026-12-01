@@ -12,7 +12,10 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { scopedThreadKey } from "@thesubject/client-runtime/environment";
 import { useDiffPanelStore } from "../stores/diffPanelStore";
-import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "../stores/previewMiniPlayerStore";
+import {
+  browserMiniPlayerSource,
+  usePreviewMiniPlayerStore,
+} from "../stores/previewMiniPlayerStore";
 import { useRightPanelStore } from "../stores/rightPanelStore";
 
 function deferred<T>() {

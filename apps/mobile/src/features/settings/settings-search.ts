@@ -1,4 +1,8 @@
-import { foldSearchQuery, rankSearchItems, scoreSearchTerms } from "@thesubject/shared/paletteSearch";
+import {
+  foldSearchQuery,
+  rankSearchItems,
+  scoreSearchTerms,
+} from "@thesubject/shared/paletteSearch";
 import { msg } from "gt-react-native";
 
 import { m, type MessageResolver } from "../../i18n/messages";

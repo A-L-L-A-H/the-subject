@@ -54,7 +54,10 @@ import {
   formatUsd,
   makeWindow,
 } from "@thesubject/shared/usageFormat";
-import { formatUsageContractMismatch, usageSourceMessages } from "@thesubject/shared/usageFormatCopy";
+import {
+  formatUsageContractMismatch,
+  usageSourceMessages,
+} from "@thesubject/shared/usageFormatCopy";
 import { Button, InlineButton } from "../ui/button";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import {

@@ -1390,7 +1390,8 @@ describe("CodexAdapterV2 session initialize", () => {
               frame: {
                 id: 1,
                 result: {
-                  userAgent: "The Subject/0.144.3 (Mac OS 15.5.0; x86_64) unknown (The Subject; 0.1.5)",
+                  userAgent:
+                    "The Subject/0.144.3 (Mac OS 15.5.0; x86_64) unknown (The Subject; 0.1.5)",
                   codexHome: "/tmp/codex-home",
                   platformFamily: "unix",
                   platformOs: "macos",
@@ -9041,7 +9042,9 @@ describe("CodexAdapterV2 post-settle continuation", () => {
   it.effect("records a command's late result after its run stopped listening", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-bg-late-result-workspace-" });
+      const cwd = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-bg-late-result-workspace-",
+      });
       const transcript = makeCodexReplayTranscript({
         scenario: "codex-bg-late-result",
         entries: [

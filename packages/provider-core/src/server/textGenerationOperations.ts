@@ -1,7 +1,11 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { type ChatAttachment, type ModelSelection, TextGenerationError } from "@thesubject/contracts";
+import {
+  type ChatAttachment,
+  type ModelSelection,
+  TextGenerationError,
+} from "@thesubject/contracts";
 import { formatGeneratedBranchName, sanitizeFeatureBranchName } from "@thesubject/shared/git";
 import { extractJsonObject } from "@thesubject/shared/schemaJson";
 

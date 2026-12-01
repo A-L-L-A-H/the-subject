@@ -7,7 +7,10 @@ import {
 } from "@thesubject/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "../../stores/previewMiniPlayerStore";
+import {
+  browserMiniPlayerSource,
+  usePreviewMiniPlayerStore,
+} from "../../stores/previewMiniPlayerStore";
 import {
   __testing as previewStateTesting,
   applyPreviewServerEvent,

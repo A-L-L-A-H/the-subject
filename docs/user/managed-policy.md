@@ -37,9 +37,9 @@ Use **one** source per machine (having both a native policy and a policy file pr
 
 | OS          | Native policy                                                                     | Policy file (admin-writable only)                 |
 | ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
-| **macOS**   | Device configuration profile for `com.thesubject.thesubject`                             | `/Library/Application Support/T3Code/policy.json` |
+| **macOS**   | Device configuration profile for `com.thesubject.thesubject`                      | `/Library/Application Support/T3Code/policy.json` |
 | **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\T3Tools\T3Code` | `C:\Program Files\T3Code\policy.json`             |
-| **Linux**   | —                                                                                 | `/etc/thesubject/policy.json`                         |
+| **Linux**   | —                                                                                 | `/etc/thesubject/policy.json`                     |
 
 - **macOS profile**: Generate `macos/thesubject.mobileconfig` with `t3 policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o com.thesubject.thesubject.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).
 - **Windows GPO**: Generate `windows/thesubject.admx` and `windows/en-US/thesubject.adml` with `t3 policy templates <dir>`, import into `PolicyDefinitions`/Intune under **Computer Configuration → Administrative Templates → The Subject**, set **Organization**, run `gpupdate /target:computer /force`, and restart The Subject.

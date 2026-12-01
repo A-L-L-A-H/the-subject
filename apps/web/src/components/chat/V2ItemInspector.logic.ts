@@ -1,4 +1,7 @@
-import type { OrchestrationV2FileChangeDetail, OrchestrationV2TurnItem } from "@thesubject/contracts";
+import type {
+  OrchestrationV2FileChangeDetail,
+  OrchestrationV2TurnItem,
+} from "@thesubject/contracts";
 import { turnItemHasDetail } from "@thesubject/client-runtime/work-log/item-detail";
 
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";

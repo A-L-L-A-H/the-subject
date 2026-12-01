@@ -1,6 +1,10 @@
 // @effect-diagnostics nodeBuiltinImport:off -- Pure synchronous hashing keeps page matching bounded without a runtime dependency.
 import * as NodeCrypto from "node:crypto";
-import type { ProviderApprovalPushHooks, ProviderInstanceId, ThreadId } from "@thesubject/contracts";
+import type {
+  ProviderApprovalPushHooks,
+  ProviderInstanceId,
+  ThreadId,
+} from "@thesubject/contracts";
 import type { HtmlRenderReference } from "@thesubject/shared/htmlRender";
 import { stableStringify } from "@thesubject/shared/relaySigning";
 import { resolveT3McpToolId } from "@thesubject/shared/t3McpToolPresentation";

@@ -50,7 +50,13 @@ import {
 } from "@thesubject/client-runtime/state/thread-sort";
 import { resolveProjectExpanded } from "../stores/uiStateStore";
 import { threadSearchMatchKey } from "@thesubject/client-runtime/state/thread-search";
-import { EnvironmentId, ProjectId, ProviderInstanceId, RunId, ThreadId } from "@thesubject/contracts";
+import {
+  EnvironmentId,
+  ProjectId,
+  ProviderInstanceId,
+  RunId,
+  ThreadId,
+} from "@thesubject/contracts";
 
 import {
   DEFAULT_INTERACTION_MODE,

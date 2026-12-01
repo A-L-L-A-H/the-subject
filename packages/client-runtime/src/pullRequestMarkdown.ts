@@ -1,4 +1,7 @@
-import { markdownParagraphLines, topLevelIndentedCodeLines } from "@thesubject/shared/markdownChunks";
+import {
+  markdownParagraphLines,
+  topLevelIndentedCodeLines,
+} from "@thesubject/shared/markdownChunks";
 import { markdownLinkDestinationScanner } from "@thesubject/shared/markdownLinks";
 import * as Effect from "effect/Effect";
 import { Atom } from "effect/reactivity";

@@ -130,4 +130,3 @@ export const verifyRelayJwt = Effect.fn("relayJwt.verify")(function* <A>(
   );
   return verified.claims;
 });
-

@@ -1,4 +1,7 @@
-import { isLinkedThreadWorking, linkedThreadFailure } from "@thesubject/client-runtime/linked-thread";
+import {
+  isLinkedThreadWorking,
+  linkedThreadFailure,
+} from "@thesubject/client-runtime/linked-thread";
 import type { ScopedThreadRef } from "@thesubject/contracts";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { EyeIcon, PlugIcon } from "lucide-react";

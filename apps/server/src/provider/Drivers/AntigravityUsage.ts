@@ -1,4 +1,8 @@
-﻿import { type AntigravitySettings, ProviderInstanceId, UsageReadError } from "@thesubject/contracts";
+﻿import {
+  type AntigravitySettings,
+  ProviderInstanceId,
+  UsageReadError,
+} from "@thesubject/contracts";
 import { expandHomePath } from "@thesubject/provider-core/server/pathExpansion";
 import * as ProviderHost from "@thesubject/provider-core/server/ProviderHost";
 import type {

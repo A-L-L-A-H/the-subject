@@ -27,7 +27,9 @@ const DEFAULT_CLERK_INSTANCE: SelfHostClerkInstance = {
 };
 
 // oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
-export function useAuth(_options?: { readonly treatPendingAsSignedOut?: boolean }): SelfHostAuthState {
+export function useAuth(_options?: {
+  readonly treatPendingAsSignedOut?: boolean;
+}): SelfHostAuthState {
   return {
     isLoaded: true,
     isSignedIn: false,
@@ -48,7 +50,10 @@ export function useClerkLoadFailed(): boolean {
 
 export function retryClerkLoad(): void {}
 
-export function resolveClerkSignInProps(_href: string, _isElectron: boolean): Record<string, never> {
+export function resolveClerkSignInProps(
+  _href: string,
+  _isElectron: boolean,
+): Record<string, never> {
   return {};
 }
 

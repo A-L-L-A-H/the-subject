@@ -29,7 +29,9 @@ it.layer(NodeServices.layer)("t3-sqlite-state", (it) => {
   it.effect("enables checkpoint_fullfsync on its direct connection", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-sqlite-state-fsync-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-sqlite-state-fsync-",
+      });
       yield* createFixtureDatabase(baseDir);
 
       const result = yield* runSqliteState({
@@ -51,7 +53,9 @@ it.layer(NodeServices.layer)("t3-sqlite-state", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-sqlite-state-exec-" });
+        const baseDir = yield* fs.makeTempDirectoryScoped({
+          prefix: "thesubject-sqlite-state-exec-",
+        });
         yield* createFixtureDatabase(baseDir);
 
         const mutation = yield* runSqliteState({

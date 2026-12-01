@@ -705,4 +705,3 @@ export class AuthMcpTokenError extends Schema.Error<AuthMcpTokenError>("AuthMcpT
     return this.error_description;
   }
 }
-

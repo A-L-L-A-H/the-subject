@@ -60,7 +60,12 @@ import type {
   ScheduledTaskId,
   TurnItemId,
 } from "@thesubject/contracts";
-import { idleCompactionOf, isCompactionCommandMessage, RunId, ThreadId } from "@thesubject/contracts";
+import {
+  idleCompactionOf,
+  isCompactionCommandMessage,
+  RunId,
+  ThreadId,
+} from "@thesubject/contracts";
 import {
   classifyToolActivity,
   collectToolFilePaths,

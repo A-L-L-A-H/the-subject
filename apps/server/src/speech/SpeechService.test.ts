@@ -542,7 +542,9 @@ it.effect("uses vocabulary only for supported transcription and always applies a
             speechHints: ["Server"],
           };
           const vocabulary =
-            supportsVocabulary && !translate ? ["Server", "GitHub", "Bob", "The Subject"] : undefined;
+            supportsVocabulary && !translate
+              ? ["Server", "GitHub", "Bob", "The Subject"]
+              : undefined;
           native.transcribe.mockResolvedValueOnce({ text: "git hub and Robert on the server" });
           expect(yield* speech.transcribe(pcm(), options)).toBe(
             vocabulary ? "git hub and Bob on the server" : "GitHub and Bob on the server",

@@ -1,7 +1,11 @@
 import { act, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
-import { ComposerContextId, EnvironmentId, type ComposerContextRecord } from "@thesubject/contracts";
+import {
+  ComposerContextId,
+  EnvironmentId,
+  type ComposerContextRecord,
+} from "@thesubject/contracts";
 
 import type { FilePreviewModalProps, FilePreviewViewerProps } from "./ui/FilePreviewModal.types";
 

@@ -48,12 +48,12 @@ node apps/server/dist/bin.mjs
 
 Download from [GitHub Releases](https://github.com/A-L-L-A-H/the-subject/releases) or install via a package manager:
 
-| Platform                | Command                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| macOS                   | `brew install --cask t3-code`                                    |
+| Platform                | Command                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
+| macOS                   | `brew install --cask t3-code`                                        |
 | Windows                 | `winget install T3Tools.T3Code` or `scoop install extras/thesubject` |
-| Debian / Ubuntu         | `sudo apt install ./T3-Code-*.deb`                               |
-| Arch Linux              | `yay -S thesubject-bin` (or `yay -S thesubject-nightly-bin`)             |
+| Debian / Ubuntu         | `sudo apt install ./T3-Code-*.deb`                                   |
+| Arch Linux              | `yay -S thesubject-bin` (or `yay -S thesubject-nightly-bin`)         |
 | Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#thesubject`     |
 
 - **Linux AppImage**: `chmod +x ./T3-Code-*.AppImage && ./T3-Code-*.AppImage` (x86_64 and ARM64). `.deb` self-updates with a password prompt; update AUR packages via your AUR helper (`yay -Syu`).
@@ -106,8 +106,8 @@ If a working CLI times out during The Subject's readiness check, increase its pr
 THESUBJECT_CODEX_PROBE_TIMEOUT_MS=60000 THESUBJECT_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
 ```
 
-| Provider     | Environment variable                   |
-| ------------ | -------------------------------------- |
+| Provider     | Environment variable                       |
+| ------------ | ------------------------------------------ |
 | Codex        | `THESUBJECT_CODEX_PROBE_TIMEOUT_MS`        |
 | Claude       | `THESUBJECT_CLAUDE_PROBE_TIMEOUT_MS`       |
 | Cursor       | `THESUBJECT_CURSOR_PROBE_TIMEOUT_MS`       |

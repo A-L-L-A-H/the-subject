@@ -109,7 +109,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CLI deferred imp
   it.effect("forwards live project mutations without importing the offline runtime", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-deferred-live-project-" });
+      const root = yield* fs.makeTempDirectoryScoped({
+        prefix: "thesubject-deferred-live-project-",
+      });
       const baseDir = NodePath.join(root, "state");
       const workspaceRoot = NodePath.join(root, "workspace");
       yield* fs.makeDirectory(workspaceRoot);

@@ -9,7 +9,10 @@ import {
   EMPTY_ASSET_URL_ATOM,
   makeRevisionedAssetUrlFamily,
 } from "@thesubject/client-runtime/state/assets";
-import { executeAtomQuery, squashAtomCommandFailure } from "@thesubject/client-runtime/state/runtime";
+import {
+  executeAtomQuery,
+  squashAtomCommandFailure,
+} from "@thesubject/client-runtime/state/runtime";
 import { msg, useMessages } from "gt-react-native";
 import { m } from "../i18n/messages";
 import type { AssetResource, EnvironmentId } from "@thesubject/contracts";

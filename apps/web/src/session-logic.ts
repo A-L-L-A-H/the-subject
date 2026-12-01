@@ -1,4 +1,7 @@
-import type { ThreadStructure, ThreadStructureRuntime } from "@thesubject/client-runtime/state/shell";
+import type {
+  ThreadStructure,
+  ThreadStructureRuntime,
+} from "@thesubject/client-runtime/state/shell";
 import { msg } from "gt-react";
 import { resolveThreadWorkingStartedAt } from "@thesubject/client-runtime/state/models";
 import {
@@ -38,7 +41,10 @@ import type {
   ThreadPendingApproval,
   ThreadPendingUserInput,
 } from "@thesubject/client-runtime/state/thread-requests";
-import type { ThreadRunSummary, ThreadRuntimeSummary } from "@thesubject/client-runtime/state/shell";
+import type {
+  ThreadRunSummary,
+  ThreadRuntimeSummary,
+} from "@thesubject/client-runtime/state/shell";
 import { threadRuntimeHasInterruptibleRun } from "@thesubject/client-runtime/state/thread-execution";
 import { turnItemIsWorkspacePreparation } from "@thesubject/client-runtime/state/turn-item-presentation";
 

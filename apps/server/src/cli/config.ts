@@ -106,11 +106,17 @@ export const traceMaxFilesConfig = Config.Int("THESUBJECT_TRACE_MAX_FILES").pipe
 const EnvServerConfig = Config.all({
   logLevel: Config.LogLevel("THESUBJECT_LOG_LEVEL").pipe(Config.withDefault("Info")),
   traceMinLevel: Config.LogLevel("THESUBJECT_TRACE_MIN_LEVEL").pipe(Config.withDefault("Info")),
-  traceTimingEnabled: Config.Boolean("THESUBJECT_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
+  traceTimingEnabled: Config.Boolean("THESUBJECT_TRACE_TIMING_ENABLED").pipe(
+    Config.withDefault(true),
+  ),
   traceFile: traceFileConfig,
-  traceMaxBytes: Config.Int("THESUBJECT_TRACE_MAX_BYTES").pipe(Config.withDefault(10 * 1024 * 1024)),
+  traceMaxBytes: Config.Int("THESUBJECT_TRACE_MAX_BYTES").pipe(
+    Config.withDefault(10 * 1024 * 1024),
+  ),
   traceMaxFiles: traceMaxFilesConfig,
-  traceBatchWindowMs: Config.Int("THESUBJECT_TRACE_BATCH_WINDOW_MS").pipe(Config.withDefault(1_000)),
+  traceBatchWindowMs: Config.Int("THESUBJECT_TRACE_BATCH_WINDOW_MS").pipe(
+    Config.withDefault(1_000),
+  ),
   otlpTracesUrl: Config.String("THESUBJECT_OTLP_TRACES_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),

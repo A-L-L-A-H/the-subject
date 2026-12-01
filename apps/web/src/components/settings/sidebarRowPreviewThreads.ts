@@ -1,4 +1,7 @@
-import { presentThreadShell, type EnvironmentProject } from "@thesubject/client-runtime/state/models";
+import {
+  presentThreadShell,
+  type EnvironmentProject,
+} from "@thesubject/client-runtime/state/models";
 import {
   type EnvironmentId,
   IssueTrackerKind,

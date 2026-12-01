@@ -7,7 +7,7 @@ import * as Option from "effect/Option";
 
 /**
  * SubjectAccount repository for local password authentication
- * 
+ *
  * Stores user accounts with scrypt password verifiers in statev2.sqlite.
  * No dependency on Clerk or external auth services.
  */
@@ -23,7 +23,9 @@ export type SubjectAccountRecord = typeof SubjectAccountRecord.Type;
 export class SubjectAccountRepository extends Context.Service<
   SubjectAccountRepository,
   {
-    readonly getByEmail: (email: string) => Effect.Effect<Option.Option<SubjectAccountRecord>, never>;
+    readonly getByEmail: (
+      email: string,
+    ) => Effect.Effect<Option.Option<SubjectAccountRecord>, never>;
     readonly create: (input: {
       readonly id: string;
       readonly email: string;
@@ -50,7 +52,11 @@ const make = Effect.gen(function* () {
         Effect.orElseSucceed(() => Option.none()),
       );
 
-  const create = (input: { readonly id: string; readonly email: string; readonly passwordVerifier: string }) =>
+  const create = (input: {
+    readonly id: string;
+    readonly email: string;
+    readonly passwordVerifier: string;
+  }) =>
     sql
       .run(
         `INSERT INTO subject_accounts (id, email, passwordVerifier, createdAt) VALUES (?, ?, ?, datetime('now'))`,
@@ -58,9 +64,15 @@ const make = Effect.gen(function* () {
         input.email,
         input.passwordVerifier,
       )
-      .pipe(Effect.asVoid, Effect.orElseSucceed(() => void 0));
+      .pipe(
+        Effect.asVoid,
+        Effect.orElseSucceed(() => void 0),
+      );
 
-  const updatePasswordVerifier = (input: { readonly id: string; readonly passwordVerifier: string }) =>
+  const updatePasswordVerifier = (input: {
+    readonly id: string;
+    readonly passwordVerifier: string;
+  }) =>
     sql
       .run(
         `UPDATE subject_accounts SET passwordVerifier = ? WHERE id = ?`,

@@ -21,7 +21,10 @@ const RUNS_EVERYTHING = [
 // Includes cross-package reads absent from package.json dependencies.
 const EXTRA_OWNERS = [
   // Vite configs and tsconfigs of these apps import scripts/lib directly.
-  [/^scripts\/lib\//, ["@thesubject/desktop", "@thesubject/mobile", "@thesubject/web", "thesubject"]],
+  [
+    /^scripts\/lib\//,
+    ["@thesubject/desktop", "@thesubject/mobile", "@thesubject/web", "thesubject"],
+  ],
   // scripts/build-desktop-artifact.ts reads the GNOME extension manifest.
   [/^apps\/desktop\/gnome-extension\//, ["@thesubject/scripts"]],
   [/^native\/browser-secret\//, ["@thesubject/desktop"]],
@@ -176,7 +179,8 @@ function decide(files, packages, full) {
     affected: [...affected].sort(),
     outputs: {
       typecheck: affected.size > 0,
-      build: has("@thesubject/desktop") || has("thesubject") || has("@thesubject/web") || desktopLaunch,
+      build:
+        has("@thesubject/desktop") || has("thesubject") || has("@thesubject/web") || desktopLaunch,
       desktop_launch: desktopLaunch,
       test: tested.length > 0,
       // Empty means every package the Test job covers.
