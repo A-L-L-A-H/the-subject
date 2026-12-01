@@ -409,6 +409,14 @@ export const layerServerEnvironmentHttpApi = HttpApiBuilder.group(
 
 // Answers only for a launch that was handed a readiness secret, so the desktop app can tell the
 // backend it started from any other listener at the same address.
+export const layerHealthRoute = HttpRouter.add(
+  "GET",
+  "/health",
+  Effect.gen(function* () {
+    return HttpServerResponse.text("OK", { status: 200 });
+  }),
+);
+
 export const layerDesktopReadinessProofRoute = HttpRouter.add(
   "GET",
   DESKTOP_READINESS_PROOF_PATH,
