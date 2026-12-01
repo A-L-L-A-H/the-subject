@@ -3,7 +3,7 @@ import { type ToolActivityIcon } from "@thesubject/contracts";
 import { toolActivityFaviconUrl } from "@thesubject/shared/favicon";
 import { getProjectFaviconCacheKey } from "@thesubject/shared/projectFavicon";
 import { use, useState } from "react";
-import { T3Wordmark } from "../T3Wordmark";
+import { SubjectWordmark } from "../SubjectWordmark";
 import {
   BotIcon,
   BrainIcon,
@@ -245,7 +245,7 @@ function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className
     case "device":
       return <SmartphoneIcon className={className} aria-hidden />;
     case "t3-code":
-      return <T3Wordmark className={className} aria-hidden />;
+      return <SubjectWordmark className={className} aria-hidden />;
     case "check":
       return <CheckIcon className={className} aria-hidden />;
     case "list-todo":

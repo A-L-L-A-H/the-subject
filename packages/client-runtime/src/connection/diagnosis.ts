@@ -1,6 +1,6 @@
 import {
   t3ConnectTroubleshootingUrl,
-  type T3ConnectTroubleshootingSection,
+  type TheSubjectConnectTroubleshootingSection,
 } from "@thesubject/contracts";
 import type { RelayEnvironmentStatusResponse } from "@thesubject/contracts/relay";
 import * as DateTime from "effect/DateTime";
@@ -305,7 +305,7 @@ function steps(
 function helpSection(
   located: Located,
   failure: ConnectionAttemptError | null,
-): T3ConnectTroubleshootingSection {
+): TheSubjectConnectTroubleshootingSection {
   switch (located.cause) {
     case "offline":
       return "this-device-cant-reach-t3-connect";
