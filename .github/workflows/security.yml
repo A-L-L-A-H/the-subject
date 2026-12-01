@@ -36,12 +36,12 @@ jobs:
 
       - name: Install Trivy
         run: |
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | apt-key add -
-          echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | tee -a /etc/apt/sources.list.d/trivy.list
-          apt-get update && apt-get install -y trivy
+          wget -qO /tmp/trivy.tar.gz https://github.com/aquasecurity/trivy/releases/download/v0.60.3/trivy_0.60.3_Linux-64bit.tar.gz
+          tar xzf /tmp/trivy.tar.gz -C /tmp/
+          chmod +x /tmp/trivy
 
       - name: Run Trivy vulnerability scanner
-        run: trivy fs --severity CRITICAL,HIGH --format sarif --output trivy-results.sarif .
+        run: /tmp/trivy fs --severity CRITICAL,HIGH --format sarif --output trivy-results.sarif .
         continue-on-error: true
 
       - name: Upload Trivy scan results to Security tab
