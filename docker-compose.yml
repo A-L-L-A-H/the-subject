@@ -1,0 +1,28 @@
+services:
+  thesubject:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/a-l-l-a-h/the-subject:latest
+    container_name: thesubject
+    restart: unless-stopped
+    ports:
+      - "${THESUBJECT_PORT:-3773}:3773"
+    environment:
+      NODE_ENV: production
+      THESUBJECT_HOME: /data
+      THESUBJECT_HOST: 0.0.0.0
+      THESUBJECT_PORT: 3773
+      THESUBJECT_DNA_PRESET: "${THESUBJECT_DNA_PRESET:-tactical-hud}"
+      THESUBJECT_MOTION_PROFILE: "${THESUBJECT_MOTION_PROFILE:-subtle}"
+    volumes:
+      - thesubject_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3773/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  thesubject_data:

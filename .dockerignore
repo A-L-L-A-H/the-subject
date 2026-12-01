@@ -1,0 +1,17 @@
+.git
+.github
+.repos
+.t3
+.thesubject
+**/node_modules
+**/dist
+**/dist-electron
+**/.vite-plus
+coverage
+*.sqlite*
+apps/mobile/ios
+apps/mobile/android
+apps/desktop/release
+native/*/target
+release
+.env
