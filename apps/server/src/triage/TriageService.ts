@@ -1,4 +1,4 @@
-﻿import {
+import {
   type AuthClientPresentationMetadata,
   ServerPrepareTriageError,
   type ServerPrepareTriageInput,

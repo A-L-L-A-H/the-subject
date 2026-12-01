@@ -1,4 +1,4 @@
-﻿// @effect-diagnostics nodeBuiltinImport:off - Effect has no incremental digest or free-space query.
+// @effect-diagnostics nodeBuiltinImport:off - Effect has no incremental digest or free-space query.
 import { expandHomePath } from "@thesubject/provider-core/server/pathExpansion";
 import * as ModelManifest from "./ModelManifest.ts";
 import { cliArchiveTarCommand } from "@thesubject/shared/cliRelease";
@@ -504,7 +504,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
         _tag: "repairable" as const,
         error: installationError(
           "resolve",
-          `Antigravity ${record.version} predates the Antigravity CLI and no longer works with this T3 Code release. Update it in Antigravity setup.`,
+          `Antigravity ${record.version} predates the Antigravity CLI and no longer works with this The Subject release. Update it in Antigravity setup.`,
         ),
       };
     }
@@ -656,7 +656,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
       if (yield* isWithdrawn(installed.version))
         return yield* installationError(
           "resolve",
-          `Antigravity ${installed.version} no longer works with this T3 Code release. Update it in Antigravity setup.`,
+          `Antigravity ${installed.version} no longer works with this The Subject release. Update it in Antigravity setup.`,
         );
       return installed;
     }

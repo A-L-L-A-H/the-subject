@@ -1,4 +1,4 @@
-﻿// @effect-diagnostics nodeBuiltinImport:off - realpathSync.native resolves Windows 8.3 short names, which the Effect realPath does not.
+// @effect-diagnostics nodeBuiltinImport:off - realpathSync.native resolves Windows 8.3 short names, which the Effect realPath does not.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
@@ -235,8 +235,8 @@ describe("Git output collection", () => {
 
   it.effect("returns the same split UTF-8 and NUL output with and without line callbacks", () =>
     Effect.gen(function* () {
-      const stdout = "a\\b\0雪\nlast ";
-      const stderr = "Receiving é\r\nUpdating 雪\rdone";
+      const stdout = "a\\b\0?\nlast ";
+      const stderr = "Receiving �\r\nUpdating ?\rdone";
       const driver = yield* makeDriver({ stdout, stderr });
       const input = { operation: "test.chunkedGitOutput", cwd: "/repo", args: ["status"] };
       const expected = {
@@ -259,8 +259,8 @@ describe("Git output collection", () => {
         },
       });
       assert.deepEqual(withCallbacks, expected);
-      assert.deepEqual(stdoutLines, ["a\\b\0雪", "last "]);
-      assert.deepEqual(stderrLines, ["Receiving é", "Updating 雪", "done"]);
+      assert.deepEqual(stdoutLines, ["a\\b\0?", "last "]);
+      assert.deepEqual(stderrLines, ["Receiving �", "Updating ?", "done"]);
     }).pipe(
       Effect.provide(
         layerServerConfig.pipe(
@@ -272,7 +272,7 @@ describe("Git output collection", () => {
 
   it.effect("caps output without line callbacks", () =>
     Effect.gen(function* () {
-      const driver = yield* makeDriver({ stderr: "é雪\rdone" });
+      const driver = yield* makeDriver({ stderr: "�?\rdone" });
       const input = {
         operation: "test.cappedGitOutput",
         cwd: "/repo",
@@ -281,7 +281,7 @@ describe("Git output collection", () => {
       };
 
       const truncated = yield* driver.execute({ ...input, appendTruncationMarker: true });
-      assert.equal(truncated.stderr, "é\uFFFD");
+      assert.equal(truncated.stderr, "�\uFFFD");
       assert.isTrue(truncated.stderrTruncated);
 
       const error = yield* driver.execute(input).pipe(Effect.flip);
@@ -3645,7 +3645,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           cwd,
           args: [
             "-c",
-            'alias.spew=!for i in $(seq 1 128); do printf "é%03d\\n" $i >&2; done; echo fatal: last line >&2',
+            'alias.spew=!for i in $(seq 1 128); do printf "�%03d\\n" $i >&2; done; echo fatal: last line >&2',
             "spew",
           ],
           maxOutputBytes: 512,
@@ -3657,8 +3657,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         assert.isTrue(result.stderrTruncated);
         assert.isAtMost(result.stderr.length, 600);
         assert.equal(lines.length, 129);
-        assert.equal(lines[0], "é001");
-        assert.equal(lines[127], "é128");
+        assert.equal(lines[0], "�001");
+        assert.equal(lines[127], "�128");
         assert.equal(lines.at(-1), "fatal: last line");
         assert.isFalse(lines.some((line) => line.includes("\uFFFD")));
       }),
@@ -3780,7 +3780,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* git(cwd, ["checkout", "-b", "feature/emoji-subject"]);
         const shas: Array<string> = [];
         for (const args of [
-          ["commit", "--allow-empty", "-m", `${"a".repeat(299)}😀 tail`],
+          ["commit", "--allow-empty", "-m", `${"a".repeat(299)}?? tail`],
           ["commit", "--allow-empty", "--cleanup=verbatim", "-m", "\n\nAdd widget\n\nBody"],
           ["commit", "--allow-empty", "-m", "Line one\nline two\n\nBody"],
         ]) {
@@ -4829,8 +4829,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
       Effect.gen(function* () {
         const cwd = yield* makeTmpDir();
         yield* initRepoWithCommit(cwd);
-        const before = "// 初始中文注释\nint a = 1;\n";
-        const after = "// 修改后的中文注释\nint a = 2;\n";
+        const before = "// ??????\nint a = 1;\n";
+        const after = "// ????????\nint a = 2;\n";
         // GBK bytes of `before` and `after`.
         const writeMain = (hex: string) =>
           Effect.sync(() =>
@@ -4844,8 +4844,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
 
         const preview = yield* driver.getReviewDiffPreview({ cwd });
         const diff = preview.sources.map((source) => source.diff).join("\n");
-        assert.include(diff, "-// 初始中文注释");
-        assert.include(diff, "+// 修改后的中文注释");
+        assert.include(diff, "-// ??????");
+        assert.include(diff, "+// ????????");
 
         const contents = yield* driver.getReviewDiffFileContents(
           makeReviewDiffFileContentsInput(cwd, { oldPath: "main.c", newPath: "main.c" }),
@@ -4861,7 +4861,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         Effect.gen(function* () {
           const cwd = yield* makeTmpDir();
           yield* initRepoWithCommit(cwd);
-          for (const name of ["文档.md", "café.md"]) {
+          for (const name of ["??.md", "caf�.md"]) {
             NodeFS.writeFileSync(NodePath.join(cwd, name), "x\n");
           }
           NodeFS.writeFileSync(
@@ -4880,8 +4880,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
             args: ["ls-files", "-z", "--others"],
           });
           const paths = result.stdout.split("\0");
-          assert.include(paths, "文档.md");
-          assert.include(paths, "café.md");
+          assert.include(paths, "??.md");
+          assert.include(paths, "caf�.md");
         }),
     );
 
@@ -4894,10 +4894,10 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           operation: "test.hashObject",
           cwd,
           args: ["hash-object", "-w", "--stdin"],
-          stdin: "a中文中文\n",
+          stdin: "a????\n",
         });
 
-        // "a" + "中" + the first byte of "文": the cap lands inside a UTF-8 character.
+        // "a" + "?" + the first byte of "?": the cap lands inside a UTF-8 character.
         const result = yield* driver.execute({
           operation: "test.catFile",
           cwd,
@@ -4906,7 +4906,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           appendTruncationMarker: true,
         });
         assert.isTrue(result.stdoutTruncated);
-        assert.strictEqual(result.stdout, "a中\uFFFD");
+        assert.strictEqual(result.stdout, "a?\uFFFD");
       }),
     );
 
@@ -6093,18 +6093,18 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         const cwd = yield* makeTmpDir();
         yield* initRepoWithCommit(cwd);
         yield* writeTextFile(cwd, "src/old.ts", "one\ntwo\nthree\n");
-        yield* writeTextFile(cwd, "café notes.md", "draft\n");
+        yield* writeTextFile(cwd, "caf� notes.md", "draft\n");
         yield* git(cwd, ["add", "."]);
         yield* git(cwd, ["commit", "-m", "add files"]);
         yield* git(cwd, ["mv", "src/old.ts", "src/new.ts"]);
         yield* writeTextFile(cwd, "src/new.ts", "one\ntwo\nthree\nfour\n");
-        yield* writeTextFile(cwd, "café notes.md", "draft\nedit\n");
+        yield* writeTextFile(cwd, "caf� notes.md", "draft\nedit\n");
         const driver = yield* GitVcsDriver.GitVcsDriver;
 
         const status = yield* driver.statusDetails(cwd);
 
         assert.deepEqual(status.workingTree.files, [
-          { path: "café notes.md", insertions: 1, deletions: 0 },
+          { path: "caf� notes.md", insertions: 1, deletions: 0 },
           { path: "src/new.ts", insertions: 1, deletions: 0 },
           { path: "src/old.ts", insertions: 0, deletions: 0 },
         ]);
@@ -7590,7 +7590,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           const fs = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
           const driver = yield* GitVcsDriver.GitVcsDriver;
-          const worktreePath = path.join(yield* makeTmpDir("git-worktrees-"), "cancelled ü");
+          const worktreePath = path.join(yield* makeTmpDir("git-worktrees-"), "cancelled �");
           const hookPath = path.join(repo, ".git/hooks/post-checkout");
           const connected = Promise.withResolvers<void>();
           const sockets = new Set<NodeNet.Socket>();
@@ -8503,9 +8503,9 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           `feature/${"a".repeat(90)}/${"b".repeat(90)}/${"d".repeat(90)}`,
           `feature/${"a".repeat(40)}/5fac`,
           `feature/${"a".repeat(40)}/18828`,
-          `${"a".repeat(22)}😀/${"b".repeat(30)}`,
-          "😀".repeat(60),
-          "界".repeat(80),
+          `${"a".repeat(22)}??/${"b".repeat(30)}`,
+          "??".repeat(60),
+          "?".repeat(80),
           "z".repeat(40),
           "z".repeat(41),
         ];

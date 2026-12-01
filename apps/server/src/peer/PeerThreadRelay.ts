@@ -1,4 +1,4 @@
-﻿import {
+import {
   OrchestrationV2GetTurnItemResult,
   OrchestrationV2ThreadHistoryPage,
   OrchestrationV2ThreadStreamItem,
@@ -103,7 +103,7 @@ const fromStatus = (status: number, code: string | undefined, label: string) => 
     return new PeerLinkThreadReadError({
       reason: "incompatible",
       label,
-      message: `${label} runs a T3 Code version that does not share its threads over a link. Update it to read its threads from here.`,
+      message: `${label} runs a The Subject version that does not share its threads over a link. Update it to read its threads from here.`,
     });
   }
   if (status === 401 || status === 403) {
@@ -112,7 +112,7 @@ const fromStatus = (status: number, code: string | undefined, label: string) => 
       label,
       message:
         code === "linked_environments_off"
-          ? `${label} has Linked environments turned off. Turn it on in its Settings → Labs.`
+          ? `${label} has Linked environments turned off. Turn it on in its Settings ? Labs.`
           : `${label} refused the read. Its link may have been revoked there; link it again.`,
     });
   }

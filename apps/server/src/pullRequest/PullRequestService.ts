@@ -1,4 +1,4 @@
-﻿import { isSshRemoteUrl } from "@thesubject/shared/sourceControl";
+import { isSshRemoteUrl } from "@thesubject/shared/sourceControl";
 import { parseDiffFilePaths } from "@thesubject/source-control-core/server/diffFileRevisions";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";

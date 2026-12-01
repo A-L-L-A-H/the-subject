@@ -1,4 +1,4 @@
-﻿import {
+import {
   AuthAdministrativeClientScopes,
   AuthStandardClientScopes,
   type AuthClientMetadata,

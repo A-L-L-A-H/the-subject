@@ -1,4 +1,4 @@
-﻿import * as Cache from "effect/Cache";
+import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -149,7 +149,7 @@ const unauthorized = (input: {
   return HttpServerResponse.jsonUnsafe(
     {
       error: "invalid_mcp_credential",
-      message: "A valid T3 Code MCP credential is required.",
+      message: "A valid The Subject MCP credential is required.",
     },
     {
       status: 401,
@@ -292,7 +292,7 @@ const withSenderThread = (
 const linkedEnvironmentsOff = HttpServerResponse.jsonUnsafe(
   {
     error: "linked_environments_off",
-    message: "Linked environments is off on this machine. Turn it on in its Settings → Labs.",
+    message: "Linked environments is off on this machine. Turn it on in its Settings ? Labs.",
   },
   { status: 403, headers: { "cache-control": "no-store" } },
 );
@@ -460,7 +460,7 @@ const cutText = (text: string, max: number) => {
   if (text.length <= max) return text;
   // Half an emoji serializes to a lone surrogate escape, which provider JSON parsers reject.
   const last = text.charCodeAt(max - 1);
-  return `${text.slice(0, last >= 0xd800 && last <= 0xdbff ? max - 1 : max)}…`;
+  return `${text.slice(0, last >= 0xd800 && last <= 0xdbff ? max - 1 : max)}�`;
 };
 
 const cutEntryStrings = <A>(entry: A): A =>
@@ -1595,7 +1595,7 @@ export const layerInProcessMcpServer = McpServer.middleware<{
 
 export const layerMcpTransport = <RA, RE, RR>(registrations: Layer.Layer<RA, RE, RR>) =>
   McpServer.layerHttp({
-    name: "T3 Code",
+    name: "The Subject",
     version: packageJson.version,
     path: MCP_HTTP_PATH,
     protocols: mcpProtocols,
@@ -1677,7 +1677,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
     tool: new McpSchema.Tool({
       name: McpToolExposure.TOOL_CALL,
       description:
-        "Invoke any T3 Code MCP tool by exact name (find schemas with tool_search first).",
+        "Invoke any The Subject MCP tool by exact name (find schemas with tool_search first).",
       inputSchema: {
         type: "object",
         properties: {
@@ -1867,7 +1867,7 @@ export const layerMilestoneEvents = Layer.effectDiscard(
     for (const options of events.threads) {
       yield* McpServer.registerEvent({ ...options, annotations });
     }
-    // Listed only while Labs → Workflows is on, since no run can reach them otherwise.
+    // Listed only while Labs ? Workflows is on, since no run can reach them otherwise.
     const workflowAnnotations = Context.make(
       McpSchema.EnabledWhen,
       McpInvocationContext.hiddenUnlessWorkflowEvents,

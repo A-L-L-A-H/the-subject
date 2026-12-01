@@ -1,4 +1,4 @@
-﻿import {
+import {
   CommandId,
   type EnvironmentId,
   isMovedThreadId,

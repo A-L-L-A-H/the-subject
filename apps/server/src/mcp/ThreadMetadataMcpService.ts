@@ -1,4 +1,4 @@
-﻿import {
+import {
   CommandId,
   OrchestratorMcpFailure,
   type OrchestrationV2AppThread,

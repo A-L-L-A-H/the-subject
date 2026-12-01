@@ -1,4 +1,4 @@
-﻿import {
+import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
   ServerProviderUpdateError,
@@ -218,7 +218,7 @@ export function toProgressLine(line: string): string | null {
   }
   return text.length <= UPDATE_PROGRESS_MAX_LENGTH
     ? text
-    : `${text.slice(0, UPDATE_PROGRESS_MAX_LENGTH - 1)}…`;
+    : `${text.slice(0, UPDATE_PROGRESS_MAX_LENGTH - 1)}�`;
 }
 
 function describeCommand(command: ProviderMaintenanceCommandAction): string {
@@ -515,7 +515,7 @@ export const make = Effect.fn("ProviderMaintenanceRunner.make")(function* () {
                   message:
                     targetVersion !== undefined
                       ? "This version is no longer recommended or this installer cannot install a specific version. Refresh provider settings."
-                      : "The latest provider version is incompatible with this T3 Code release. Review provider settings.",
+                      : "The latest provider version is incompatible with this The Subject release. Review provider settings.",
                 }),
               );
             }
@@ -635,9 +635,9 @@ export const make = Effect.fn("ProviderMaintenanceRunner.make")(function* () {
                 message: couldNotVerify
                   ? startupFailure
                     ? `Update command completed, but the provider cannot start: ${startupFailure.trim()}`
-                    : "Update command completed, but T3 Code could not verify the provider version."
+                    : "Update command completed, but The Subject could not verify the provider version."
                   : stillOutdated
-                    ? "Update command completed, but T3 Code still detects an outdated provider version."
+                    ? "Update command completed, but The Subject still detects an outdated provider version."
                     : needsOpenCodeServerRestart(verifiedProviders)
                       ? OPENCODE_SERVER_RESTART_MESSAGE
                       : "Provider updated.",

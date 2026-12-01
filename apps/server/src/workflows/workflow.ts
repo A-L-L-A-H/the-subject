@@ -1,4 +1,4 @@
-ï»¿// The author-facing primitives. A workflow body is replayed after a restart, so anything that
+// The author-facing primitives. A workflow body is replayed after a restart, so anything that
 // touches the world goes through `step`; these are all a body may use.
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -751,7 +751,7 @@ export const within = <A, E, R>(
 ): Effect.Effect<A, E, R | InRun> => {
   if (typeof pool !== "string" || pool.trim() === "") {
     throw new Error(
-      'within takes the pool\'s name first, as in within("builders", { limit: 4 }, â€¦).',
+      'within takes the pool\'s name first, as in within("builders", { limit: 4 }, …).',
     );
   }
   checkOptions(`within("${pool}")`, options, ["limit"]);
@@ -850,7 +850,7 @@ export const subject = (
   }).pipe(Effect.orDie);
 };
 
-/** What `workflow(â€¦)`'s `asks` declares: each kind of question with the label a list shows. */
+/** What `workflow(…)`'s `asks` declares: each kind of question with the label a list shows. */
 export type AskKinds = Readonly<Record<string, string>>;
 
 /** The `asks` a workflow was given, refused when it is not kinds with a label each. */
@@ -923,7 +923,7 @@ export const invoke = <P, A>(
   if (typeof workflow !== "object" || workflow === null || typeof workflow.name !== "string") {
     return Effect.die(
       new Error(
-        `invoke takes the workflow definition, not its name: invoke("${name}", â€¦) was given ${JSON.stringify(workflow)}. Pass what workflow(â€¦) returned.`,
+        `invoke takes the workflow definition, not its name: invoke("${name}", …) was given ${JSON.stringify(workflow)}. Pass what workflow(…) returned.`,
       ),
     );
   }

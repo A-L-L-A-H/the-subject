@@ -1,4 +1,4 @@
-﻿// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect has no free-space query.
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect has no free-space query.
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import type {

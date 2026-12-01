@@ -1,4 +1,4 @@
-ï»¿// Workflows in the running server: every file in one folder defines some, and the folder can
+// Workflows in the running server: every file in one folder defines some, and the folder can
 // change while the server runs. A file that loads replaces what it defined before; one that does
 // not keeps its last good version running. With no definitions there is no engine, unless runs
 // from before are kept: then one with nothing registered serves their history.
@@ -174,14 +174,14 @@ const evaluate = async (url: string, evaluation: Evaluation): Promise<ReadonlyAr
           : undefined;
   if (listed === undefined) {
     throw new Error(
-      "The default export is not a workflow or a list of them. Call T3.workflow(â€¦), or export what it returned.",
+      "The default export is not a workflow or a list of them. Call T3.workflow(…), or export what it returned.",
     );
   }
   return [...new Set([...evaluation.registered, ...listed])];
 };
 
 /**
- * The workflows a file defines: every `T3.workflow(â€¦)` it calls, and any list it exports.
+ * The workflows a file defines: every `T3.workflow(…)` it calls, and any list it exports.
  * `load` tells one loading of a file from the next: Node keeps a module by its address, so the
  * same address would give back the file as it was the first time.
  */
@@ -228,7 +228,7 @@ const loadProblem = (
   const cause = error.cause;
   const stack = cause instanceof Error ? (cause.stack ?? "") : "";
   const name = loadedFrom.split(/[\\/]/).at(-1) ?? loadedFrom;
-  // Node names the place as `file:///â€¦/name.ts:12` or `â€¦/name.ts:12:5`, with a `?n` when reloaded.
+  // Node names the place as `file:///…/name.ts:12` or `…/name.ts:12:5`, with a `?n` when reloaded.
   const at = stack.split(name).find((rest) => /^(\?\d+)?:\d+/.test(rest));
   const line = at === undefined ? undefined : Number(/^(?:\?\d+)?:(\d+)/.exec(at)?.[1]);
   return { message: text(cause), file, ...(line === undefined ? {} : { line }) };

@@ -1,4 +1,4 @@
-﻿import * as HostProcess from "@thesubject/shared/HostProcess";
+import * as HostProcess from "@thesubject/shared/HostProcess";
 import { writeFileStringAtomically } from "@thesubject/shared/atomicWrite";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -193,7 +193,7 @@ export const make = Effect.fn("RelayClientLedger.make")(function* (input: {
   const stopOrphan = Effect.fn("RelayClientLedger.stopOrphan")(function* (client: ProcessIdentity) {
     let state = yield* compare(client);
     if (state !== "same") return state === "gone";
-    yield* Effect.logInfo("Stopping a relay client left by a previous T3 Code server", {
+    yield* Effect.logInfo("Stopping a relay client left by a previous The Subject server", {
       pid: client.pid,
     });
     for (const name of ["SIGTERM", "SIGKILL"] as const) {

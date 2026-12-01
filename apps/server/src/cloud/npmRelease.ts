@@ -1,4 +1,4 @@
-﻿import {
+import {
   ServerNpmReleaseError,
   ServerNpmReleaseInput,
   type ServerNpmRelease,

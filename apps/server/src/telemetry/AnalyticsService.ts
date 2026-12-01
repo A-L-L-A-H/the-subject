@@ -1,4 +1,4 @@
-﻿// T3 ingest retains events and deduplicates retries by UUID.
+// T3 ingest retains events and deduplicates retries by UUID.
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import { isCiEnvironment, isDoNotTrackSet } from "@thesubject/shared/otelEnvironment";
 import type { ClientOs } from "@thesubject/contracts";

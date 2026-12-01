@@ -1,4 +1,4 @@
-﻿import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";
+import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";
 import { resolveProjectSettings } from "@thesubject/shared/projectSettings";
 import {
   isDelegatedAppThread,

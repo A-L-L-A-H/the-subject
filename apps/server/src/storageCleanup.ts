@@ -1,4 +1,4 @@
-﻿// @effect-diagnostics nodeBuiltinImport:off
+// @effect-diagnostics nodeBuiltinImport:off
 import * as NodeFSP from "node:fs/promises";
 import {
   CheckpointScopeId,

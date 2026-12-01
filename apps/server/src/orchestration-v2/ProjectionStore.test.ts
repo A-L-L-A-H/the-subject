@@ -1,4 +1,4 @@
-ï»¿import * as NodeSqlite from "node:sqlite";
+import * as NodeSqlite from "node:sqlite";
 
 import { assert, it, vi } from "@effect/vitest";
 import {
@@ -3439,7 +3439,7 @@ it.effect("SQL shells read a subagent family and a worktree's threads", () =>
       worktreePath: `${worktreePath}/`,
     });
     yield* createThread({ name: "cased", worktreePath: worktreePath.toUpperCase() });
-    yield* createThread({ name: "windows", worktreePath: "C:\\RÃ©po\\WT" });
+    yield* createThread({ name: "windows", worktreePath: "C:\\Répo\\WT" });
 
     const family = (threadId: ThreadId) =>
       store
@@ -3462,7 +3462,7 @@ it.effect("SQL shells read a subagent family and a worktree's threads", () =>
       [id("root"), id("child"), id("other-child"), id("aliased-child")],
     );
     const onWindowsWorktree = yield* store
-      .getShellSnapshot({ location: "active", worktreePath: "c:/RÃ©po/wt/" })
+      .getShellSnapshot({ location: "active", worktreePath: "c:/Répo/wt/" })
       .pipe(Effect.withTracer(tracer));
     assert.deepEqual(
       onWindowsWorktree.threads.map((thread) => thread.id),
@@ -8454,7 +8454,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
   );
 
   it.effect.each([
-    ["T3 Code's idle compaction", "agent", "server", undefined, true, "/compact"],
+    ["The Subject's idle compaction", "agent", "server", undefined, true, "/compact"],
     ["compacting on return", "user", "web", "onReturn", true, "/compact"],
     ["a typed /compact", "user", "mobile", undefined, false, "/compact"],
     ["a normalized idle command", "agent", "server", undefined, true, " \t\u00a0/COMPACT\u3000\n"],

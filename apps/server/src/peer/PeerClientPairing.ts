@@ -1,4 +1,4 @@
-ï»¿import {
+import {
   type AuthEnvironmentScope,
   type AuthSessionId,
   AuthStandardClientScopes,
@@ -127,7 +127,7 @@ const makeIssuer = Effect.gen(function* () {
         .issuePairingCredential({
           access: request.link.access,
           purpose: "peer-link",
-          label: `Link Â· via ${via}`,
+          label: `Link · via ${via}`,
         })
         .pipe(Effect.catchTags({ ManagedPolicyRefusedError: refusedByPolicy }));
       return { credential: issued.credential, expiresAt: issued.expiresAt };
@@ -145,7 +145,7 @@ const makeIssuer = Effect.gen(function* () {
       .createPairingLink({
         scopes,
         ttl: CLIENT_PAIRING_TTL,
-        label: `${clientLabel} Â· via ${via}`,
+        label: `${clientLabel} · via ${via}`,
       })
       .pipe(Effect.catchTags({ ManagedPolicyRefusedError: refusedByPolicy }));
     return { credential: issued.credential, expiresAt: issued.expiresAt };
@@ -169,7 +169,7 @@ const make = Effect.gen(function* () {
           sessions.find((session) => session.sessionId === sessionId)?.client,
         ),
       ),
-      Effect.orElseSucceed(() => "T3 Code client"),
+      Effect.orElseSucceed(() => "The Subject client"),
     );
 
   /** Asks the linked environment for a pairing; `payload` says for whom. */

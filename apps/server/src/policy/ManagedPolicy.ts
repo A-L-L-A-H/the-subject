@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ManagedPolicy - the administrator's machine-wide policy file, read once at startup. A file this
  * build cannot fully enforce stops the server instead of leaving it looking managed.
  *

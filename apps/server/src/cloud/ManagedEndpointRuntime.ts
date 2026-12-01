@@ -1,4 +1,4 @@
-﻿import type { RelayManagedEndpointRuntimeConfig } from "@thesubject/contracts/relay";
+import type { RelayManagedEndpointRuntimeConfig } from "@thesubject/contracts/relay";
 import { RotatingFileSink, RotatingFileSinkError } from "@thesubject/shared/logging";
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import * as RelayClient from "@thesubject/shared/relayClient";

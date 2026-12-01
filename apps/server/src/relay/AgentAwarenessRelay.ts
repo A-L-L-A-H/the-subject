@@ -1,4 +1,4 @@
-﻿import type { AgentAwarenessThread } from "../orchestration-v2/ProjectionStore.ts";
+import type { AgentAwarenessThread } from "../orchestration-v2/ProjectionStore.ts";
 import {
   isListedThreadLineage,
   type EnvironmentId,

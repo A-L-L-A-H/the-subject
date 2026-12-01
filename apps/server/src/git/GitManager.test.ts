@@ -1,4 +1,4 @@
-﻿import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
+import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
 import { type PullRequestActionInput, SourceControlProviderKind } from "@thesubject/contracts";
 // @effect-diagnostics nodeBuiltinImport:off
@@ -1104,7 +1104,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         ),
       ).toEqual([]);
 
-      // A remote added outside T3 Code shows on the next read.
+      // A remote added outside The Subject shows on the next read.
       yield* runGit(repoDir, [
         "remote",
         "add",
@@ -3710,14 +3710,14 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         NodeFS.mkdirSync(NodePath.join(repoDir, ".git", "hooks"), { recursive: true });
         NodeFS.writeFileSync(
           NodePath.join(repoDir, ".git", "hooks", "pre-commit"),
-          `#!/bin/sh\nprintf '%s\\n' '${"a".repeat(499)}😀bbbb'\n`,
+          `#!/bin/sh\nprintf '%s\\n' '${"a".repeat(499)}??bbbb'\n`,
           { mode: 0o755 },
         );
         NodeFS.writeFileSync(NodePath.join(repoDir, "README.md"), "split emoji\n");
         const { manager } = yield* makeManager({
           textGeneration: {
             generateCommitMessage: () =>
-              Effect.succeed({ subject: `${"a".repeat(71)}😀bb`, body: "" }),
+              Effect.succeed({ subject: `${"a".repeat(71)}??bb`, body: "" }),
           },
         });
         const events: GitActionProgressEvent[] = [];
@@ -3727,7 +3727,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
           {
             cwd: repoDir,
             action: "commit",
-            commitMessage: `${"a".repeat(68)}😀bbbb`,
+            commitMessage: `${"a".repeat(68)}??bbbb`,
           },
           {
             actionId: "action-emoji-toast",
@@ -3753,10 +3753,10 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         const intact = yield* runStackedAction(manager, {
           cwd: repoDir,
           action: "commit",
-          commitMessage: `${"a".repeat(67)}😀bbbb`,
+          commitMessage: `${"a".repeat(67)}??bbbb`,
         });
 
-        expect(intact.toast.description).toBe(`${"a".repeat(67)}😀...`);
+        expect(intact.toast.description).toBe(`${"a".repeat(67)}??...`);
 
         NodeFS.writeFileSync(NodePath.join(repoDir, "README.md"), "generated emoji\n");
         const generated = yield* runStackedAction(manager, { cwd: repoDir, action: "commit" });
@@ -5008,14 +5008,14 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
               ...itemBase(6, completedRun.id),
               type: "command_execution" as const,
               input: "vp run split-tail",
-              output: `😀${"b".repeat(1_999)}`,
+              output: `??${"b".repeat(1_999)}`,
               exitCode: 0,
             },
             {
               ...itemBase(7, completedRun.id),
               type: "command_execution" as const,
               input: "vp run whole-tail",
-              output: `a😀${"c".repeat(1_998)}`,
+              output: `a??${"c".repeat(1_998)}`,
               exitCode: 0,
             },
             {
@@ -5052,7 +5052,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       expect(generatedPrompt).toContain("Command: vp lint\nExit code: 1");
       expect(generatedPrompt).toContain("2 lint errors");
       expect(generatedPrompt).toContain(`Exit code: 0\n[truncated]\n${"b".repeat(1_999)}`);
-      expect(generatedPrompt).toContain(`Exit code: 0\n[truncated]\n😀${"c".repeat(1_998)}`);
+      expect(generatedPrompt).toContain(`Exit code: 0\n[truncated]\n??${"c".repeat(1_998)}`);
       expect(generatedPrompt.isWellFormed()).toBe(true);
       expect(generatedPrompt).not.toContain("vp run abandoned");
       expect(generatedPrompt).not.toContain("abandoned output");

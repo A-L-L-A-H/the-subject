@@ -66,7 +66,7 @@ export const FeedbackAwaitingApproval = Schema.Struct({
 export type FeedbackAwaitingApproval = typeof FeedbackAwaitingApproval.Type;
 
 export const FEEDBACK_OFF_MESSAGE =
-  "Agent feedback is off. Turn it on in T3 Code under Settings > Labs, then try again.";
+  "Agent feedback is off. Turn it on in The Subject under Settings > Labs, then try again.";
 
 export class FeedbackOffError extends Schema.TaggedError<FeedbackOffError>()(
   "FeedbackOffError",
@@ -126,7 +126,7 @@ export const FEEDBACK_CLI_CLIENT_LABEL = "t3 feedback cli";
 /** Listed `t3` command paths a report may name. A CLI test keeps this in step with binCli. */
 export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "t3",
-  "t3 help",
+  "thesubject help",
   "t3 serve",
   "t3 app",
   "t3 pair",
@@ -174,17 +174,17 @@ export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "t3 workflow store list",
   "t3 workflow store set",
   "t3 workflow store delete",
-  "t3 up",
+  "thesubject up",
   "t3 status",
-  "t3 service",
-  "t3 service install",
-  "t3 service restart",
-  "t3 service uninstall",
-  "t3 service status",
-  "t3 service protect",
-  "t3 update",
-  "t3 install",
-  "t3 uninstall",
+  "thesubject service",
+  "thesubject service install",
+  "thesubject service restart",
+  "thesubject service uninstall",
+  "thesubject service status",
+  "thesubject service protect",
+  "thesubject update",
+  "thesubject install",
+  "thesubject uninstall",
   "t3 theme",
   "t3 theme set",
   "t3 theme clear",
