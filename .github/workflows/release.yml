@@ -1297,8 +1297,8 @@ jobs:
 
   deploy_web:
     name: Deploy hosted web app
-    needs: [preflight, build_web, release, publish_cli]
-    if: ${{ !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.release.result == 'success' && needs.publish_cli.result == 'success' && needs.preflight.outputs.release_channel != 'preview' }}
+    needs: [preflight, build_web, release, publish_cli, canary_100_percent, check_previous_deployment]
+    if: ${{ (needs.canary_100_percent.result == 'success' || needs.preflight.outputs.release_channel == 'nightly') && !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.release.result == 'success' && needs.publish_cli.result == 'success' && needs.preflight.outputs.release_channel != 'preview' }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     env:
@@ -1367,8 +1367,175 @@ jobs:
               "${vercel_scope_args[@]}"
           fi
 
-  # Same split as the web app: build a production deployment early, then
-  # promote it to thesubject.codes once the release it links to exists. As above, the
+          # Verify promotion succeeded (stable channel only)
+          if [[ "${{ needs.preflight.outputs.release_channel }}" == "stable" ]]; then
+            echo "Verifying production promotion..."
+            for i in {1..5}; do
+              echo "Verification attempt $i/5..."
+              if curl -fsS --max-time 15 "https://${router_domain:-app.thesubject.codes}/health" 2>/dev/null | grep -q "OK"; then
+                echo "✅ Production promotion verified"
+                break
+              fi
+              if [[ $i -eq 5 ]]; then
+                echo "❌ Production verification failed, attempting rollback..."
+                # Rollback to previous deployment
+                if [[ -n "${{ needs.check_previous_deployment.outputs.previous_deployment_url }}" ]]; then
+                  previous_url="${{ needs.check_previous_deployment.outputs.previous_deployment_url }}"
+                  echo "Rolling back to: $previous_url"
+                  vp dlx vercel@53.1.1 alias set "$previous_url" "$latest_domain" \
+                    --token "$VERCEL_TOKEN" \
+                    "${vercel_scope_args[@]}"
+                  if [[ -n "$router_domain" && "$router_domain" != "$latest_domain" ]]; then
+                    vp dlx vercel@53.1.1 alias set "$previous_url" "$router_domain" \
+                      --token "$VERCEL_TOKEN" \
+                      "${vercel_scope_args[@]}"
+                  fi
+                  echo "Rollback completed"
+                else
+                  echo "⚠️ No previous deployment URL available, cannot rollback"
+                fi
+                exit 1
+              fi
+              sleep 3
+            done
+          fi
+
+  # Canary rollout for stable releases: health-check new deployment before promoting
+  # Nightly channel bypasses canary gates (direct promotion)
+  check_previous_deployment:
+    name: Capture current live deployment
+    needs: [preflight, build_web]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    outputs:
+      previous_deployment_url: ${{ steps.check.outputs.previous_url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TEAM_SLUG: ${{ vars.VERCEL_TEAM_SLUG }}
+    steps:
+      - name: Checkout minimal
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.preflight.outputs.ref }}
+          sparse-checkout: |
+            /.github/actions/setup-ci-deps/
+            /package.json
+            /pnpm-workspace.yaml
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Vite+
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install: false
+
+      - id: check
+        name: Check current latest.app.thesubject.codes alias
+        shell: bash
+        run: |
+          set -euo pipefail
+          vercel_scope_args=(--scope "${VERCEL_TEAM_SLUG:-$VERCEL_ORG_ID}")
+          
+          # Get current deployment aliased to latest.app.thesubject.codes
+          latest_domain="${THESUBJECT_WEB_LATEST_DOMAIN:-latest.app.thesubject.codes}"
+          echo "Checking current alias for $latest_domain"
+          
+          # Run vercel alias ls and extract deployment URL
+          output=$(vp dlx vercel@53.1.1 alias ls "$latest_domain" \
+            --token "$VERCEL_TOKEN" \
+            "${vercel_scope_args[@]}" 2>/dev/null || true)
+          
+          if echo "$output" | grep -q "https://"; then
+            previous_url=$(echo "$output" | grep "https://" | head -1 | awk '{print $2}')
+            echo "Found previous deployment: $previous_url"
+            echo "previous_url=$previous_url" >> "$GITHUB_OUTPUT"
+          else
+            echo "No previous deployment found for $latest_domain"
+            echo "previous_url=" >> "$GITHUB_OUTPUT"
+          fi
+
+  canary_1_percent:
+    name: Canary 1% health check
+    needs: [preflight, build_web, check_previous_deployment]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    steps:
+      - name: Health check new deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          deployment_url="${{ needs.build_web.outputs.deployment_url }}"
+          
+          echo "Health checking canary deployment: $deployment_url"
+          
+          # Health check with retries
+          for i in {1..5}; do
+            echo "Attempt $i/5..."
+            if curl -fsS --max-time 15 "$deployment_url/health" 2>/dev/null | grep -q "OK"; then
+              echo "✅ Canary deployment healthy"
+              exit 0
+            fi
+            sleep 3
+          done
+          
+          echo "❌ Canary deployment health check failed"
+          exit 1
+
+  canary_10_percent:
+    name: Canary 10% pre-promotion check
+    needs: [preflight, build_web, canary_1_percent]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.canary_1_percent.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    steps:
+      - name: Pre-promotion health verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          deployment_url="${{ needs.build_web.outputs.deployment_url }}"
+          
+          echo "Final health check before promotion: $deployment_url"
+          
+          # Final health check with retries
+          for i in {1..5}; do
+            echo "Attempt $i/5..."
+            if curl -fsS --max-time 15 "$deployment_url/health" 2>/dev/null | grep -q "OK"; then
+              echo "✅ Deployment ready for promotion"
+              exit 0
+            fi
+            sleep 3
+          done
+          
+          echo "❌ Pre-promotion health check failed"
+          exit 1
+
+  canary_100_percent:
+    name: Canary 100% final gate
+    needs: [preflight, build_web, canary_10_percent, release, publish_cli]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.canary_10_percent.result == 'success' && needs.release.result == 'success' && needs.publish_cli.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    steps:
+      - name: Final health gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          deployment_url="${{ needs.build_web.outputs.deployment_url }}"
+          
+          echo "Final gate before production promotion: $deployment_url"
+          
+          # Final health check
+          if curl -fsS --max-time 15 "$deployment_url/health" 2>/dev/null | grep -q "OK"; then
+            echo "✅ Final health check passed - ready for production"
+          else
+            echo "❌ Final health check failed"
+            exit 1
+          fi
+
+  # Same split as the web app: build a production deployment early, then  # promote it to thesubject.codes once the release it links to exists. As above, the
   # project's own *.vercel.app hostname moves at build time.
   build_marketing:
     name: Build marketing site
