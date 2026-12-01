@@ -1,4 +1,0 @@
-fix: resolve typecheck errors in relay auth
-
-- infra/relay/src/auth/OidcBearer.ts: add Signature import and explicit Effect.fn type args
-- infra/relay/src/auth/DpopProofs.ts: fix Schema.TaggedError brand syntax (second generic arg)

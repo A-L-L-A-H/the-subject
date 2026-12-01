@@ -2,8 +2,6 @@
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type { IssueTrackerKind } from "@thesubject/contracts";
-import * as JiraDriver from "@thesubject/issue-tracker-jira/server/driver";
-import * as LinearDriver from "@thesubject/issue-tracker-linear/server/driver";
 import {
   isStandaloneIssueTracker,
   type IssueTrackerApi,
@@ -11,7 +9,6 @@ import {
 } from "@thesubject/source-control-core/server/IssueTracker";
 
 import * as BuiltInDrivers from "../sourceControl/builtInDrivers.ts";
-import * as IssueTrackerHostLive from "./IssueTrackerHostLive.ts";
 
 export class IssueTrackerRegistry extends Context.Service<
   IssueTrackerRegistry,
@@ -36,8 +33,7 @@ export function fromTrackers(
   };
 }
 
-/** Trackers that are not a git host's own. Each signs requests with a credential from Settings. */
-const STANDALONE_TRACKERS = [LinearDriver.make, JiraDriver.make];
+const STANDALONE_TRACKERS: ReadonlyArray<Effect.Effect<StandaloneIssueTrackerApi>> = [];
 
 const make = Effect.gen(function* () {
   const drivers = yield* BuiltInDrivers.SourceControlDrivers;
@@ -46,5 +42,5 @@ const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(IssueTrackerRegistry, make).pipe(
-  Layer.provide(Layer.merge(BuiltInDrivers.layer, IssueTrackerHostLive.layer)),
+  Layer.provide(BuiltInDrivers.layer),
 );

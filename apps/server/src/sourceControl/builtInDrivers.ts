@@ -3,7 +3,6 @@
   SourceControlDriverInstance,
 } from "@thesubject/source-control-core/server/driver";
 import * as SourceControlRateLimit from "@thesubject/source-control-core/server/SourceControlRateLimit";
-import * as FeatureFlags from "@thesubject/shared/FeatureFlags";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -22,18 +21,8 @@ export class SourceControlDrivers extends Context.Service<
   ReadonlyArray<SourceControlDriverEntry>
 >()("subject/sourceControl/builtInDrivers/SourceControlDrivers") {}
 
-/** Drivers offered only while their feature flag is on. */
-const FLAGGED_DRIVERS: Readonly<Record<string, "tanstackSource">> = {
-  "tanstack-source": "tanstackSource",
-};
-
 const make = Effect.gen(function* () {
-  const flags = yield* FeatureFlags.FeatureFlags;
-  const drivers = BUILT_IN_SOURCE_CONTROL_DRIVER_LIST.filter((driver) => {
-    const flag = FLAGGED_DRIVERS[driver.kind];
-    return flag === undefined || flags[flag];
-  });
-  return yield* Effect.forEach(drivers, (driver) =>
+  return yield* Effect.forEach(BUILT_IN_SOURCE_CONTROL_DRIVER_LIST, (driver) =>
     driver.make.pipe(Effect.map((instance) => ({ driver, instance }))),
   );
 });

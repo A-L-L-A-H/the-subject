@@ -53,8 +53,6 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
-    "@clerk/expo": "catalog:",
-    "@clerk/expo-native-components": "0.4.8",
     "@effect/atom-react": "catalog:",
     "@exodus/bytes": "1.15.1",
     "@expo-google-fonts/dm-sans": "^0.4.2",
@@ -74,10 +72,10 @@
     "@react-navigation/native-stack": "7.21.0",
     "@thesubject/client-runtime": "workspace:*",
     "@thesubject/contracts": "workspace:*",
-    "@thesubject/mobile-highlights-native": "file:./modules/t3-highlights",
+    "@thesubject/mobile-highlights-native": "file:./modules/subject-highlights",
     "@thesubject/mobile-review-diff-native": "file:./modules/t3-review-diff",
     "@thesubject/mobile-source-text": "file:./modules/t3-source-text",
-    "@thesubject/mobile-terminal-native": "file:./modules/t3-terminal",
+    "@thesubject/mobile-terminal-native": "file:./modules/subject-terminal",
     "@thesubject/shared": "workspace:*",
     "@tabler/icons-react-native": "^3.44.0",
     "clsx": "^2.1.1",

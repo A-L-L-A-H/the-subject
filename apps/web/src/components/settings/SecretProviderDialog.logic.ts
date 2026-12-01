@@ -4,10 +4,6 @@ import {
   SecretProviderLabel,
   type SecretProviderConfig,
 } from "@thesubject/contracts";
-import {
-  OnePasswordSecretProviderConfig,
-  type OnePasswordAccount,
-} from "@thesubject/secret-provider-onepassword/shared/definition";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
@@ -16,10 +12,16 @@ import { msg } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 
 const decodeSecretProviderId = Schema.decodeOption(SecretProviderId);
-const decodeOnePasswordConfig = Schema.decodeUnknownOption(OnePasswordSecretProviderConfig);
+const LegacyAccountSchema = Schema.String.pipe(
+  Schema.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/)),
+);
+const LegacyOnePasswordConfigSchema = Schema.Struct({
+  account: LegacyAccountSchema,
+});
+const decodeOnePasswordConfig = Schema.decodeUnknownOption(LegacyOnePasswordConfigSchema);
 
 export type ClassifiedSecretProvider =
-  | { readonly kind: "one_password"; readonly account: OnePasswordAccount }
+  | { readonly kind: "one_password"; readonly account: string }
   | { readonly kind: "unsupported" };
 
 /** Unknown kinds and configs that no longer decode are shown read-only; removal stays available. */
@@ -85,7 +87,7 @@ export function secretProviderFromDraft(
 > {
   const label = decodeField(SecretProviderLabel, draft.name, resolve(msg("Enter a name.")));
   const account = decodeField(
-    OnePasswordSecretProviderConfig.fields.account,
+    LegacyAccountSchema,
     draft.account,
     resolve(msg("Enter the 1Password account.")),
   );

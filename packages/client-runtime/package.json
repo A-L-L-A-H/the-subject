@@ -691,7 +691,6 @@
   "dependencies": {
     "@pierre/diffs": "catalog:",
     "@thesubject/contracts": "workspace:*",
-    "@thesubject/issue-tracker-linear": "workspace:*",
     "@thesubject/provider-acp-registry": "workspace:*",
     "@thesubject/provider-core": "workspace:*",
     "@thesubject/provider-cursor": "workspace:*",

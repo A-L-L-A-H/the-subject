@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "~/auth/selfHostAuthStub";
 import { findErrorTraceId, thrownErrorMessage } from "@thesubject/client-runtime/errors";
 import { AuthRelayReadScope, AuthRelayWriteScope, type EnvironmentId } from "@thesubject/contracts";
 import { ManagedRelay } from "@thesubject/client-runtime/relay";
