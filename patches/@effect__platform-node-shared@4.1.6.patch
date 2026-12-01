@@ -134,7 +134,16 @@ index edd291c..a70868f 100644
    }
    stopTimer(key) {
      clearTimeout(this.timers.get(key));
-@@ -322,6 +329,7 @@ class Proxy {
+@@ -315,13 +322,14 @@ class Proxy {
+   updateRef() {
+     if (this.refs > 0) {
+       this.child?.ref();
+-      this.child?.channel?.ref();
++      this.child?.channel?.ref?.();
+     } else {
+       this.child?.unref();
+-      this.child?.channel?.unref();
++      this.child?.channel?.unref?.();
      }
    }
    receive(message) {
