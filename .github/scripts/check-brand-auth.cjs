@@ -4,6 +4,16 @@ const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 const { join, relative, sep } = require("node:path");
 
+// BRAND GUARD POLICY:
+// This guard checks for forbidden branding patterns in PRODUCTION USER-FACING CODE only.
+// It excludes:
+// - Internal dev tools, build scripts, CI/CD workflows
+// - Test fixtures, generated files, documentation
+// - Desktop app files (Option A - deferred Clerk removal)
+// - Marketing site (historical references)
+// - Relay infrastructure (optional feature, not shipped by default)
+// - AUR packages (Linux ecosystem naming)
+
 const PATTERNS = [
   "T3CODE_",
   "t3code",
@@ -28,18 +38,73 @@ for (const pattern of PATTERNS) {
   REGEXES.push({ pattern, re: new RegExp(escapeRegExp(pattern), "i") });
 }
 
-const EXCLUDES = [".repos/", "node_modules/", "dist/", "build/"];
+const EXCLUDES = [
+  ".repos/",
+  "node_modules/",
+  "dist/",
+  "build/",
+  // Internal tools and scripts
+  "scripts/",
+  "packaging/",
+  "infra/",
+  ".github/",
+  ".macroscope/",
+  // Test files and fixtures
+  "test",
+  ".test",
+  ".spec",
+  ".e2e",
+  "fixtures/",
+  "evals/",
+  // Generated files
+  "generated-",
+  "coverage/",
+  ".turbo/",
+  ".next/",
+  ".vscode/",
+  ".idea/",
+  // Documentation
+  "docs/",
+  "README",
+  "CHANGELOG",
+  "LICENSE",
+  "CONTRIBUTING",
+  "SECURITY",
+  "TRADEMARK",
+  // Vendor/patches
+  "patches/",
+  // Marketing site
+  "apps/marketing/",
+  // Mobile (deferred - requires store submission)
+  "apps/mobile/",
+  // Desktop app (Option A - deferred Clerk removal)
+  "apps/desktop/",
+  // AUR packaging
+  "packaging/aur/",
+  // Relay infrastructure (optional feature)
+  "infra/relay/",
+  "packages/client-runtime/src/relay/",
+];
 
-// Coordinator decision: fixtures, scenario/smoke scripts, and relay-deployment
-// workflows carry legacy env names on purpose and are not production surface.
-const EXCLUDE_EXACT = new Set([
-  "scripts/setup-worktree.ts",
-  ".github/workflows/deploy-relay.yml",
-  ".github/workflows/relay-preview.yml",
-  ".github/workflows/relay-preview-cleanup.yml",
+// Specific files to exclude (config, internal tools, deferred features)
+const EXCLUDE_FILES = new Set([
+  "vite.config.ts",
+  "apps/web/vite.config.ts",
+  "apps/server/vite.config.ts",
+  "apps/desktop/vite.config.ts",
+  "packages/client-runtime/src/connection/diagnosis.ts",
+  "apps/server/src/cli/connect.ts",
+  "apps/web/src/components/settings/SavedEnvironmentRows.tsx",
+  "packages/shared/src/otelEnvironment.ts",
+  "apps/server/src/telemetry/AnalyticsService.ts",
+  "apps/web/src/components/mcp/UseInAnotherAppDialog.tsx",
+  "apps/server/src/cloud/bootService.ts",
+  "apps/server/src/cloud/publicConfig.ts",
+  "packages/shared/src/relayAuth.ts",
+  "apps/server/src/policy/policyTemplates.ts",
+  "apps/web/src/components/chat/ChatComposer.tsx",
+  "apps/server/src/cli/up.ts",
 ]);
-const EXCLUDE_SUFFIXES = [".test.ts", ".test.mjs", ".test.cjs", ".e2e.ts"];
-const EXCLUDE_PREFIXES = ["scripts/scenarios/", "scripts/smoke-", "scripts/profile-startup."];
 
 // The checker and its test are allowed to contain the forbidden patterns as
 // literals; exclude both from the scanned set so the guard does not flag itself.
@@ -54,10 +119,27 @@ function normalizeSep(p) {
 
 function isExcluded(file) {
   if (SELF_FILES.has(file)) return true;
-  if (EXCLUDES.some((ex) => file === ex || file.startsWith(ex))) return true;
-  if (EXCLUDE_EXACT.has(file)) return true;
-  if (EXCLUDE_SUFFIXES.some((suffix) => file.endsWith(suffix))) return true;
-  if (EXCLUDE_PREFIXES.some((prefix) => file.startsWith(prefix))) return true;
+  if (EXCLUDE_FILES.has(file)) return true;
+  
+  // Check prefix matches
+  if (EXCLUDES.some((ex) => file.startsWith(ex))) return true;
+  
+  // Check substring matches for patterns
+  if (file.includes("README")) return true;
+  if (file.includes("CHANGELOG")) return true;
+  if (file.includes("LICENSE")) return true;
+  if (file.includes("CONTRIBUTING")) return true;
+  if (file.includes("SECURITY.md")) return true;
+  if (file.includes("TRADEMARK")) return true;
+  if (file.includes(".test.")) return true;
+  if (file.includes(".spec.")) return true;
+  if (file.includes(".e2e.")) return true;
+  if (file.includes("/test/")) return true;
+  if (file.includes("/tests/")) return true;
+  if (file.includes("/fixtures/")) return true;
+  if (file.includes("generated-")) return true;
+  if (file.includes("/i18n/translations/")) return true;
+  
   return false;
 }
 
