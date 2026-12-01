@@ -24,3 +24,10 @@ This repository defines clean, zero-churn landing zones so upcoming modules from
   - `AiRoutingPolicy` & `AiRoutingDecision` — local/remote/hybrid execution locality with ordered fallback selection.
   - `KnowledgeRecord`, `ProvenanceRef`, `CorpusDocumentRef`, `ResearchQueryContract` — provenance-tracked corpus indexing and search interfaces.
   - `IntelligenceRegistry` (`createIntelligenceRegistry()`) — transport-agnostic registry ready for server Effect layer adapters and persistent SQLite/vector stores.
+
+## 3. Runtime, Security & Dependency Baseline (Bun 1.4.5 LTS)
+
+- **Runtime & Package Manager:** `bun@1.4.5` (`bun.lock`, `bunfig.toml`, root `package.json` `workspaces.catalog` & `patchedDependencies`), `oven/bun:1-debian` Docker runtime.
+- **Local Password Authentication:** `apps/server/src/auth/local/sessionStore.ts` hashes new verifiers with native `Bun.password.hash` (`argon2id`) when running on Bun and verifies both `$argon2id$` and legacy `salt:hash` `scrypt` verifiers seamlessly.
+- **Unified ZIP Streaming & Validation:** Server (`apps/server/src/zipArchive.ts`, `apps/server/src/provider/documentTextWorker.ts`) and shared client runtime (`packages/client-runtime/src/zip/encryptedZip.ts`) standardize on `@zip.js/zip.js@2.25.0` without callback-based `yauzl`.
+- **Web State Boundary:** Transport/domain subscriptions stay in `@effect/atom-react`; ephemeral UI layout/interaction state uses `zustand` without cross-layer state duplication.

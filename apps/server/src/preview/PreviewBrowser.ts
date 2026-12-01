@@ -268,7 +268,7 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
           (relative !== "" && !target.startsWith(`${destination}${path.sep}`)) ||
           relative.split("/").includes("..") ||
           (unixType !== 0 && unixType !== (isDirectory ? 0o040000 : 0o100000)) ||
-          (entry.generalPurposeBitFlag & 1) !== 0 ||
+          entry.encrypted ||
           ![0, 8].includes(entry.compressionMethod)
         ) {
           return yield* unsafe;

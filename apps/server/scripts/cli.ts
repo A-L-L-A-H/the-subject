@@ -83,7 +83,7 @@ const buildCmd = Command.make(
       yield* runCommand(
         ChildProcess.make(
           process.execPath,
-          typeof Bun !== "undefined" ? ["run", "build:bundle"] : ["--run", "build:bundle"],
+          "Bun" in globalThis ? ["run", "build:bundle"] : ["--run", "build:bundle"],
           {
             cwd: serverDir,
             stdout: config.verbose ? "inherit" : "ignore",

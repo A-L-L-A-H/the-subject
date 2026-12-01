@@ -704,7 +704,7 @@
     "@thesubject/shared": "workspace:*",
     "@thesubject/source-control-core": "workspace:*",
     "@thesubject/source-control-definitions": "workspace:*",
-    "@zip.js/zip.js": "2.25.0",
+    "@zip.js/zip.js": "catalog:",
     "effect": "catalog:",
     "gt-i18n": "1.0.40",
     "jszip": "3.10.1",

@@ -1,112 +1,119 @@
 import * as Effect from "effect/Effect";
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- type-only, to adapt a Node Readable into Effect.
-import type * as NodeStream from "node:stream";
-import * as Yauzl from "yauzl";
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- adapts zip.js WritableStream into Node Readable for FS sinks.
+import * as NodeStream from "node:stream";
+import { ZipReader, type Entry } from "@zip.js/zip.js/index-native.cjs";
 
-/** Closing the scope closes the archive. */
+import { FileHandleReader, isStrictZipFilename } from "./zipFileReader.ts";
+
+export interface ZipArchiveEntry {
+  readonly fileName: string;
+  readonly directory: boolean;
+  readonly externalFileAttributes: number;
+  readonly encrypted: boolean;
+  readonly compressionMethod: number;
+  readonly compressedSize: number;
+  readonly uncompressedSize: number;
+  readonly _raw: Entry;
+}
+
+/** Closing the scope closes the archive and underlying file descriptor. */
 export const openZipArchive = Effect.fn("zipArchive.open")(function* <E>(
   archivePath: string,
   makeError: (detail: string, cause: unknown) => E,
 ) {
-  const opened = yield* Effect.acquireRelease(
-    Effect.callback<
-      {
-        readonly zip: Yauzl.ZipFile;
-        readonly error: () => E | undefined;
-        readonly close: Effect.Effect<void>;
+  const readerResource = yield* Effect.acquireRelease(
+    Effect.tryPromise({
+      try: async () => {
+        const fileReader = new FileHandleReader(archivePath);
+        const zipReader = new ZipReader(fileReader, { useWebWorkers: false });
+        const entries = await zipReader.getEntries({
+          decodeText: (value) => new TextDecoder("utf-8", { fatal: false }).decode(value),
+        });
+        return { fileReader, zipReader, entries };
       },
-      E
-    >((resume) => {
-      Yauzl.open(
-        archivePath,
-        { lazyEntries: true, autoClose: false, validateEntrySizes: true, strictFileNames: true },
-        (error, zip) => {
-          if (error || !zip) {
-            resume(Effect.fail(makeError("Could not open the verified archive.", error)));
-            return;
-          }
-          let closed = false;
-          let archiveError: E | undefined;
-          zip.on("close", () => {
-            closed = true;
-          });
-          zip.on("error", (cause: unknown) => {
-            archiveError = makeError("The archive could not be read.", cause);
-          });
-          resume(
-            Effect.succeed({
-              zip,
-              error: () => archiveError,
-              close: Effect.callback<void>((finish) => {
-                if (closed) {
-                  finish(Effect.void);
-                  return;
-                }
-                const onClose = () => {
-                  zip.removeListener("error", onError);
-                  finish(Effect.void);
-                };
-                const onError = (cause: unknown) => {
-                  zip.removeListener("close", onClose);
-                  finish(Effect.die(makeError("Could not close the archive.", cause)));
-                };
-                zip.once("close", onClose);
-                zip.once("error", onError);
-                zip.close();
-              }),
-            }),
-          );
-        },
-      );
+      catch: (cause) => makeError("Could not open the verified archive.", cause),
     }),
-    (opened) => opened.close,
+    ({ zipReader, fileReader }) =>
+      Effect.promise(async () => {
+        await zipReader.close().catch(() => undefined);
+        await fileReader.close().catch(() => undefined);
+      }),
   );
 
-  const next = Effect.callback<Yauzl.Entry | null, E>((resume) => {
-    const existingError = opened.error();
-    if (existingError) {
-      resume(Effect.fail(existingError));
-      return;
-    }
-    const cleanup = () => {
-      opened.zip.removeListener("entry", onEntry);
-      opened.zip.removeListener("end", onEnd);
-      opened.zip.removeListener("error", onError);
-    };
-    const onEntry = (entry: Yauzl.Entry) => {
-      cleanup();
-      resume(Effect.succeed(entry));
-    };
-    const onEnd = () => {
-      cleanup();
-      resume(Effect.succeed(null));
-    };
-    const onError = (cause: unknown) => {
-      cleanup();
-      resume(Effect.fail(makeError("The archive could not be read.", cause)));
-    };
-    opened.zip.once("entry", onEntry);
-    opened.zip.once("end", onEnd);
-    opened.zip.once("error", onError);
-    opened.zip.readEntry();
-    return Effect.sync(cleanup);
+  let cursor = 0;
+
+  const next = Effect.try({
+    try: (): ZipArchiveEntry | null => {
+      if (cursor >= readerResource.entries.length) return null;
+      const entry = readerResource.entries[cursor++]!;
+      if (!isStrictZipFilename(entry.filename)) {
+        throw new Error(`Unsafe archive entry name: ${entry.filename}`);
+      }
+      return {
+        fileName: entry.filename,
+        directory: entry.directory,
+        externalFileAttributes: entry.externalFileAttributes,
+        encrypted: entry.encrypted,
+        compressionMethod: entry.compressionMethod,
+        compressedSize: entry.compressedSize,
+        uncompressedSize: entry.uncompressedSize,
+        _raw: entry,
+      };
+    },
+    catch: (cause) => makeError("The archive could not be read.", cause),
   });
 
-  const streamEntry = (entry: Yauzl.Entry) =>
+  const streamEntry = (entry: ZipArchiveEntry) =>
     Effect.acquireRelease(
-      Effect.callback<NodeStream.Readable, E>((resume) => {
-        opened.zip.openReadStream(entry, (cause, readable) => {
-          resume(
-            cause || !readable
-              ? Effect.fail(makeError("Could not read an archive member.", cause))
-              : Effect.succeed(readable),
-          );
-        });
+      Effect.try({
+        try: (): NodeStream.Readable => {
+          if (entry._raw.directory) {
+            throw new Error("Cannot stream a directory entry.");
+          }
+          const controller = new AbortController();
+          const passThrough = new NodeStream.PassThrough();
+          let written = 0;
+
+          const writable = new WritableStream<Uint8Array>({
+            write(chunk) {
+              written += chunk.byteLength;
+              if (written > entry.uncompressedSize) {
+                throw new Error("Archive member exceeded declared uncompressed size.");
+              }
+              passThrough.write(chunk);
+            },
+            close() {
+              passThrough.end();
+            },
+          });
+
+          const rawDestroy = passThrough.destroy.bind(passThrough);
+          passThrough.destroy = ((error?: Error) => {
+            controller.abort(error);
+            return rawDestroy(error);
+          }) as typeof passThrough.destroy;
+
+          void entry._raw
+            .getData(writable, {
+              checkCrc32: true,
+              signal: controller.signal,
+            })
+            .catch((cause: unknown) => {
+              const err = cause instanceof Error ? cause : new Error(String(cause));
+              if (!passThrough.destroyed) {
+                passThrough.destroy(err);
+              }
+            });
+
+          return passThrough;
+        },
+        catch: (cause) => makeError("Could not read an archive member.", cause),
       }),
       (readable) =>
         Effect.sync(() => {
           readable.destroy();
         }),
     );
-  return { entryCount: opened.zip.entryCount, next, streamEntry };
+
+  return { entryCount: readerResource.entries.length, next, streamEntry };
 });

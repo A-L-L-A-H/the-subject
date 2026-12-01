@@ -8,7 +8,7 @@ The Subject orchestrates local and remote coding agents (`Codex`, `Claude Code`,
 
 ## Core Philosophy & Visual DNA
 
-- **Self-Hosted by Default:** Local session verification (`scrypt` + HMAC), zero external auth dependencies, clean multi-stage Docker runtime on `/data` with `/health` probes.
+- **Self-Hosted by Default:** Local session verification (`argon2id` under Bun with `scrypt` fallback + HMAC), zero external auth dependencies, clean multi-stage `oven/bun:1-debian` Docker runtime on `/data` with `/health` probes.
 - **Anti-Mainstream DNA (`@thesubject/design-tokens` & `@thesubject/design-ui`):** Built-in `tactical-hud` dark cockpit and `zine-riot` ink/cream themes (`shonen-anime` and `cozy-story` presets supported), paired with `"subtle"` motion defaults (zero idle GPU repaint loops).
 - **Five Surfaces Kept Intact:** Server + Web (`apps/server`, `apps/web`), CLI (`thesubject`), Electron Desktop (`apps/desktop`), and React Native iOS/Android (`apps/mobile`).
 - **Focused Source Control:** Supports GitHub, GitLab, and Forgejo.
@@ -25,18 +25,18 @@ The server listens on `http://localhost:3773` (health check: `GET /health`) and 
 
 ## Quickstart (From Source CLI / Monorepo)
 
-Requirements: Node.js `>=22.16.0` and `pnpm@12.14.0`.
+Requirements: `bun@1.4.5` (LTS).
 
 ```bash
-pnpm install
-pnpm exec vp run --filter thesubject build
-node apps/server/dist/bin.mjs --host 0.0.0.0 --port 3773 --no-browser
+bun install
+bun x vp run --filter thesubject build
+bun apps/server/dist/bin.mjs --host 0.0.0.0 --port 3773 --no-browser
 ```
 
 For local development across workspaces:
 
 ```bash
-pnpm run dev
+bun run dev
 ```
 
 ## Workspace Structure

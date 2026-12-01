@@ -255,7 +255,7 @@ function speechWorkerArgs(mode: "discover" | "model", moduleUrl?: string) {
   const loader = `const baseUrl = ${JSON.stringify(import.meta.url)};
     const moduleUrl = process.argv[1];${loaderEntry}`;
   return [
-    ...(typeof Bun !== "undefined" ? [] : ["--input-type=module"]),
+    ...("Bun" in globalThis ? [] : ["--input-type=module"]),
     "-e",
     loader + (mode === "discover" ? discoveryEntry : entry),
     ...(moduleUrl ? [moduleUrl] : []),

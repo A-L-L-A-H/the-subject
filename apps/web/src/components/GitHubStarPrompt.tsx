@@ -14,7 +14,7 @@ import { toastManager } from "./ui/toast";
 // Separate keys so a count written by another tab can never undo a dismissal.
 const SENT_KEY = "t3code:github-star-prompt:sent";
 const DISMISSED_KEY = "t3code:github-star-prompt:dismissed";
-const REPOSITORY = "pingdotgg/t3code";
+const REPOSITORY = "A-L-L-A-H/the-subject";
 const PROMPTS_BEFORE_ASKING = 5;
 const IDLE_MS = 30_000;
 // User-driven actions (send, navigate, type, scroll) start with one of these; touch fires pointerdown.
@@ -40,7 +40,6 @@ function showStarPrompt(environmentId: EnvironmentId) {
   const starInPlace = async () => {
     toastManager.update(id, { actionProps: { children: m(msg("Starring…")), disabled: true } });
     if (await starRepository(environmentId)) {
-      // Thank them in place: a closing and opening toast would slide under the confetti.
       dismiss();
       toastManager.update(id, {
         type: "success",
@@ -50,7 +49,6 @@ function showStarPrompt(environmentId: EnvironmentId) {
         actionProps: undefined,
         data: {},
       });
-      celebrate();
       return;
     }
     // Browsers block new tabs once the click's activation expires; desktop opens through its bridge.
@@ -73,23 +71,6 @@ function showStarPrompt(environmentId: EnvironmentId) {
       secondaryActionVariant: "ghost",
     },
   });
-}
-
-// One burst out of the toast. The library loads only here, and its canvas stops when done.
-function celebrate() {
-  void import("canvas-confetti")
-    .then(({ default: confetti }) =>
-      confetti({
-        particleCount: 160,
-        spread: 360,
-        startVelocity: 38,
-        gravity: 1.6,
-        ticks: 140,
-        origin: { x: 0.83, y: 0.15 },
-        disableForReducedMotion: true,
-      }),
-    )
-    .catch(() => undefined);
 }
 
 // Resolves after IDLE_MS without input while this window has focus.

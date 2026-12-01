@@ -56,6 +56,7 @@
     "@thesubject/source-control-forgejo": "workspace:*",
     "@thesubject/source-control-github": "workspace:*",
     "@thesubject/source-control-gitlab": "workspace:*",
+    "@zip.js/zip.js": "catalog:",
     "character-entities": "2.0.2",
     "character-entities-legacy": "3.0.0",
     "diff": "8.0.3",
@@ -70,7 +71,6 @@
     "transcribe-cpp": "0.4.1",
     "undici": "catalog:",
     "yaml": "catalog:",
-    "yauzl": "^3.4.0",
     "zod": "^4.6.5"
   },
   "devDependencies": {
@@ -89,7 +89,6 @@
     "@thesubject/web": "workspace:*",
     "@types/node": "catalog:",
     "@types/proper-lockfile": "^4.1.4",
-    "@types/yauzl": "^3.4.0",
     "effect-acp": "workspace:*",
     "effect-codex-app-server": "workspace:*",
     "graphql": "16.14.1",

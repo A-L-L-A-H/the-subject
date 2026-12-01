@@ -4,7 +4,8 @@ import * as NodePath from "node:path";
 import * as NodeUtil from "node:util";
 import { characterEntities } from "character-entities";
 import { SaxesParser } from "saxes";
-import * as Yauzl from "yauzl";
+import { ZipReader } from "@zip.js/zip.js/index-native.cjs";
+import { FileHandleReader, isStrictZipFilename } from "../zipFileReader.ts";
 import { notebookOutputGroups, notebookStreamText } from "@thesubject/shared/notebookOutput";
 
 const MAX_INPUT = 16 * 1024 * 1024;
@@ -1276,79 +1277,65 @@ function* table(node: XmlNode): Generator<TextPart, void> {
 }
 
 async function archive(path: string): Promise<Map<string, string>> {
-  const zip = await new Promise<Yauzl.ZipFile>((resolve, reject) =>
-    Yauzl.open(
-      path,
-      { lazyEntries: true, validateEntrySizes: true, strictFileNames: true },
-      (error, result) => (error || !result ? reject(error) : resolve(result)),
-    ),
-  );
+  const fileReader = new FileHandleReader(path);
+  const zip = new ZipReader(fileReader, { useWebWorkers: false });
   const files = new Map<string, string>();
   let expanded = 0;
-  let count = 0;
   try {
-    await new Promise<void>((resolve, reject) => {
-      zip.on("error", reject);
-      zip.on("end", resolve);
-      zip.on("entry", (entry: Yauzl.Entry) => {
-        if (++count > 2048 || zip.entryCount > 2048) {
-          reject(new Truncation("Archive limit"));
-          return;
-        }
-        if (entry.generalPurposeBitFlag & 1) {
-          reject(new Error("Encrypted archive"));
-          return;
-        }
-        if (!/\.(xml|rels|xhtml|html|htm|opf|svg)$/i.test(entry.fileName)) {
-          zip.readEntry();
-          return;
-        }
-        if (
-          entry.uncompressedSize > MAX_EXPANDED ||
-          entry.uncompressedSize > Math.max(1024, entry.compressedSize * 200)
-        ) {
-          reject(new Truncation("Archive limit"));
-          return;
-        }
-        expanded += entry.uncompressedSize;
-        if (expanded > MAX_EXPANDED) {
-          reject(new Truncation("Expanded byte limit"));
-          return;
-        }
-        zip.openReadStream(entry, (error, stream) => {
-          if (error || !stream) {
-            reject(error);
-            return;
-          }
-          const buffers: Buffer[] = [];
-          let size = 0;
-          stream.on("error", reject);
-          stream.on("data", (chunk: Buffer) => {
-            size += chunk.length;
+    const entries = await zip.getEntries();
+    if (entries.length > 2048) {
+      throw new Truncation("Archive limit");
+    }
+    for (const entry of entries) {
+      if (!isStrictZipFilename(entry.filename)) {
+        throw new Error(`Unsafe archive entry name: ${entry.filename}`);
+      }
+      if (entry.encrypted) {
+        throw new Error("Encrypted archive");
+      }
+      if (entry.directory || !/\.(xml|rels|xhtml|html|htm|opf|svg)$/i.test(entry.filename)) {
+        continue;
+      }
+      if (
+        entry.uncompressedSize > MAX_EXPANDED ||
+        entry.uncompressedSize > Math.max(1024, entry.compressedSize * 200)
+      ) {
+        throw new Truncation("Archive limit");
+      }
+      expanded += entry.uncompressedSize;
+      if (expanded > MAX_EXPANDED) {
+        throw new Truncation("Expanded byte limit");
+      }
+      const chunks: Uint8Array[] = [];
+      let size = 0;
+      const controller = new AbortController();
+      await entry.getData(
+        new WritableStream<Uint8Array>({
+          write(chunk) {
+            size += chunk.byteLength;
             if (size > entry.uncompressedSize || size > MAX_EXPANDED) {
-              stream.destroy(new Truncation("Entry byte limit"));
-              return;
+              const err = new Truncation("Entry byte limit");
+              controller.abort(err);
+              throw err;
             }
-            buffers.push(chunk);
-          });
-          stream.on("end", () => {
-            const data = Buffer.concat(buffers);
-            // XML's BOM and initial '<' bytes distinguish both UTF-16 byte orders.
-            const encoding =
-              (data[0] === 0xff && data[1] === 0xfe) || (data[0] === 0x3c && data[1] === 0)
-                ? "utf-16le"
-                : (data[0] === 0xfe && data[1] === 0xff) || (data[0] === 0 && data[1] === 0x3c)
-                  ? "utf-16be"
-                  : "utf-8";
-            files.set(entry.fileName, new TextDecoder(encoding).decode(data));
-            zip.readEntry();
-          });
-        });
-      });
-      zip.readEntry();
-    });
+            chunks.push(chunk);
+          },
+        }),
+        { checkCrc32: true, signal: controller.signal },
+      );
+      const data = Buffer.concat(chunks, size);
+      // XML's BOM and initial '<' bytes distinguish both UTF-16 byte orders.
+      const encoding =
+        (data[0] === 0xff && data[1] === 0xfe) || (data[0] === 0x3c && data[1] === 0)
+          ? "utf-16le"
+          : (data[0] === 0xfe && data[1] === 0xff) || (data[0] === 0 && data[1] === 0x3c)
+            ? "utf-16be"
+            : "utf-8";
+      files.set(entry.filename, new TextDecoder(encoding).decode(data));
+    }
   } finally {
-    zip.close();
+    await zip.close().catch(() => undefined);
+    await fileReader.close().catch(() => undefined);
   }
   return files;
 }
