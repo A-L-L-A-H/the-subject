@@ -104,7 +104,7 @@ function cleanupStaleDevApps() {
   const escapedDesktopDir = desktopDir.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   NodeChildProcess.spawnSync(
     "pkill",
-    ["-f", "--", `(^| )--t3code-dev-root=${escapedDesktopDir}( |$)`],
+    ["-f", "--", `(^| )--thesubject-dev-root=${escapedDesktopDir}( |$)`],
     {
       stdio: "ignore",
     },
