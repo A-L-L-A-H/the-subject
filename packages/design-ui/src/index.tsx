@@ -269,8 +269,7 @@ export function ArtworkFrame(props: {
   readonly className?: string | undefined;
 }) {
   const shape = props.shape ?? "landscape";
-  const ratio =
-    shape === "portrait" ? "3 / 4" : shape === "square" ? "1 / 1" : "16 / 9";
+  const ratio = shape === "portrait" ? "3 / 4" : shape === "square" ? "1 / 1" : "16 / 9";
   const frameStyle: CSSProperties = {
     position: "relative",
     width: "9rem",
@@ -278,9 +277,7 @@ export function ArtworkFrame(props: {
     overflow: "hidden",
     aspectRatio: ratio,
     backgroundColor:
-      props.surface === "paper"
-        ? "var(--ts-paper)"
-        : "var(--ts-surface, var(--ts-paper))",
+      props.surface === "paper" ? "var(--ts-paper)" : "var(--ts-surface, var(--ts-paper))",
     border: "var(--ts-border-width, 2px) solid var(--ts-ink)",
   };
   const mediaStyle: CSSProperties = {

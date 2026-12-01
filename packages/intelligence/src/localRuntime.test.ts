@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  createLoopbackLocalAiRuntime,
-  LocalAiRuntimeConfigError,
-} from "./localRuntime.ts";
+import { createLoopbackLocalAiRuntime, LocalAiRuntimeConfigError } from "./localRuntime.ts";
 
 describe("createLoopbackLocalAiRuntime", () => {
   it("builds a local runtime contract from a credential-free loopback endpoint", () => {
