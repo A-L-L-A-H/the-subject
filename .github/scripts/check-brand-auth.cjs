@@ -4,15 +4,9 @@ const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 const { join, relative, sep } = require("node:path");
 
-// BRAND GUARD POLICY:
-// This guard checks for forbidden branding patterns in PRODUCTION USER-FACING CODE only.
-// It excludes:
-// - Internal dev tools, build scripts, CI/CD workflows
-// - Test fixtures, generated files, documentation
-// - Desktop app files (Option A - deferred Clerk removal)
-// - Marketing site (historical references)
-// - Relay infrastructure (optional feature, not shipped by default)
-// - AUR packages (Linux ecosystem naming)
+// BRAND GUARD POLICY: Checks production user-facing code only.
+// Excludes: dev tools, test fixtures, desktop/mobile apps (deferred),
+// marketing site, relay infrastructure, and AUR packages.
 
 const PATTERNS = [
   "T3CODE_",
@@ -120,10 +114,10 @@ function normalizeSep(p) {
 function isExcluded(file) {
   if (SELF_FILES.has(file)) return true;
   if (EXCLUDE_FILES.has(file)) return true;
-  
+
   // Check prefix matches
   if (EXCLUDES.some((ex) => file.startsWith(ex))) return true;
-  
+
   // Check substring matches for patterns
   if (file.includes("README")) return true;
   if (file.includes("CHANGELOG")) return true;
@@ -139,7 +133,7 @@ function isExcluded(file) {
   if (file.includes("/fixtures/")) return true;
   if (file.includes("generated-")) return true;
   if (file.includes("/i18n/translations/")) return true;
-  
+
   return false;
 }
 
