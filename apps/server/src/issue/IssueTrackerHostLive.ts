@@ -1,22 +1,14 @@
 /**
- * The server's `IssueTrackerHost`: standalone tracker credentials out of the secret store, one
- * per tracker account. The first account's name is stable across releases so a saved key
- * survives upgrades.
+ * The server's issue-tracker credential encoding helpers: standalone tracker credentials out of
+ * the secret store, one per tracker account. The first account's name is stable across releases
+ * so a saved key survives upgrades.
  *
  * @module issue/IssueTrackerHostLive
  */
-import * as Effect from "effect/Effect";
-import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type { IssueTrackerAccountId, IssueTrackerKind } from "@thesubject/contracts";
-import {
-  IssueTrackerError,
-  type IssueTrackerCredential,
-} from "@thesubject/source-control-core/server/IssueTracker";
-import * as IssueTrackerHost from "@thesubject/source-control-core/server/IssueTrackerHost";
-
-import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+import type { IssueTrackerCredential } from "@thesubject/source-control-core/server/IssueTracker";
 
 export function issueTrackerSecretName(
   tracker: IssueTrackerKind,
@@ -50,29 +42,3 @@ export function decodeIssueTrackerCredential(bytes: Uint8Array): IssueTrackerCre
   const text = decoder.decode(bytes);
   return Option.getOrElse(decodeStored(text), () => ({ token: text, fields: {} }));
 }
-
-const make = Effect.gen(function* () {
-  const secrets = yield* ServerSecretStore.ServerSecretStore;
-  return IssueTrackerHost.IssueTrackerHost.of({
-    credentials: {
-      get: (tracker) =>
-        Effect.flatMap(IssueTrackerHost.IssueTrackerAccount, (accountId) =>
-          secrets.get(issueTrackerSecretName(tracker, accountId)),
-        ).pipe(
-          Effect.map(Option.map(decodeIssueTrackerCredential)),
-          Effect.mapError(
-            (cause) =>
-              new IssueTrackerError({
-                tracker,
-                operation: "readCredential",
-                reason: "failed",
-                detail: "The stored credential could not be read.",
-                cause,
-              }),
-          ),
-        ),
-    },
-  });
-});
-
-export const layer = Layer.effect(IssueTrackerHost.IssueTrackerHost, make);

@@ -1,17 +1,26 @@
-# Unfinished Work & Known Pre-Existing Observations — Prompt 07 (Milestone 1)
+# Unfinished Work & Known Pre-Existing Observations — Prompt 07 & Wave 2 P1
 
 ## 1. Deferred Transformation Waves (Prompt 04 Roadmap)
 
-- **Wave 2–4 Features (`F2`, `F3`, `F5`, `F7`, `F8`, `F9`, `F10`):** Intentionally excluded from Wave 1 P0 delivery (`GovernanceControlPanel` and `SettingsGovernanceRouteScreen` only wire `F1`, `F4`, and `F6`).
+- **Wave 3 Features (`F3`, `F5`):** Remaining Wave 3 capabilities outside Wave 1–2 deliverables.
+- **Wave 4 Features (`F8`, `F9`, `F10`):** Remaining Wave 4 capabilities outside Wave 1–2 deliverables.
 
 ## 2. Verification Gaps
 
 - **Native Mobile Simulator Walkthrough (`test-subject-mobile`):** Web Desktop (`1440x900`) and Mobile (`390x844`) browser QA, production builds, unit/server tests, and React Compiler Metro compilation (`1202` checks) are verified; an interactive native iOS/Android simulator pass on `SettingsGovernanceRouteScreen` remains optional for native mobile QA.
+- **Playwright Browser Component Test (`SettingsSidebarNav.composition.browser.test.tsx`):** Updated for the 7-hub headings, but execution on this host requires installing Playwright's `chromium_headless_shell-1248` binary; hub structure, search coverage (`settingsSearch.test.ts`), typecheck, and React Compiler compilation (`1535` checks) are verified.
 
-## 3. Pre-Existing Repository Issues Observed (Outside Prompt 07 Scope)
+## 3. Pre-Existing Repository Issues Observed (Outside Current Scope)
 
-- `bun x vp run --filter thesubject typecheck` reports pre-existing errors in untouched `apps/server` files (e.g. `TS377049` `deterministicKeys` across legacy `t3/` keys, `SubjectAccountRepository.ts`, `PolicyEngineV2.ts`, `localAuth.test.ts`, `publicConfig.ts`, `secretProviderDefinitions.test.ts`, `builtInDrivers.ts`), with 0 errors in Milestone 1 touched files (`governanceHttp.ts`, `governanceHttp.test.ts`, `server.ts`).
-- `bun x vp run --filter @thesubject/mobile typecheck` reports 15 pre-existing errors in untouched files (`managedRelayTokenStore.ts`, `AppearancePreferencesProvider.tsx`, `ThemeAppearanceSection.tsx`, `showcaseEnvironmentRows.ts`, `thread-work-log.tsx`), with 0 errors in Milestone 1 touched mobile files (`Stack.tsx`, `SettingsEnvironmentDetailRouteScreen.tsx`, `SettingsGovernanceRouteScreen.tsx`, `SettingsGovernanceRouteScreen.test.tsx`).
+- `bun x vp run --filter thesubject typecheck` reports pre-existing errors in untouched `apps/server` files (e.g. `TS377049` `deterministicKeys` across legacy `t3/` keys, `SubjectAccountRepository.ts`, `PolicyEngineV2.ts`, `localAuth.test.ts`, `publicConfig.ts`, `secretProviderDefinitions.test.ts`, `builtInDrivers.ts`), with 0 errors in Milestone 1/2 touched server files.
+- `bun x vp run --filter @thesubject/mobile typecheck` reports 15 pre-existing errors in untouched files (`managedRelayTokenStore.ts`, `AppearancePreferencesProvider.tsx`, `ThemeAppearanceSection.tsx`, `showcaseEnvironmentRows.ts`, `thread-work-log.tsx`), with 0 errors in Milestone 1 touched mobile files.
+
+### Resolved in Milestone 2 (Wave 2 P1)
+
+- **Track C1 — Settings 7-Hub IA Consolidation:** Consolidated `ALL_SETTINGS_NAV_GROUPS` in `settingsSearch.ts` + `SettingsSidebarNav.tsx` and synced all 11 `apps/web` i18n catalogs.
+- **Track C2 — F7 Guided Doctor & Safe Auto-Heal:** Added `apps/server/src/doctor/DoctorChecks.ts` and `--dry-run` / `--heal` support in `apps/server/src/cli/doctor.ts`.
+- **Track C3 — F2 Moonwitness Hybrid Intelligence Router:** Implemented local-first, fail-closed `airgapped` routing and JSON snapshot persistence in `packages/intelligence`.
+- **Track C4 — Legacy Dead-Export Pruning:** Pruned unused exports across 13 legacy files, deleted dead `packages/shared/src/branding.ts`, and removed its obsolete entry from `knip.jsonc`.
 
 ### Resolved in Milestone 1
 

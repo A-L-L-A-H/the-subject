@@ -133,47 +133,48 @@ export const SETTINGS_NAV_LABELS: Readonly<Record<SettingsPath, string>> = {
 
 type SettingsNavGroup = {
   readonly heading: string;
-  readonly headingHidden?: true;
   readonly paths: ReadonlyArray<SettingsPath>;
 };
 
-/** Sidebar order. A group with a hidden heading is set apart on screen by space alone. */
+/** Sidebar order across the seven canonical settings hubs. */
 const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   {
-    heading: msg("Preferences"),
-    headingHidden: true,
+    heading: msg("Workspace"),
+    paths: ["/settings/general", "/settings/chat", "/settings/diffs"],
+  },
+  {
+    heading: msg("Craft & Input"),
     paths: [
-      "/settings/general",
       "/settings/appearance",
-      "/settings/chat",
-      "/settings/diffs",
       "/settings/keybindings",
       "/settings/voice",
       "/settings/snap-shot",
     ],
   },
   {
-    heading: msg("Agents"),
-    paths: [
-      "/settings/providers",
-      "/settings/threads",
-      "/settings/browser",
-      "/settings/devices",
-      "/settings/scheduled-tasks",
-    ],
+    heading: msg("Agents & Runtime"),
+    paths: ["/settings/providers", "/settings/threads", "/settings/scheduled-tasks"],
   },
   {
-    heading: msg("Code"),
+    heading: msg("Previews & Devices"),
+    paths: ["/settings/browser", "/settings/devices"],
+  },
+  {
+    heading: msg("Code & Worktrees"),
     paths: ["/settings/projects", "/settings/source-control", "/settings/worktrees"],
   },
   {
-    heading: msg("Connections"),
-    paths: ["/settings/connections", "/settings/access", "/settings/secrets"],
+    heading: msg("Access & Governance"),
+    paths: [
+      "/settings/connections",
+      "/settings/access",
+      "/settings/secrets",
+      "/settings/diagnostics",
+    ],
   },
   {
-    heading: msg("More"),
-    headingHidden: true,
-    paths: ["/settings/maintenance", "/settings/labs", "/settings/about", "/settings/archived"],
+    heading: msg("System"),
+    paths: ["/settings/maintenance", "/settings/labs", "/settings/archived", "/settings/about"],
   },
 ];
 

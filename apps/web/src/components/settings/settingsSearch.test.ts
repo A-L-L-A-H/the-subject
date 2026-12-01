@@ -116,6 +116,63 @@ describe("searchSettings", () => {
     expect(ids("Language")).toEqual(["language", "speech-language", "dictation"]);
   });
 
+  it("exposes the seven canonical settings hubs with Diagnostics and conditional Secrets", () => {
+    const mapHubs = (hasSecretProvidersEnvironment: boolean) =>
+      settingsNavGroups(hasSecretProvidersEnvironment).map((group) => ({
+        heading: decodeMsg(group.heading),
+        paths: group.paths,
+      }));
+
+    expect(mapHubs(true)).toEqual([
+      {
+        heading: "Workspace",
+        paths: ["/settings/general", "/settings/chat", "/settings/diffs"],
+      },
+      {
+        heading: "Craft & Input",
+        paths: [
+          "/settings/appearance",
+          "/settings/keybindings",
+          "/settings/voice",
+          "/settings/snap-shot",
+        ],
+      },
+      {
+        heading: "Agents & Runtime",
+        paths: ["/settings/providers", "/settings/threads", "/settings/scheduled-tasks"],
+      },
+      {
+        heading: "Previews & Devices",
+        paths: ["/settings/browser", "/settings/devices"],
+      },
+      {
+        heading: "Code & Worktrees",
+        paths: ["/settings/projects", "/settings/source-control", "/settings/worktrees"],
+      },
+      {
+        heading: "Access & Governance",
+        paths: [
+          "/settings/connections",
+          "/settings/access",
+          "/settings/secrets",
+          "/settings/diagnostics",
+        ],
+      },
+      {
+        heading: "System",
+        paths: ["/settings/maintenance", "/settings/labs", "/settings/archived", "/settings/about"],
+      },
+    ]);
+
+    expect(mapHubs(false).find((group) => group.heading === "Access & Governance")).toEqual({
+      heading: "Access & Governance",
+      paths: ["/settings/connections", "/settings/access", "/settings/diagnostics"],
+    });
+
+    const allNavPaths = settingsNavGroups(true).flatMap((group) => group.paths);
+    expect(new Set(allNavPaths)).toEqual(new Set(Object.keys(SETTINGS_SECTION_LABELS)));
+  });
+
   it("shows the Secrets page in nav and search only when an environment enables secret providers", () => {
     const availability = {
       hasCloudPublicConfig: false,

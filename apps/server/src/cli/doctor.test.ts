@@ -4,6 +4,7 @@ import * as HostProcess from "@thesubject/shared/HostProcess";
 import * as NetService from "@thesubject/shared/Net";
 import * as NodeSqliteClient from "@thesubject/shared/nodeSqliteClient";
 import { assert, it } from "@effect/vitest";
+import * as Clock from "effect/Clock";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
@@ -20,7 +21,10 @@ import { doctorCommand, runDoctor } from "./doctor.ts";
 import { DatabaseMaintenance } from "../persistence/DatabaseMaintenance.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { acquireServerOwnership } from "../serverOwnership.ts";
-import { makePersistedServerRuntimeState } from "../serverRuntimeState.ts";
+import {
+  makePersistedServerRuntimeState,
+  persistServerRuntimeState,
+} from "../serverRuntimeState.ts";
 
 // An empty home, so no boot service unit installed on this machine is read.
 const layerHost = Layer.mergeAll(
@@ -274,4 +278,117 @@ it.effect("warns how long reclaiming can take and reports each step with its ela
     );
     assert.include(output, "Done in 12:48: 12.80 GiB -> 12.80 GiB, 1 superseded event removed.");
   }).pipe(Effect.provide(layerHost)),
+);
+
+it.live(
+  "doctor --dry-run previews stale dead-PID lock without mutating, --heal clears dead-PID lock, and live-PID lock is refused",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-doctor-heal-" });
+      const stateDir = path.join(baseDir, "userdata");
+      const dbPath = path.join(stateDir, "statev2.sqlite");
+      const runtimePath = path.join(stateDir, "server-runtime.json");
+      const repoMarker = path.join(baseDir, "user-repo-file.ts");
+      yield* fs.makeDirectory(stateDir, { recursive: true });
+      yield* fs.writeFileString(repoMarker, "export const safe = true;\n");
+      yield* SqlClient.SqlClient.pipe(
+        Effect.flatMap((sql) =>
+          Effect.gen(function* () {
+            yield* sql`PRAGMA auto_vacuum = INCREMENTAL`;
+            yield* sql`CREATE TABLE fixture (id INTEGER)`;
+          }),
+        ),
+        Effect.provide(NodeSqliteClient.layer({ filename: dbPath })),
+      );
+
+      const envLayer = ConfigProvider.layer(
+        ConfigProvider.fromEnv({
+          env: {
+            THESUBJECT_PORT: "3773",
+            THESUBJECT_TRACE_FILE: path.join(baseDir, "trace", "trace.ndjson"),
+          },
+        }),
+      );
+
+      const deadState = {
+        ...(yield* makePersistedServerRuntimeState({
+          config: { host: "127.0.0.1", devUrl: undefined },
+          port: 3773,
+        })),
+        pid: 2_147_483_647,
+      };
+      yield* persistServerRuntimeState({ path: runtimePath, state: deadState });
+
+      const dryRunLines: string[] = [];
+      const dryRunStartedAt = yield* Clock.monotonicTimeNanos;
+      yield* Command.runWith(doctorCommand, { version: "0.0.0" })([
+        "--base-dir",
+        baseDir,
+        "--dry-run",
+      ]).pipe(
+        Effect.provide(envLayer),
+        Effect.provideService(Console.Console, {
+          ...globalThis.console,
+          log: (...args: ReadonlyArray<unknown>) => {
+            dryRunLines.push(...args.join(" ").split("\n"));
+          },
+        }),
+      );
+      const dryRunElapsedMs =
+        Number((yield* Clock.monotonicTimeNanos) - dryRunStartedAt) / 1_000_000;
+
+      assert.isBelow(dryRunElapsedMs, 3000);
+      assert.isTrue(yield* fs.exists(runtimePath));
+      assert.isTrue(dryRunLines.some((line) => line.includes("Guided checks:")));
+      assert.isTrue(
+        dryRunLines.some(
+          (line) => line.includes("runtime-pid-lock") && line.includes("(healable)"),
+        ),
+      );
+      assert.isTrue(dryRunLines.some((line) => line.includes("Dry run: nothing changed.")));
+
+      const healLines: string[] = [];
+      yield* Command.runWith(doctorCommand, { version: "0.0.0" })([
+        "--base-dir",
+        baseDir,
+        "--heal",
+      ]).pipe(
+        Effect.provide(envLayer),
+        Effect.provideService(Console.Console, {
+          ...globalThis.console,
+          log: (...args: ReadonlyArray<unknown>) => {
+            healLines.push(...args.join(" ").split("\n"));
+          },
+        }),
+      );
+
+      assert.isFalse(yield* fs.exists(runtimePath));
+      assert.isTrue(
+        healLines.some((line) => line.includes("runtime-pid-lock") && line.includes("(healed)")),
+      );
+      assert.strictEqual(yield* fs.readFileString(repoMarker), "export const safe = true;\n");
+
+      // Live PID runtime metadata must never be deleted by --heal.
+      const liveState = yield* makePersistedServerRuntimeState({
+        config: { host: "127.0.0.1", devUrl: undefined },
+        port: 3773,
+      });
+      yield* persistServerRuntimeState({ path: runtimePath, state: liveState });
+
+      yield* Command.runWith(doctorCommand, { version: "0.0.0" })([
+        "--base-dir",
+        baseDir,
+        "--heal",
+      ]).pipe(
+        Effect.provide(envLayer),
+        Effect.provideService(Console.Console, {
+          ...globalThis.console,
+          log: () => {},
+        }),
+      );
+
+      assert.isTrue(yield* fs.exists(runtimePath));
+    }).pipe(Effect.provide(Layer.mergeAll(layerHost, NetService.layer))),
 );

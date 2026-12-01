@@ -1,5 +1,4 @@
 import { setManagedRelaySession } from "@thesubject/client-runtime/relay";
-import type { ReactNode } from "react";
 
 import { appAtomRegistry } from "../rpc/atomRegistry";
 
@@ -15,8 +14,4 @@ export function activateManagedRelayAuthentication(
     accountId,
     readClerkToken,
   });
-}
-
-export function ManagedRelayAuthProvider({ children }: { readonly children: ReactNode }) {
-  return children;
 }

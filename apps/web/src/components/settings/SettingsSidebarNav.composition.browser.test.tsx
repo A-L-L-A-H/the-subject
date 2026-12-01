@@ -131,9 +131,18 @@ it.each([1280, 390])("names each group by a heading outside it at %ipx wide", as
   await page.viewport(width, 800);
   await using _screen = await renderNav();
 
-  for (const name of ["Agents", "Code", "Connections"]) {
+  for (const name of [
+    "Workspace",
+    "Craft & Input",
+    "Agents & Runtime",
+    "Previews & Devices",
+    "Code & Worktrees",
+    "Access & Governance",
+    "System",
+  ]) {
     const heading = page.getByRole("heading", { name, level: 3 });
     await expect.element(heading).toBeInTheDocument();
+    expect(heading.element().classList.contains("sr-only")).toBe(false);
     const group = page.getByRole("group", { name }).element();
     expect(group.getAttribute("aria-labelledby")).toBe(heading.element().id);
     expect(group.contains(heading.element()), `the ${name} heading is inside its group`).toBe(

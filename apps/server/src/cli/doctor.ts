@@ -7,22 +7,12 @@ import * as Option from "effect/Option";
 import { Command, Flag, GlobalFlag, Prompt } from "effect/cli";
 
 import * as BootService from "../cloud/bootService.ts";
+import * as DoctorChecks from "../doctor/DoctorChecks.ts";
 import * as DatabaseMaintenance from "../persistence/DatabaseMaintenance.ts";
 import * as ServerOwnership from "../serverOwnership.ts";
 import { isProcessAlive, readPersistedServerRuntimeState } from "../serverRuntimeState.ts";
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
 import * as CliService from "./service.ts";
-
-// Pick the unit after rounding, so a size just under 1 GiB reads "1.00 GiB", not "1024.0 MiB".
-const formatBytes = (bytes: number) => {
-  const mebibytes = (bytes / 1024 ** 2).toFixed(1);
-  const kibibytes = Math.ceil(bytes / 1024);
-  return Number(mebibytes) >= 1024
-    ? `${(bytes / 1024 ** 3).toFixed(2)} GiB`
-    : kibibytes >= 1024
-      ? `${mebibytes} MiB`
-      : `${kibibytes} KiB`;
-};
 
 const formatElapsed = (nanos: bigint) => {
   const seconds = Number(nanos / 1_000_000_000n);
@@ -62,20 +52,75 @@ const lockServerHome = Effect.fn("runDoctor.lockServerHome")(function* (paths: {
   );
 });
 
+const printGuidedReport = Effect.fn("runDoctor.printGuidedReport")(function* (
+  report: DoctorChecks.GuidedDoctorCheckReport,
+) {
+  yield* Console.log("Guided checks:");
+  for (const finding of report.findings) {
+    const tag = finding.severity.toUpperCase();
+    const suffix = finding.healed ? " (healed)" : finding.healable ? " (healable)" : "";
+    yield* Console.log(
+      `  [${tag}] ${finding.id}: ${finding.summary}${suffix} (${finding.elapsedMs.toFixed(1)}ms)`,
+    );
+  }
+});
+
 export const runDoctor = Effect.fn("runDoctor")(function* (
-  paths: { readonly dbPath: string; readonly serverRuntimeStatePath: string },
-  options: { readonly fix: boolean; readonly dryRun: boolean; readonly interactive?: boolean },
+  paths: {
+    readonly dbPath: string;
+    readonly serverRuntimeStatePath: string;
+    readonly stateDir?: string;
+    readonly auditDir?: string;
+    readonly auditFilePath?: string;
+  },
+  options: {
+    readonly fix: boolean;
+    readonly heal?: boolean;
+    readonly dryRun: boolean;
+    readonly interactive?: boolean;
+  },
 ) {
   const databasePath = paths.dbPath;
+  const applyRecommended = options.fix || options.heal === true;
   const maintenance = yield* DatabaseMaintenance.DatabaseMaintenance;
-  const status = yield* maintenance.inspect(databasePath);
+  const status = yield* maintenance.inspect(databasePath).pipe(
+    Effect.map((inspected) => inspected),
+    Effect.catchTags({ DatabaseMissingError: () => Effect.succeed(null) }),
+  );
+
+  if (status === null) {
+    const guidedReport = yield* DoctorChecks.runGuidedDoctorChecks({
+      stateDir: paths.stateDir,
+      dbPath: databasePath,
+      serverRuntimeStatePath: paths.serverRuntimeStatePath,
+      auditDir: paths.auditDir,
+      auditFilePath: paths.auditFilePath,
+      heal: applyRecommended && !options.dryRun,
+      dryRun: options.dryRun,
+    });
+    yield* printGuidedReport(guidedReport);
+    if (options.dryRun) {
+      yield* Console.log("\nDry run: nothing changed.");
+      return;
+    }
+    const hasHealable = guidedReport.findings.some(
+      (finding) => finding.healable && !finding.healed,
+    );
+    if (!applyRecommended && hasHealable) {
+      yield* Console.log(
+        "\nRun in a terminal to choose repairs, or pass --heal or --fix for the recommended ones.",
+      );
+    }
+    return;
+  }
+
   yield* Console.log(
-    `Database: ${formatBytes(status.databaseBytes)}, ${formatBytes(status.reclaimableBytes)} reclaimable.`,
+    `Database: ${DoctorChecks.formatBytes(status.databaseBytes)}, ${DoctorChecks.formatBytes(status.reclaimableBytes)} reclaimable.`,
   );
   const legacyRecords = status.legacyOnlyRecords;
   if (status.legacyDatabaseBytes !== null) {
     yield* Console.log(
-      `Database from before 0.1.0: ${formatBytes(status.legacyDatabaseBytes)}, kept for rolling back.`,
+      `Database from before 0.1.0: ${DoctorChecks.formatBytes(status.legacyDatabaseBytes)}, kept for rolling back.`,
     );
     if (legacyRecords === null) {
       yield* Console.log(
@@ -87,6 +132,19 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
       );
     }
   }
+
+  const guidedReport = yield* DoctorChecks.runGuidedDoctorChecks({
+    stateDir: paths.stateDir,
+    dbPath: databasePath,
+    serverRuntimeStatePath: paths.serverRuntimeStatePath,
+    auditDir: paths.auditDir,
+    auditFilePath: paths.auditFilePath,
+    heal: applyRecommended && !options.dryRun,
+    dryRun: options.dryRun,
+    databaseStatus: status,
+  });
+  yield* printGuidedReport(guidedReport);
+
   const repairs = [
     ...(status.incrementalVacuumEnabled && status.reclaimableBytes === 0
       ? []
@@ -98,7 +156,7 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
               status.incrementalVacuumEnabled
                 ? "Returns unused space to disk."
                 : "Returns unused space to disk and turns on automatic shrinking."
-            }\n  Rewrites the whole ${formatBytes(status.databaseBytes)} database, which can take more than an hour on a large database or slow disk.\n  Pauses the background service, if installed, while it runs and may need temporary disk space.`,
+            }\n  Rewrites the whole ${DoctorChecks.formatBytes(status.databaseBytes)} database, which can take more than an hour on a large database or slow disk.\n  Pauses the background service, if installed, while it runs and may need temporary disk space.`,
             recommended:
               !status.incrementalVacuumEnabled ||
               status.reclaimableBytes >= DATABASE_COMPACTION_RECOMMENDED_BYTES,
@@ -113,13 +171,21 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
           {
             id: "legacy" as const,
             title: "Delete the database from before 0.1.0",
-            description: `Frees ${formatBytes(status.legacyDatabaseBytes)}.\n  Warning: after this, a The Subject version before 0.1.0 starts with no threads or settings, so you can no longer roll back.`,
+            description: `Frees ${DoctorChecks.formatBytes(status.legacyDatabaseBytes)}.\n  Warning: after this, a The Subject version before 0.1.0 starts with no threads or settings, so you can no longer roll back.`,
             recommended: false,
           },
         ]),
   ];
-  if (repairs.length === 0) {
-    yield* Console.log("Nothing to repair.");
+  const healableGuided = guidedReport.findings.filter(
+    (finding) => finding.healable && !finding.healed && finding.id !== "state-database",
+  );
+  const healedGuided = guidedReport.findings.filter((finding) => finding.healed);
+
+  if (repairs.length === 0 && healableGuided.length === 0) {
+    yield* Console.log(healedGuided.length > 0 ? "Guided healing complete." : "Nothing to repair.");
+    if (options.dryRun) {
+      yield* Console.log("\nDry run: nothing changed.");
+    }
     return;
   }
   for (const repair of repairs) {
@@ -127,32 +193,55 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
       `\n${repair.title}${repair.recommended ? " (recommended)" : ""}\n  ${repair.description}`,
     );
   }
+  for (const finding of healableGuided) {
+    yield* Console.log(`\nClear stale server runtime lock (recommended)\n  ${finding.summary}`);
+  }
   if (options.dryRun) {
     yield* Console.log("\nDry run: nothing changed.");
     return;
   }
   const interactive = options.interactive ?? Boolean(process.stdin.isTTY && process.stdout.isTTY);
-  if (!options.fix && !interactive) {
+  if (!applyRecommended && !interactive) {
     yield* Console.log(
-      "\nRun in a terminal to choose repairs, or pass --fix for the recommended ones.",
+      "\nRun in a terminal to choose repairs, or pass --heal or --fix for the recommended ones.",
     );
     return;
   }
-  const selected = options.fix
+  const interactiveChoices = [
+    ...repairs.map((repair) => ({
+      title: repair.title + (repair.recommended ? " (recommended)" : ""),
+      value: repair.id as "database" | "legacy" | "runtime-pid-lock",
+      selected: repair.recommended,
+    })),
+    ...healableGuided.map((finding) => ({
+      title: `Clear stale server runtime lock (${finding.id}) (recommended)`,
+      value: "runtime-pid-lock" as const,
+      selected: true,
+    })),
+  ];
+  const selected = applyRecommended
     ? repairs.filter((repair) => repair.recommended).map((repair) => repair.id)
     : yield* Prompt.run(
         Prompt.MultiSelect({
           message: "Choose repairs to run",
-          choices: repairs.map((repair) => ({
-            title: repair.title + (repair.recommended ? " (recommended)" : ""),
-            value: repair.id,
-            selected: repair.recommended,
-          })),
+          choices: interactiveChoices,
         }),
       ).pipe(Effect.catchTags({ QuitError: () => Effect.succeed([]) }));
-  if (selected.length === 0) {
+  if (selected.includes("runtime-pid-lock")) {
+    yield* DoctorChecks.runGuidedDoctorChecks({
+      stateDir: paths.stateDir,
+      dbPath: databasePath,
+      serverRuntimeStatePath: paths.serverRuntimeStatePath,
+      auditDir: paths.auditDir,
+      auditFilePath: paths.auditFilePath,
+      heal: true,
+      dryRun: false,
+      databaseStatus: status,
+    });
+  }
+  if (selected.length === 0 && healedGuided.length === 0) {
     yield* Console.log(
-      options.fix
+      applyRecommended
         ? "No recommended repairs; nothing changed."
         : "No repairs selected; nothing changed.",
     );
@@ -176,7 +265,7 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
           Clock.monotonicTimeNanos.pipe(
             Effect.flatMap((now) =>
               Console.log(
-                `Done in ${formatElapsed(now - startedAt)}: ${formatBytes(result.beforeBytes)} -> ${formatBytes(result.afterBytes)}, ${result.deletedEventCount} superseded ${result.deletedEventCount === 1 ? "event" : "events"} removed.`,
+                `Done in ${formatElapsed(now - startedAt)}: ${DoctorChecks.formatBytes(result.beforeBytes)} -> ${DoctorChecks.formatBytes(result.afterBytes)}, ${result.deletedEventCount} superseded ${result.deletedEventCount === 1 ? "event" : "events"} removed.`,
               ),
             ),
           ),
@@ -198,8 +287,12 @@ export const doctorCommand = Command.make("doctor", {
     Flag.withDescription("Apply the recommended repairs without prompting."),
     Flag.withDefault(false),
   ),
+  heal: Flag.Boolean("heal").pipe(
+    Flag.withDescription("Run guided diagnostics and apply safe non-destructive healing."),
+    Flag.withDefault(false),
+  ),
   dryRun: Flag.Boolean("dry-run").pipe(
-    Flag.withDescription("Show the repairs without changing anything, even with --fix."),
+    Flag.withDescription("Show the repairs without changing anything, even with --fix or --heal."),
     Flag.withDefault(false),
   ),
 }).pipe(
@@ -212,9 +305,11 @@ export const doctorCommand = Command.make("doctor", {
       const config = yield* resolveCliAuthConfig(flags, logLevel, {
         prepareDirectories: !flags.dryRun,
       });
-      yield* runDoctor(config, { fix: flags.fix, dryRun: flags.dryRun }).pipe(
-        Effect.provide(Layer.merge(DatabaseMaintenance.layer, CliService.layer(config))),
-      );
+      yield* runDoctor(config, {
+        fix: flags.fix,
+        heal: flags.heal,
+        dryRun: flags.dryRun,
+      }).pipe(Effect.provide(Layer.merge(DatabaseMaintenance.layer, CliService.layer(config))));
     }),
   ),
 );

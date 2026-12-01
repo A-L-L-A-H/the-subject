@@ -921,7 +921,7 @@ export const IRIS_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
-export const THESUBJECT_RIOT_THEME: ThemeDefinition = {
+const THESUBJECT_RIOT_THEME: ThemeDefinition = {
   id: "thesubject-riot",
   label: "The Subject Riot",
   appearance: "light",

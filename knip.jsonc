@@ -151,10 +151,6 @@
       "includeEntryExports": true,
       "entry": ["src/auth/index.ts"],
     },
-    "packages/shared": {
-      "includeEntryExports": true,
-      "entry": ["src/branding.ts"],
-    },
     "packages/effect-acp": {
       "includeEntryExports": true,
       "entry": ["test/fixtures/*.ts"],
