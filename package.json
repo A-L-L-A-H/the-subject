@@ -161,6 +161,7 @@
     "@tailwindcss/node": "catalog:",
     "@tailwindcss/oxide": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "@tanstack/router-core": "1.171.8",
     "@types/node": "catalog:",
     "@types/ws": "catalog:",
     "@vitest/browser": "5.1.1",
