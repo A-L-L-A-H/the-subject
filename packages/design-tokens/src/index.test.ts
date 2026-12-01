@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  BREAKPOINTS,
   DEFAULT_DARK_GENRE_DNA,
   DEFAULT_LIGHT_GENRE_DNA,
   DEFAULT_MOTION_PROFILE,
   GENRE_DNA_PRESETS,
+  MOTION_TOKENS,
   RIOT_PALETTE,
+  SPACING_SCALE,
+  TYPOGRAPHY_SCALE,
   resolveGenreDna,
 } from "./index.ts";
 
@@ -32,5 +36,15 @@ describe("@thesubject/design-tokens", () => {
       "data-dna": "zine-riot",
       "data-motion-profile": "none",
     });
+  });
+
+  it("exposes deterministic spacing, typography, breakpoint, and motion scales", () => {
+    expect(SPACING_SCALE[4]).toBe("16px");
+    expect(TYPOGRAPHY_SCALE.display).toBe("2.25rem");
+    expect(BREAKPOINTS.desktop).toBe(1280);
+    expect(MOTION_TOKENS.none.durationMs).toBe(0);
+    expect(MOTION_TOKENS.subtle.durationMs).toBe(140);
+    expect(RIOT_PALETTE.light.primaryInk).toBe("#0a0a0c");
+    expect(RIOT_PALETTE.dark.accentInk).toBe("#0a0a0c");
   });
 });

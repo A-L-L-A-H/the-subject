@@ -1,26 +1,104 @@
-/* Thesubject anti-mainstream DNA tokens (--ts-*) with --mw-* compatibility aliases */
+/* The Subject Identity Forge — Layered Zine Riot & Tactical HUD Design Tokens (--ts-* / --mw-*) */
 :root {
+  /* Layer 1 & 2: Typography & Font Primitives */
   --ts-font-display: "Anton", "Space Grotesk", "Inter Variable", system-ui, sans-serif;
   --ts-font-sans: "Space Grotesk", "Inter Variable", system-ui, sans-serif;
   --ts-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --ts-paper: #f5efdf;
-  --ts-paper-raised: #fff9eb;
-  --ts-ink: #0a0a0c;
-  --ts-ink-muted: #4a463d;
-  --ts-primary: #ffe031;
-  --ts-primary-ink: #0a0a0c;
-  --ts-accent: #ff2e88;
-  --ts-accent-ink: #fff9eb;
-  --ts-cyan: #0077a8;
+  --ts-text-xs: 0.6875rem;
+  --ts-text-sm: 0.75rem;
+  --ts-text-base: 0.875rem;
+  --ts-text-md: 1rem;
+  --ts-text-lg: 1.25rem;
+  --ts-text-xl: 1.5rem;
+  --ts-text-display: 2.25rem;
+  --ts-leading-tight: 1.15;
+  --ts-leading-normal: 1.45;
+  --ts-leading-relaxed: 1.65;
+  --ts-label-tracking: 0.14em;
+
+  /* Layer 2: Color Primitives */
+  --ts-primitive-paper-100: #fff9eb;
+  --ts-primitive-paper-200: #f5efdf;
+  --ts-primitive-ink-900: #09090b;
+  --ts-primitive-ink-950: #0a0a0c;
+  --ts-primitive-ink-700: #4a463d;
+  --ts-primitive-ink-300: #a8a293;
+  --ts-primitive-acid-400: #ffe031;
+  --ts-primitive-riot-500: #ff2e88;
+  --ts-primitive-cyan-500: #0077a8;
+  --ts-primitive-cyan-400: #00b8f0;
+  --ts-primitive-red-600: #c8102e;
+  --ts-primitive-red-400: #ff5c77;
+  --ts-primitive-amber-700: #b25e00;
+  --ts-primitive-amber-400: #ffb020;
+  --ts-primitive-green-700: #116b3b;
+  --ts-primitive-green-400: #38d399;
+
+  /* Layer 2: Spacing, Geometry, Z-Index & Motion Primitives */
+  --ts-space-1: 4px;
+  --ts-space-2: 8px;
+  --ts-space-3: 12px;
+  --ts-space-4: 16px;
+  --ts-space-6: 24px;
+  --ts-space-8: 32px;
+  --ts-space-12: 48px;
+  --ts-border-width: 2px;
+  --ts-border-hairline: 1px;
+  --ts-radius: 2px;
+  --ts-z-base: 0;
+  --ts-z-sticky: 20;
+  --ts-z-popover: 40;
+  --ts-z-modal: 60;
+  --ts-z-toast: 80;
+  --ts-motion-duration: 140ms;
+  --ts-motion-duration-fast: 90ms;
+  --ts-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ts-disabled-opacity: 0.45;
+
+  /* Layer 3: Semantic Polarity Tokens (Light default / Zine Riot) */
+  --ts-paper: var(--ts-primitive-paper-200);
+  --ts-paper-raised: var(--ts-primitive-paper-100);
+  --ts-ink: var(--ts-primitive-ink-950);
+  --ts-ink-muted: var(--ts-primitive-ink-700);
+  --ts-primary: var(--ts-primitive-acid-400);
+  --ts-primary-ink: var(--ts-primitive-ink-950);
+  --ts-accent: var(--ts-primitive-riot-500);
+  --ts-accent-ink: var(--ts-primitive-paper-100);
+  --ts-cyan: var(--ts-primitive-cyan-500);
   --ts-grid-line: rgba(10, 10, 12, 0.14);
   --ts-shadow-ink: 4px 4px 0 0 #0a0a0c;
-  --ts-border-width: 2px;
-  --ts-radius: 2px;
-  --ts-label-tracking: 0.14em;
-  --ts-motion-duration: 140ms;
-  --ts-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  --ts-bg: var(--ts-paper);
+  --ts-fg: var(--ts-ink);
+  --ts-fg-muted: var(--ts-ink-muted);
+  --ts-surface: var(--ts-paper);
+  --ts-surface-elevated: var(--ts-paper-raised);
+  --ts-border: var(--ts-ink);
+  --ts-action-primary: var(--ts-primary);
+  --ts-action-primary-fg: var(--ts-primary-ink);
+  --ts-action-secondary: var(--ts-paper-raised);
+  --ts-action-secondary-fg: var(--ts-ink);
+  --ts-focus-ring: var(--ts-cyan);
+  --ts-status-success: var(--ts-primitive-green-700);
+  --ts-status-warning: var(--ts-primitive-amber-700);
+  --ts-status-error: var(--ts-primitive-red-600);
+  --ts-status-info: var(--ts-cyan);
+
+  /* Layer 4: Component Tokens */
+  --ts-btn-radius: var(--ts-radius);
+  --ts-btn-border: var(--ts-border-width) solid var(--ts-border);
+  --ts-btn-shadow: 2px 2px 0 0 var(--ts-ink);
+  --ts-input-bg: var(--ts-surface-elevated);
+  --ts-input-border: var(--ts-border-width) solid var(--ts-border);
+  --ts-panel-bg: var(--ts-surface-elevated);
+  --ts-panel-border: var(--ts-border-width) solid var(--ts-border);
+  --ts-panel-shadow: var(--ts-shadow-ink);
+  --ts-badge-radius: var(--ts-radius);
+  --ts-keycap-bg: var(--ts-surface-elevated);
+  --ts-keycap-border: var(--ts-border-hairline) solid var(--ts-border);
+
+  /* Compatibility Aliases for Moonwitness / Design Integration */
   --mw-paper: var(--ts-paper);
   --mw-paper-raised: var(--ts-paper-raised);
   --mw-ink: var(--ts-ink);
@@ -31,53 +109,72 @@
 
 :root.dark,
 [data-dna="tactical-hud"] {
-  --ts-paper: #09090b;
+  --ts-paper: var(--ts-primitive-ink-900);
   --ts-paper-raised: #121216;
-  --ts-ink: #f5efdf;
-  --ts-ink-muted: #a8a293;
-  --ts-primary: #ff2e88;
-  --ts-primary-ink: #fff9eb;
-  --ts-accent: #ffe031;
-  --ts-accent-ink: #0a0a0c;
-  --ts-cyan: #00b8f0;
+  --ts-ink: var(--ts-primitive-paper-200);
+  --ts-ink-muted: var(--ts-primitive-ink-300);
+  --ts-primary: var(--ts-primitive-riot-500);
+  --ts-primary-ink: var(--ts-primitive-paper-100);
+  --ts-accent: var(--ts-primitive-acid-400);
+  --ts-accent-ink: var(--ts-primitive-ink-950);
+  --ts-cyan: var(--ts-primitive-cyan-400);
   --ts-grid-line: rgba(245, 239, 223, 0.14);
   --ts-shadow-ink: 4px 4px 0 0 #000000;
   --ts-radius: 2px;
+  --ts-status-success: var(--ts-primitive-green-400);
+  --ts-status-warning: var(--ts-primitive-amber-400);
+  --ts-status-error: var(--ts-primitive-red-400);
 }
 
 [data-dna="zine-riot"] {
-  --ts-paper: #f5efdf;
-  --ts-paper-raised: #fff9eb;
-  --ts-ink: #0a0a0c;
-  --ts-ink-muted: #4a463d;
-  --ts-primary: #ffe031;
-  --ts-primary-ink: #0a0a0c;
-  --ts-accent: #ff2e88;
-  --ts-accent-ink: #fff9eb;
-  --ts-cyan: #0077a8;
+  --ts-paper: var(--ts-primitive-paper-200);
+  --ts-paper-raised: var(--ts-primitive-paper-100);
+  --ts-ink: var(--ts-primitive-ink-950);
+  --ts-ink-muted: var(--ts-primitive-ink-700);
+  --ts-primary: var(--ts-primitive-acid-400);
+  --ts-primary-ink: var(--ts-primitive-ink-950);
+  --ts-accent: var(--ts-primitive-riot-500);
+  --ts-accent-ink: var(--ts-primitive-paper-100);
+  --ts-cyan: var(--ts-primitive-cyan-500);
   --ts-grid-line: rgba(10, 10, 12, 0.14);
   --ts-shadow-ink: 4px 4px 0 0 #0a0a0c;
   --ts-radius: 2px;
+  --ts-status-success: var(--ts-primitive-green-700);
+  --ts-status-warning: var(--ts-primitive-amber-700);
+  --ts-status-error: var(--ts-primitive-red-600);
 }
 
 [data-dna="shonen-anime"] {
-  --ts-primary: #ff2e88;
-  --ts-accent: #ffe031;
+  --ts-primary: var(--ts-primitive-riot-500);
+  --ts-primary-ink: var(--ts-primitive-paper-100);
+  --ts-accent: var(--ts-primitive-acid-400);
+  --ts-accent-ink: var(--ts-primitive-ink-950);
   --ts-shadow-ink: 5px 5px 0 0 var(--ts-ink);
   --ts-radius: 0px;
 }
 
 [data-dna="cozy-story"] {
-  --ts-primary: #ffe031;
-  --ts-accent: #0077a8;
+  --ts-primary: var(--ts-primitive-acid-400);
+  --ts-primary-ink: var(--ts-primitive-ink-950);
+  --ts-accent: var(--ts-primitive-cyan-500);
+  --ts-accent-ink: var(--ts-primitive-paper-100);
   --ts-shadow-ink: 2px 2px 0 0 var(--ts-ink);
   --ts-radius: 6px;
 }
 
 [data-motion-profile="subtle"] {
   --ts-motion-duration: 140ms;
+  --ts-motion-duration-fast: 90ms;
 }
 
 [data-motion-profile="none"] {
   --ts-motion-duration: 0ms;
+  --ts-motion-duration-fast: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ts-motion-duration: 0ms;
+    --ts-motion-duration-fast: 0ms;
+  }
 }

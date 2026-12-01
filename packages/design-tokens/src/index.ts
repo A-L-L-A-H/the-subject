@@ -13,6 +13,44 @@ export const DEFAULT_DARK_GENRE_DNA: GenreDnaPreset = "tactical-hud";
 export const DEFAULT_LIGHT_GENRE_DNA: GenreDnaPreset = "zine-riot";
 export const DEFAULT_MOTION_PROFILE: MotionProfile = "subtle";
 
+export const SPACING_SCALE = {
+  1: "4px",
+  2: "8px",
+  3: "12px",
+  4: "16px",
+  6: "24px",
+  8: "32px",
+  12: "48px",
+} as const;
+
+export const TYPOGRAPHY_SCALE = {
+  xs: "0.6875rem",
+  sm: "0.75rem",
+  base: "0.875rem",
+  md: "1rem",
+  lg: "1.25rem",
+  xl: "1.5rem",
+  display: "2.25rem",
+} as const;
+
+export const BREAKPOINTS = {
+  mobile: 0,
+  tablet: 768,
+  laptop: 1024,
+  desktop: 1280,
+} as const;
+
+export const MOTION_TOKENS: Readonly<
+  Record<
+    MotionProfile,
+    { readonly durationMs: number; readonly fastMs: number; readonly ease: string }
+  >
+> = {
+  none: { durationMs: 0, fastMs: 0, ease: "linear" },
+  subtle: { durationMs: 140, fastMs: 90, ease: "cubic-bezier(0.22, 1, 0.36, 1)" },
+  full: { durationMs: 220, fastMs: 120, ease: "cubic-bezier(0.22, 1, 0.36, 1)" },
+} as const;
+
 export interface RiotModePalette {
   readonly paper: string;
   readonly paperRaised: string;
