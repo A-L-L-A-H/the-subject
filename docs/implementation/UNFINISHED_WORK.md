@@ -2,7 +2,7 @@
 
 ## 1. Deferred Transformation Waves (Prompt 04 Roadmap)
 
-- **Wave 4 Features (`F8`, `F9`, `F10`):** Remaining Wave 4 capabilities outside Wave 1–3 deliverables.
+- **Wave 4 Feature (`F10`):** Remaining Wave 4 capability outside Wave 1–3 deliverables.
 
 ## 2. Verification Gaps
 
@@ -11,8 +11,13 @@
 
 ## 3. Pre-Existing Repository Issues Observed (Outside Current Scope)
 
-- `bun x vp run --filter thesubject typecheck` reports pre-existing errors in untouched `apps/server` files (e.g. `TS377049` `deterministicKeys` across legacy `t3/` keys, `SubjectAccountRepository.ts`, `PolicyEngineV2.ts`, `localAuth.test.ts`, `publicConfig.ts`, `secretProviderDefinitions.test.ts`, `builtInDrivers.ts`), with 0 errors in Milestone 1/2 touched server files.
+- `bun x vp run --filter thesubject typecheck` reports pre-existing errors in untouched `apps/server` files (e.g. `TS377049` `deterministicKeys` across legacy `t3/` keys, `SubjectAccountRepository.ts`, `PolicyEngineV2.ts`, `localAuth.test.ts`, `publicConfig.ts`, `secretProviderDefinitions.test.ts`, `builtInDrivers.ts`), with 0 errors in Milestone 1/2/3/4 touched server files.
 - `bun x vp run --filter @thesubject/mobile typecheck` reports 15 pre-existing errors in untouched files (`managedRelayTokenStore.ts`, `AppearancePreferencesProvider.tsx`, `ThemeAppearanceSection.tsx`, `showcaseEnvironmentRows.ts`, `thread-work-log.tsx`), with 0 errors in Milestone 1 touched mobile files.
+
+### Resolved in Milestone 4 (Wave 4 P2)
+
+- **Track F8 — Scoped Ephemeral Review Links:** Delivered in `packages/contracts/src/reviewLinks.ts`, migration `125_EphemeralReviewLinks.ts`, and `apps/server/src/guest/EphemeralReviewLinkService.ts` (time-scoped guest review tokens, single-use HMAC verification, revocation by project owner, `< 5ms` lookup, 5/5 tests).
+- **Track F9 — Local FTS5 Knowledge Index:** Delivered in `packages/contracts/src/knowledgeIndex.ts`, migration `124_KnowledgeIndexFts5.ts`, and `apps/server/src/knowledge/LocalKnowledgeIndexService.ts` (incremental upserts `< 20ms`, FTS5 ranking, project isolation, provenance grounding, injection-safe parsing, 9/9 tests).
 
 ### Resolved in Milestone 3 (Wave 3 P2)
 

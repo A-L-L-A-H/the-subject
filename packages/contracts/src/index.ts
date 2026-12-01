@@ -82,3 +82,5 @@ export * from "./clientRpcPermissions.ts";
 export * from "./governance.ts";
 export * from "./provenance.ts";
 export * from "./automation.ts";
+export * from "./knowledgeIndex.ts";
+export * from "./reviewLinks.ts";

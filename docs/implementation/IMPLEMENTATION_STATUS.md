@@ -31,7 +31,15 @@ This status covers Wave 1 (P0) Governance & Isolation delivery (Milestone 1), Wa
 
 ### Planned Scope Not Implemented Here
 
-- Wave 4 (`F8`, `F9`, `F10`) capabilities from Prompt 04 remain out of scope and are itemized in [`UNFINISHED_WORK.md`](./UNFINISHED_WORK.md).
+- Wave 4 (`F10`) capabilities from Prompt 04 remain out of scope and are itemized in [`UNFINISHED_WORK.md`](./UNFINISHED_WORK.md).
+
+## 1b. Delivered Scope (Milestone 4 — Wave 4 P2)
+
+- **Scoped Ephemeral Review Links (`F8`):** Added contract schema in [`packages/contracts/src/reviewLinks.ts`](../../packages/contracts/src/reviewLinks.ts) (with [`reviewLinks.test.ts`](../../packages/contracts/src/reviewLinks.test.ts)), SQLite migration [`125_EphemeralReviewLinks.ts`](../../apps/server/src/persistence/Migrations/125_EphemeralReviewLinks.ts), and Effect service [`EphemeralReviewLinkService.ts`](../../apps/server/src/guest/EphemeralReviewLinkService.ts) (with [`EphemeralReviewLinkService.test.ts`](../../apps/server/src/guest/EphemeralReviewLinkService.test.ts)): time-scoped guest review tokens, single-use HMAC verification, revocation by project owner, and `< 5ms` lookup.
+
+- **Local FTS5 Knowledge Index (`F9`):** Added contract schema in [`packages/contracts/src/knowledgeIndex.ts`](../../packages/contracts/src/knowledgeIndex.ts) (with [`knowledgeIndex.test.ts`](../../packages/contracts/src/knowledgeIndex.test.ts)), SQLite FTS5 migration [`124_KnowledgeIndexFts5.ts`](../../apps/server/src/persistence/Migrations/124_KnowledgeIndexFts5.ts), and Effect service [`LocalKnowledgeIndexService.ts`](../../apps/server/src/knowledge/LocalKnowledgeIndexService.ts) (with [`LocalKnowledgeIndexService.test.ts`](../../apps/server/src/knowledge/LocalKnowledgeIndexService.test.ts)): incremental upserts with `< 20ms` budget (median/p95 over 300 docs), FTS5 ranking across title/content, project isolation, provenance grounding round-trip, and injection-safe query parsing.
+
+- **Central wiring:** Exported `reviewLinks.ts` / `knowledgeIndex.ts` from [`packages/contracts/src/index.ts`](../../packages/contracts/src/index.ts), registered migrations 124/125 in [`Migrations.ts`](../../apps/server/src/persistence/Migrations.ts), provisioned both service layers in [`apps/server/src/server.ts`](../../apps/server/src/server.ts).
 
 ## 2. Verified Checks (Observed Locally — Milestone 3)
 
@@ -45,6 +53,19 @@ This status covers Wave 1 (P0) Governance & Isolation delivery (Milestone 1), Wa
 | `bun x vp lint`                                                               | Passed  | Exit 0 (`31 warnings` pre-existing in untouched files, `0 errors`)                                                                                                    |
 | Typecheck (`@thesubject/contracts`, `@thesubject/intelligence`, `thesubject`) | Passed  | Exit 0 (pre-existing `TS377141` brand suggestions in untouched files only)                                                                                            |
 | Production bundle (`bun x vp run --filter thesubject build`)                  | Passed  | Exit 0 (`vp run: 2/2 successful`: `apps/web` `33.95s` + `apps/server` `vp pack`)                                                                                      |
+
+## 2c. Verified Checks (Observed Locally — Milestone 4)
+
+| Check                                                                                    | Outcome | Observed Result                                                                                                                                                                 |
+| ---------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Targeted Vitest suite (5 files, Milestone 4)                                             | Passed  | `5 passed (5)` files, `31 passed (31)` tests (`packages/contracts` reviewLinks 8 + knowledgeIndex 7, `apps/server` Migrations 11, EphemeralReviewLink 5, LocalKnowledgeIndex 9) |
+| `bun x vp run i18n:check`                                                                | Passed  | Exit 0 (`i18n catalogs match the source in apps/web, apps/mobile, apps/desktop.`)                                                                                               |
+| Brand & auth guardrails (`check-brand-auth.cjs`)                                         | Passed  | Exit 0                                                                                                                                                                          |
+| Dead files check (`bun run knip:check:files`)                                            | Passed  | Exit 0                                                                                                                                                                          |
+| `bun x vp fmt --check`                                                                   | Passed  | Exit 0 (`All matched files use the correct format`)                                                                                                                             |
+| `bun x vp lint`                                                                          | Passed  | Exit 0 (`31 warnings` pre-existing in untouched files, `0 errors`)                                                                                                              |
+| Typecheck (new files: `src/knowledge`, `EphemeralReviewLinkService`, migrations 124/125) | Passed  | Exit 0 (pre-existing `TS377141` brand suggestions in `src/knowledge` only, no errors)                                                                                           |
+| Production bundle (`bun x vp run --filter thesubject build`)                             | Passed  | Exit 0 (`vp run: 2/2 successful`)                                                                                                                                               |
 
 ## 2b. Verified Checks (Observed Locally — Milestone 2)
 

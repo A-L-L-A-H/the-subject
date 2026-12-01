@@ -134,6 +134,8 @@ import Migration0120 from "./Migrations/120_PeerLinkReachabilityErrors.ts";
 import Migration0121 from "./Migrations/121_GovernanceAndRuntimeLeases.ts";
 import Migration0122 from "./Migrations/122_ProvenanceLineage.ts";
 import Migration0123 from "./Migrations/123_DurableAutomation.ts";
+import Migration0124 from "./Migrations/124_KnowledgeIndexFts5.ts";
+import Migration0125 from "./Migrations/125_EphemeralReviewLinks.ts";
 
 const migrationEntries = [
   [1, "OrchestrationEvents", Migration0001],
@@ -260,6 +262,8 @@ const migrationEntries = [
   [121, "GovernanceAndRuntimeLeases", Migration0121],
   [122, "ProvenanceLineage", Migration0122],
   [123, "DurableAutomation", Migration0123],
+  [124, "KnowledgeIndexFts5", Migration0124],
+  [125, "EphemeralReviewLinks", Migration0125],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
