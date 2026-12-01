@@ -56,8 +56,8 @@ jobs:
         id: detect
         uses: ./.github/actions/ci-changes
 
-  # Brand & Auth Guard runs before any build job to reject T3/Clerk branding
-  # and auth patterns in tracked source.
+  # Brand & Auth Guard runs before any build job to reject legacy T3
+  # branding and auth patterns in tracked source.
   brand_auth_guard:
     name: Brand & Auth Guard
     needs: changes
