@@ -1,7 +1,8 @@
 "use strict";
 
-const { execSync } = require("node:child_process");
+const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
+const { join, relative, sep } = require("node:path");
 
 const PATTERNS = [
   "T3CODE_",
@@ -29,19 +30,37 @@ for (const pattern of PATTERNS) {
 
 const EXCLUDES = [".repos/", "node_modules/", "dist/", "build/"];
 
+// The checker and its test are allowed to contain the forbidden patterns as
+// literals; exclude both from the scanned set so the guard does not flag itself.
+const SELF_FILES = new Set([
+  normalizeSep(relative(process.cwd(), join(__dirname, "check-brand-auth.cjs"))),
+  normalizeSep(relative(process.cwd(), join(__dirname, "check-brand-auth.test.cjs"))),
+]);
+
+function normalizeSep(p) {
+  return p.split(sep).join("/");
+}
+
 function isExcluded(file) {
+  if (SELF_FILES.has(file)) return true;
   return EXCLUDES.some((ex) => file === ex || file.startsWith(ex));
 }
 
 function getTrackedFiles() {
   let out;
   try {
-    out = execSync("git ls-files", { encoding: "utf8" });
+    // execFileSync with shell: false never routes through cmd.exe, and the
+    // large maxBuffer avoids ENOBUFS on Windows for large repos.
+    out = execFileSync("git", ["ls-files", "-z"], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      shell: false,
+    });
   } catch (err) {
     console.error("error: git ls-files failed:", err.message);
     return [];
   }
-  return out.split(/\r?\n/).filter(Boolean);
+  return out.split("\0").filter(Boolean);
 }
 
 function escapeRegExp(str) {
