@@ -47,7 +47,7 @@ it.layer(services, { excludeTestServices: true })("terminal startup deadlines", 
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-terminal-probes-" });
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-terminal-probes-" });
         const first = yield* Deferred.make<void>();
         const second = yield* Deferred.make<void>();
         const stalled: NodeChildProcess.ChildProcess[] = [];
@@ -111,7 +111,7 @@ it.layer(services, { excludeTestServices: true })("terminal startup deadlines", 
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3-terminal-startup-" });
+      const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-terminal-startup-" });
       const cacheDir = path.join(cwd, "cache");
       const receiptsDir = path.join(cacheDir, "acp-registry", "package-installs");
       const waiting = yield* Deferred.make<void>();
@@ -196,7 +196,7 @@ it.layer(services, { excludeTestServices: true })("terminal startup retention", 
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3-terminal-reopen-" });
+        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-terminal-reopen-" });
         const writing = yield* Deferred.make<void>();
         const release = yield* Deferred.make<void>();
         const processes: PtyProcess[] = [];

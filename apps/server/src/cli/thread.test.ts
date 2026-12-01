@@ -61,7 +61,7 @@ it.effect("list includes delegated threads across pages and still leaves out sub
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-thread-list-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-thread-list-" });
     yield* persistServerRuntimeState({
       path: path.join(baseDir, "userdata", "server-runtime.json"),
       state: yield* makePersistedServerRuntimeState({
@@ -148,7 +148,7 @@ it.effect("list includes delegated threads across pages and still leaves out sub
         NodeServices.layer,
         NodeCrypto.layer,
         NetService.layer,
-        ConfigProvider.layer(ConfigProvider.fromEnv({ env: { T3CODE_PORT: "3773" } })),
+        ConfigProvider.layer(ConfigProvider.fromEnv({ env: { THESUBJECT_PORT: "3773" } })),
       ),
     ),
   ),
@@ -161,7 +161,7 @@ it.effect(
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs
-        .makeTempDirectoryScoped({ prefix: "t3-thread-project-path-" })
+        .makeTempDirectoryScoped({ prefix: "thesubject-thread-project-path-" })
         .pipe(Effect.flatMap((directory) => fs.realPath(directory)));
       const home = path.join(root, "home");
       const cwd = path.join(root, "current");
@@ -287,7 +287,7 @@ it.effect(
           NodeServices.layer,
           NodeCrypto.layer,
           NetService.layer,
-          ConfigProvider.layer(ConfigProvider.fromEnv({ env: { T3CODE_PORT: "3773" } })),
+          ConfigProvider.layer(ConfigProvider.fromEnv({ env: { THESUBJECT_PORT: "3773" } })),
         ),
       ),
     ),
@@ -297,7 +297,7 @@ it.effect("does not sign in to whatever took over a dead server's port", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-thread-dead-server-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-thread-dead-server-" });
     const state = yield* makePersistedServerRuntimeState({
       config: { host: "127.0.0.1", devUrl: undefined },
       port: 3_773,
@@ -326,7 +326,7 @@ it.effect("does not sign in to whatever took over a dead server's port", () =>
         NodeServices.layer,
         NodeCrypto.layer,
         NetService.layer,
-        ConfigProvider.layer(ConfigProvider.fromEnv({ env: { T3CODE_PORT: "3773" } })),
+        ConfigProvider.layer(ConfigProvider.fromEnv({ env: { THESUBJECT_PORT: "3773" } })),
       ),
     ),
   ),
@@ -583,7 +583,7 @@ it.effect("--output-schema reads a ~/ path from the home directory", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-thread-schema-" });
+    const home = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-thread-schema-" });
     yield* fs.writeFileString(path.join(home, "schema.json"), '{"type":"object"}');
 
     const output = yield* readOutputSchema(Option.some("~/schema.json")).pipe(
@@ -730,7 +730,7 @@ it.effect("show returns a --messages count larger than one call can spread", () 
 it.effect("show rejects a negative --messages before reaching the server", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-thread-show-messages-" });
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-thread-show-messages-" });
     const show = (messages: string) =>
       Command.runWith(threadCommand, { version: "0.0.0" })([
         "show",
@@ -760,7 +760,7 @@ it.effect("show rejects a negative --messages before reaching the server", () =>
         NodeServices.layer,
         NodeCrypto.layer,
         NetService.layer,
-        ConfigProvider.layer(ConfigProvider.fromEnv({ env: { T3CODE_PORT: "3773" } })),
+        ConfigProvider.layer(ConfigProvider.fromEnv({ env: { THESUBJECT_PORT: "3773" } })),
       ),
     ),
   ),
@@ -837,7 +837,7 @@ it.live("resolves a path inside a git worktree of the project's repository to th
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-thread-worktree-" });
+    const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-thread-worktree-" });
     const repo = path.join(root, "sample");
     const worktree = path.join(root, "worktrees", "sample", "t3-8ff64c24");
     const feature = path.join(root, "wt", "feature");

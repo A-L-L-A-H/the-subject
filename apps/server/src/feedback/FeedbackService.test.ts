@@ -78,7 +78,7 @@ const turnItems = [
   item(5, { type: "assistant_message", text: "Done in /srv/checkouts/acme-app-7." }),
   item(6, {
     type: "dynamic_tool",
-    toolName: "mcp__t3-code__t3_thread_read",
+    toolName: "mcp__thesubject-code__t3_thread_read",
     status: "failed",
     startedAt: at(0),
     completedAt: at(1_500),
@@ -101,10 +101,10 @@ const turnItems = [
     ),
   ),
   item(6, { type: "dynamic_tool", toolName: "t3-code.t3_thread_read", status: "running" }),
-  item(5, { type: "dynamic_tool", toolName: "mcp__t3-code__t3_feedback", status: "running" }),
-  item(6, { type: "dynamic_tool", toolName: "mcp__t3-code__t3_feedback", status: "failed" }),
+  item(5, { type: "dynamic_tool", toolName: "mcp__thesubject-code__t3_feedback", status: "running" }),
+  item(6, { type: "dynamic_tool", toolName: "mcp__thesubject-code__t3_feedback", status: "failed" }),
   // The call making the card in the active run, as Claude names it and as OpenCode 2 does.
-  item(6, { type: "dynamic_tool", toolName: "mcp__t3-code__t3_feedback", status: "running" }),
+  item(6, { type: "dynamic_tool", toolName: "mcp__thesubject-code__t3_feedback", status: "running" }),
   item(6, { type: "dynamic_tool", toolName: "t3-code-thread_1_t3_feedback", status: "running" }),
 ];
 
@@ -424,7 +424,7 @@ it.effect("scrubs the caller's private values and sends only the event contract"
         cards,
         {
           kind: "other",
-          subject: "mcp__t3-code__t3_thread_read",
+          subject: "mcp__thesubject-code__t3_thread_read",
           expected: `Reading /srv/checkouts/acme-app-7 on acme/secret-launch as ${NodeOS.userInfo().username}`,
           actual:
             "git@github.com:acme/payments.git in Acme Payments with sk-proj-abcdefghij1234567890",

@@ -57,7 +57,7 @@ it.live("image searches match the image subset of a file search without fetching
       }
     });
 
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-image-search-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-image-search-" });
     yield* vcsProcess.run({ operation: "test.gitInit", command: "git", args: ["init"], cwd });
     yield* fileSystem.writeFileString(path.join(cwd, ".git/info/exclude"), "hidden/\n");
     yield* writeFiles(cwd, [
@@ -118,7 +118,7 @@ it.live("image searches match the image subset of a file search without fetching
 
     // Past 15,000 matches fff drops its filename fallback, which the image glob would otherwise
     // reorder: "x/logo/logo.png" must keep its place relative to "a/xxlogo.png".
-    const largeCwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-image-rank-" });
+    const largeCwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-image-rank-" });
     yield* writeFiles(largeCwd, [
       ...Array.from({ length: 14_998 }, (_, index) => `b/logo-${index}.png`),
       "x/logo/source.ts",
@@ -141,7 +141,7 @@ it.effect("fetches past a first page of Git-ignored results", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3-search-ignored-" });
+      const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-search-ignored-" });
       const vcsProcess = yield* VcsProcess.VcsProcess;
       yield* vcsProcess.run({ operation: "test.gitInit", command: "git", args: ["init"], cwd });
       yield* fs.writeFileString(path.join(cwd, ".git", "info", "exclude"), "hidden/\n");
@@ -302,7 +302,7 @@ it.live("answers content searches with git grep while a slow content index build
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const vcsProcess = yield* VcsProcess.VcsProcess;
-    const repoRoot = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-content-warmup-" });
+    const repoRoot = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-content-warmup-" });
     yield* vcsProcess.run({
       operation: "test.gitInit",
       command: "git",
@@ -614,7 +614,7 @@ it.live.each(["needle", "wörld"])(
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const vcsProcess = yield* VcsProcess.VcsProcess;
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-content-warmup-word-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-content-warmup-word-" });
       yield* vcsProcess.run({ operation: "test.gitInit", command: "git", args: ["init"], cwd });
       yield* fileSystem.writeFileString(
         path.join(cwd, "a.ts"),
@@ -662,7 +662,7 @@ it.live("content search while indexing finds files a .ignore re-includes", () =>
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const vcsProcess = yield* VcsProcess.VcsProcess;
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-content-reinclude-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-content-reinclude-" });
     yield* vcsProcess.run({ operation: "test.gitInit", command: "git", args: ["init"], cwd });
     yield* fileSystem.writeFileString(path.join(cwd, ".gitignore"), "notes/\nbuild/\n");
     yield* fileSystem.writeFileString(path.join(cwd, ".ignore"), "!notes/\nnotes/*.txt\n");
@@ -990,7 +990,7 @@ it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const home = yield* fs.realPath(
-          yield* fs.makeTempDirectoryScoped({ prefix: "t3-search-home-" }),
+          yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-search-home-" }),
         );
         yield* fs.makeDirectory(path.join(home, "OneDrive", "Remix"), { recursive: true });
         yield* fs.writeFileString(path.join(home, "OneDrive", "Remix", "part.stl"), "solid part\n");
@@ -1018,7 +1018,7 @@ it.live("finds Git-ignored files that a root .ignore re-includes", () =>
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const vcsProcess = yield* VcsProcess.VcsProcess;
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-search-reinclude-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-search-reinclude-" });
     yield* vcsProcess.run({ operation: "test.gitInit", command: "git", args: ["init"], cwd });
     yield* fileSystem.writeFileString(path.join(cwd, ".gitignore"), "notes/\n");
     yield* fileSystem.writeFileString(
@@ -1063,7 +1063,7 @@ it.live.each([
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-search-whole-word-" });
+    const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "thesubject-search-whole-word-" });
     yield* fileSystem.writeFileString(
       path.join(cwd, "words.ts"),
       "needleSuffix\nneedle, needle.\n\u00e9needle\n",

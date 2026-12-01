@@ -24,11 +24,11 @@ on:
       theme:
         description: Palette to capture (all multiplies the run by six)
         required: true
-        default: t3-code
+        default: thesubject-code
         type: choice
         options:
-          - t3-code
-          - t3-chat
+          - thesubject-code
+          - thesubject-chat
           - grove
           - ocean
           - ember
@@ -67,7 +67,7 @@ jobs:
             args:
               - --filter=@thesubject/mobile...
               - --filter=@thesubject/scripts...
-              - --filter=t3...
+              - --filter=@thesubject/mobile...
 
       - name: Expose pnpm
         run: |
@@ -132,7 +132,7 @@ jobs:
             args:
               - --filter=@thesubject/mobile...
               - --filter=@thesubject/scripts...
-              - --filter=t3...
+              - --filter=@thesubject/mobile...
 
       - name: Expose pnpm
         run: |

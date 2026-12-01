@@ -590,7 +590,7 @@ effectIt.layer(NodeServices.layer)("resolveCommandPath", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const cwd = yield* fs.makeTempDirectoryScoped({ directory: ".", prefix: "t3-path-" });
+        const cwd = yield* fs.makeTempDirectoryScoped({ directory: ".", prefix: "thesubject-path-" });
         const directory = `${cwd}/bin \u00a0"`;
         yield* fs.makeDirectory(directory);
         const executable = `${directory}/audit-command`;
@@ -618,7 +618,7 @@ effectIt.layer(NodeServices.layer)("resolveCommandPath", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-backslash-path-" });
+        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-backslash-path-" });
         const command = "lint\\fast";
         const executable = path.join(directory, command);
         yield* fs.writeFileString(executable, "#!/bin/sh\n");
@@ -718,7 +718,7 @@ effectIt.layer(NodeServices.layer)("resolveCommandPath", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3-case-sensitive-path-" });
+        const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-case-sensitive-path-" });
         const executable = path.join(cwd, "audit-command.cmd");
         yield* fs.writeFileString(executable, "@echo off\n");
 
@@ -911,11 +911,11 @@ console.log(JSON.stringify({ resolved, resolvedGit }));
         const path = yield* Path.Path;
         // Real paths: the child's process.cwd() reports them, and anchored matches start with it.
         const cwd = yield* fs.realPath(
-          yield* fs.makeTempDirectoryScoped({ prefix: "t3-empty-path-cwd-" }),
+          yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-empty-path-cwd-" }),
         );
-        const listed = yield* fs.makeTempDirectoryScoped({ prefix: "t3-empty-path-listed-" });
+        const listed = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-empty-path-listed-" });
         const empty = yield* fs.realPath(
-          yield* fs.makeTempDirectoryScoped({ prefix: "t3-empty-path-absent-" }),
+          yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-empty-path-absent-" }),
         );
         const command = "t3-empty-path-cli";
         const inCwd = path.join(cwd, command);
@@ -1105,8 +1105,8 @@ console.log(JSON.stringify({ ...result, cached: cache.size }));
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const listed = yield* fs.makeTempDirectoryScoped({ prefix: "t3-gone-cwd-listed-" });
-        const parent = yield* fs.makeTempDirectoryScoped({ prefix: "t3-gone-cwd-parent-" });
+        const listed = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-gone-cwd-listed-" });
+        const parent = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-gone-cwd-parent-" });
         const removed = path.join(parent, "removed");
         yield* fs.makeDirectory(removed);
         const command = "t3-gone-cwd-cli";
@@ -1166,7 +1166,7 @@ console.log(JSON.stringify(resolved));
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const parent = yield* fs.makeTempDirectoryScoped({ prefix: "t3-renamed-cwd-" });
+        const parent = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-renamed-cwd-" });
         const cwd = path.join(parent, "before");
         const command = "t3-renamed-cwd-cli";
         yield* fs.makeDirectory(path.join(cwd, "bin"), { recursive: true });
@@ -1416,7 +1416,7 @@ effectIt.layer(NodeServices.layer)("resolveSpawnCommand", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-spawn-" });
+        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-spawn-" });
         const executable = path.join(directory, "tool.EXE");
         yield* fs.writeFileString(executable, "");
         let settled = false;
@@ -1440,7 +1440,7 @@ effectIt.layer(NodeServices.layer)("resolveSpawnCommand", (it) => {
     Effect.scoped(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
-        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-spawn-" });
+        const directory = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-spawn-" });
         const fixture = NodePath.join(directory, "tool.EXE");
         yield* fs.writeFileString(fixture, "");
         const stat = yield* Effect.promise(() => NodeFS.promises.stat(fixture));
@@ -1501,7 +1501,7 @@ effectIt.layer(NodeServices.layer)("resolveSpawnCommand", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const prefix = yield* fs.makeTempDirectoryScoped({ prefix: "t3-npm-shim-" });
+        const prefix = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-npm-shim-" });
         const shim = path.join(prefix, "opencode.cmd");
         const executable = path.join(prefix, "node_modules", "opencode-ai", "bin", "opencode.exe");
         yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
