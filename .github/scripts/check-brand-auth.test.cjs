@@ -24,6 +24,12 @@ test("check-brand-auth fails on fixture containing brand/auth violations", () =>
   const tracked = join(dir, "violating.config");
   writeFileSync(tracked, FIXTURE_CONTENT, "utf8");
   writeFileSync(join(dir, "safe.config"), "nothing to see here\n", "utf8");
+  execSync("git init -q", { cwd: dir, stdio: "ignore" });
+  execSync("git add -A", { cwd: dir, stdio: "ignore" });
+  execSync('git -c user.name="fixture" -c user.email="fixture@example" commit -qm init', {
+    cwd: dir,
+    stdio: "ignore",
+  });
 
   let exitCode;
   try {

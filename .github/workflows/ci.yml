@@ -141,7 +141,9 @@ jobs:
       contents: read
       id-token: write
     name: Build and Typecheck
-    needs: changes
+    needs:
+      - changes
+      - brand_auth_guard
     if: ${{ !cancelled() && (needs.changes.outputs.build != 'false' || needs.changes.outputs.typecheck != 'false') }}
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -689,6 +691,7 @@ jobs:
     needs:
       [
         changes,
+        brand_auth_guard,
         lint,
         build,
         test,
