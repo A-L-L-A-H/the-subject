@@ -55,7 +55,6 @@
         "src/bin.ts!",
         "src/claude-history-worker.ts!",
         "src/auth/local/*.ts",
-        "src/persistence/Migrations/121_SubjectAccounts.ts",
         "scripts/cli.ts",
         "scripts/fetch-expo-schema.ts",
         "scripts/probe-claude-fork-local-rollback-replay.ts",

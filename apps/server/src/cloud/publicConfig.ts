@@ -156,19 +156,29 @@ export interface CloudCliOAuthConfig {
   readonly scopes: typeof CLOUD_CLI_OAUTH_SCOPES;
 }
 
+const removedCloudCliOAuthConfigError = () =>
+  new Config.ConfigError(
+    new Schema.SchemaError(
+      new SchemaIssue.InvalidValue({
+        message: "Cloud CLI OAuth via Clerk is removed. Use local auth instead.",
+      }),
+    ),
+  );
+
 /**
  * @deprecated makeCloudCliOAuthConfig removed - no Clerk dependency
  */
-export function makeCloudCliOAuthConfig(): never {
-  throw new Error("Cloud CLI OAuth via Clerk is removed. Use local auth instead.");
+export function makeCloudCliOAuthConfig(
+  _options?: Readonly<Record<string, unknown>>,
+): Config.Config<CloudCliOAuthConfig> {
+  return Config.fail(removedCloudCliOAuthConfigError());
 }
 
 /**
  * @deprecated cloudCliOAuthConfig removed - no Clerk dependency
  */
-export const cloudCliOAuthConfig: never = (() => {
-  throw new Error("Cloud CLI OAuth config removed - use local auth");
-})();
+export const cloudCliOAuthConfig: Config.Config<CloudCliOAuthConfig> =
+  makeCloudCliOAuthConfig();
 
 /**
  * hasCloudPublicConfig now only checks relay URL (no Clerk keys)
