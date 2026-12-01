@@ -136,6 +136,8 @@ import * as PolicyEngineV2 from "./policy/PolicyEngineV2.ts";
 import * as GovernanceHttp from "./policy/governanceHttp.ts";
 import * as CircuitBreakerService from "./usage/CircuitBreakerService.ts";
 import * as WorktreeRuntimeService from "./workspace/WorktreeRuntimeService.ts";
+import * as ProvenanceLedgerService from "./provenance/ProvenanceLedgerService.ts";
+import * as UnifiedAutomationService from "./workflows/UnifiedAutomationService.ts";
 import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
 import * as NativeAppIconResolver from "./assets/NativeAppIconResolver.ts";
 import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
@@ -905,6 +907,11 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
       PolicyEngineV2.layer,
       CircuitBreakerService.layer,
       WorktreeRuntimeService.layer.pipe(Layer.provide(WorktreeRuntimeService.layerLivePortProber)),
+      ProvenanceLedgerService.layer,
+      UnifiedAutomationService.layer.pipe(
+        Layer.provide(PolicyEngineV2.layer),
+        Layer.provide(CircuitBreakerService.layer),
+      ),
     ).pipe(
       Layer.provideMerge(AuditSinkService.layer),
       Layer.provide(ManagedPolicy.layer),

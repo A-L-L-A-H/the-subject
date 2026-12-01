@@ -1,11 +1,11 @@
-# Implementation Status — Prompt 07 (Milestone 1 + Wave 2 P1)
+# Implementation Status — Prompt 07 (Milestone 1 + Wave 2 P1 + Wave 3 P2)
 
 Date: 2026-12-02  
 Branch: `main`
 
 ## 1. Executive Summary
 
-This status covers Wave 1 (P0) Governance & Isolation delivery (Milestone 1) and Wave 2 (P1) platform deliverables (Milestone 2: Settings 7-hub IA consolidation, Guided Doctor `--dry-run` / `--heal`, Moonwitness Hybrid Intelligence Router, and legacy dead-export pruning).
+This status covers Wave 1 (P0) Governance & Isolation delivery (Milestone 1), Wave 2 (P1) platform deliverables (Milestone 2: Settings 7-hub IA consolidation, Guided Doctor `--dry-run` / `--heal`, Moonwitness Hybrid Intelligence Router, and legacy dead-export pruning), and Wave 3 (P2) durable platform services (Milestone 3: F3 Git-native Provenance Ledger and F5 Unified Durable Automation Engine).
 
 ### Delivered Scope (Wave 1 P0 + Milestone 1 Closure)
 
@@ -23,11 +23,30 @@ This status covers Wave 1 (P0) Governance & Isolation delivery (Milestone 1) and
 - **Moonwitness Hybrid Intelligence Router (`F2`):** Implemented deterministic local-first & fail-closed `airgapped` routing with latency fallback and canonical JSON snapshot persistence (`exportSnapshot`/`importSnapshot`) in [`packages/intelligence/src/contracts.ts`](../../packages/intelligence/src/contracts.ts), [`router.ts`](../../packages/intelligence/src/router.ts), [`index.ts`](../../packages/intelligence/src/index.ts), and [`router.test.ts`](../../packages/intelligence/src/router.test.ts).
 - **Legacy Dead-Export Pruning (`C4`):** Removed/unexported unused exports across 13 legacy files (`apps/server/src/issue/IssueTrackerHostLive.ts`, `apps/desktop/src/electron/ElectronProtocol.ts`, `apps/web/src/cloud/{managedAuth.tsx,managedRelayState.ts}`, `apps/web/src/components/cloud/TunnelUsage.tsx`, `packages/shared/src/{dpop,relayJwt,t3ProjectFile,themePalettes}.ts`, `packages/source-control-core/src/server/{pullRequestChecks,pullRequestUtils,SourceControlProvider}.ts`), deleted dead `packages/shared/src/branding.ts`, and cleaned its entry from [`knip.jsonc`](../../knip.jsonc).
 
+### Delivered Scope (Milestone 3 — Wave 3 P2)
+
+- **Git-native Provenance Ledger (`F3`):** Added schema-validated provenance lineage contracts in [`packages/contracts/src/provenance.ts`](../../packages/contracts/src/provenance.ts) (with [`provenance.test.ts`](../../packages/contracts/src/provenance.test.ts)), SQLite-backed ledger storage via migration [`122_ProvenanceLineage.ts`](../../apps/server/src/persistence/Migrations/122_ProvenanceLineage.ts), and the Effect service [`ProvenanceLedgerService.ts`](../../apps/server/src/provenance/ProvenanceLedgerService.ts) (with [`ProvenanceLedgerService.test.ts`](../../apps/server/src/provenance/ProvenanceLedgerService.test.ts)): append-only lineage records, `< 50ms` point lookups over 250 rows, and per-project lineage queries.
+- **Unified Durable Automation Engine (`F5`):** Added automation contracts in [`packages/contracts/src/automation.ts`](../../packages/contracts/src/automation.ts) (with [`automation.test.ts`](../../packages/contracts/src/automation.test.ts)), durable run storage via migration [`123_DurableAutomation.ts`](../../apps/server/src/persistence/Migrations/123_DurableAutomation.ts), and the Effect service [`UnifiedAutomationService.ts`](../../apps/server/src/workflows/UnifiedAutomationService.ts) (with [`UnifiedAutomationService.test.ts`](../../apps/server/src/workflows/UnifiedAutomationService.test.ts)): crash-recovery deduplication of retries, `PolicyEngineV2` hard-deny and tripped `CircuitBreakerService` gating, and `@thesubject/intelligence` airgapped/local-first routing.
+- **Central wiring:** Exported `provenance.ts` / `automation.ts` from [`packages/contracts/src/index.ts`](../../packages/contracts/src/index.ts), registered migrations 122/123 in [`Migrations.ts`](../../apps/server/src/persistence/Migrations.ts), provisioned both service layers (with `PolicyEngineV2` + `CircuitBreakerService` for automation) in [`apps/server/src/server.ts`](../../apps/server/src/server.ts), and added `"@thesubject/intelligence": "workspace:*"` to [`apps/server/package.json`](../../apps/server/package.json) deps.
+
 ### Planned Scope Not Implemented Here
 
-- Wave 3 (`F3`, `F5`) and Wave 4 (`F8`, `F9`, `F10`) capabilities from Prompt 04 remain out of scope and are itemized in [`UNFINISHED_WORK.md`](./UNFINISHED_WORK.md).
+- Wave 4 (`F8`, `F9`, `F10`) capabilities from Prompt 04 remain out of scope and are itemized in [`UNFINISHED_WORK.md`](./UNFINISHED_WORK.md).
 
-## 2. Verified Checks (Observed Locally — Milestone 2)
+## 2. Verified Checks (Observed Locally — Milestone 3)
+
+| Check                                                          | Outcome | Observed Result                                                                                                                            |
+| -------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Targeted Vitest suite (5 files, Milestone 3)                   | Passed  | `5 passed (5)` files, `20 passed (20)` tests (`packages/contracts` provenance 2 + automation 2, `apps/server` Migrations 11, ProvenanceLedger 2, UnifiedAutomation 3) |
+| `bun x vp run i18n:check`                                      | Passed  | Exit 0 (`i18n catalogs match the source in apps/web, apps/mobile, apps/desktop.`)                                                          |
+| Brand & auth guardrails (`check-brand-auth.cjs`)               | Passed  | Exit 0                                                                                                                                     |
+| Dead files check (`bun run knip:check:files`)                 | Passed  | Exit 0                                                                                                                                     |
+| `bun x vp fmt --check`                                         | Passed  | Exit 0 (`All matched files use the correct format`, 8195 files)                                                                            |
+| `bun x vp lint`                                               | Passed  | Exit 0 (`31 warnings` pre-existing in untouched files, `0 errors`)                                                                        |
+| Typecheck (`@thesubject/contracts`, `@thesubject/intelligence`, `thesubject`) | Passed | Exit 0 (pre-existing `TS377141` brand suggestions in untouched files only)                                                 |
+| Production bundle (`bun x vp run --filter thesubject build`)  | Passed  | Exit 0 (`vp run: 2/2 successful`: `apps/web` `33.95s` + `apps/server` `vp pack`)                                                           |
+
+## 2b. Verified Checks (Observed Locally — Milestone 2)
 
 | Check                                                                                                                                     | Outcome                  | Observed Result                                                                                                                                                                                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

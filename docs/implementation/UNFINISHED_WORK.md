@@ -1,9 +1,8 @@
-# Unfinished Work & Known Pre-Existing Observations — Prompt 07 & Wave 2 P1
+# Unfinished Work & Known Pre-Existing Observations — Prompt 07 & Waves 2–3
 
 ## 1. Deferred Transformation Waves (Prompt 04 Roadmap)
 
-- **Wave 3 Features (`F3`, `F5`):** Remaining Wave 3 capabilities outside Wave 1–2 deliverables.
-- **Wave 4 Features (`F8`, `F9`, `F10`):** Remaining Wave 4 capabilities outside Wave 1–2 deliverables.
+- **Wave 4 Features (`F8`, `F9`, `F10`):** Remaining Wave 4 capabilities outside Wave 1–3 deliverables.
 
 ## 2. Verification Gaps
 
@@ -14,6 +13,11 @@
 
 - `bun x vp run --filter thesubject typecheck` reports pre-existing errors in untouched `apps/server` files (e.g. `TS377049` `deterministicKeys` across legacy `t3/` keys, `SubjectAccountRepository.ts`, `PolicyEngineV2.ts`, `localAuth.test.ts`, `publicConfig.ts`, `secretProviderDefinitions.test.ts`, `builtInDrivers.ts`), with 0 errors in Milestone 1/2 touched server files.
 - `bun x vp run --filter @thesubject/mobile typecheck` reports 15 pre-existing errors in untouched files (`managedRelayTokenStore.ts`, `AppearancePreferencesProvider.tsx`, `ThemeAppearanceSection.tsx`, `showcaseEnvironmentRows.ts`, `thread-work-log.tsx`), with 0 errors in Milestone 1 touched mobile files.
+
+### Resolved in Milestone 3 (Wave 3 P2)
+
+- **Track F3 — Git-native Provenance Ledger:** Delivered in `packages/contracts/src/provenance.ts`, migration `122_ProvenanceLineage.ts`, and `apps/server/src/provenance/ProvenanceLedgerService.ts` (append-only lineage, `< 50ms` lookups, 4/4 tests).
+- **Track F5 — Unified Durable Automation Engine:** Delivered in `packages/contracts/src/automation.ts`, migration `123_DurableAutomation.ts`, and `apps/server/src/workflows/UnifiedAutomationService.ts` (idempotent crash-recovery dedup, policy/breaker gating, airgapped routing, 5/5 tests).
 
 ### Resolved in Milestone 2 (Wave 2 P1)
 

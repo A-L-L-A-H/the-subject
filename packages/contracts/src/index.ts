@@ -80,3 +80,5 @@ export * from "./secretReference.ts";
 export * from "./settingsSecretValue.ts";
 export * from "./clientRpcPermissions.ts";
 export * from "./governance.ts";
+export * from "./provenance.ts";
+export * from "./automation.ts";
