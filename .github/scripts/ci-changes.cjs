@@ -28,7 +28,7 @@ const EXTRA_OWNERS = [
   [/^native\/kde-snap-shot\//, ["@thesubject/desktop"]],
   [/^native\/libghostty-vt\//, ["@thesubject/web"]],
   // apps/server/src/cloud/ConnectReachability.test.ts checks the guide's headings.
-  [/^docs\/user\/t3-connect-troubleshooting\.md$/, ["thesubject"]],
+  [/^docs\/user\/remote-connect-troubleshooting\.md$/, ["thesubject"]],
 ];
 const RUST = /^native\/(resource-monitor|kde-snap-shot|hyprland-snap-shot)\//;
 
