@@ -140,6 +140,175 @@ export function RiotBadge(props: {
   );
 }
 
+export type MetricTileAccent = "primary" | "accent" | "cyan" | "success";
+
+/**
+ * Editorial stat tile ported from mw-design: display-font value, uppercase label, ink border.
+ * Presentation only — callers own metric meaning, loading, and error states.
+ */
+export function MetricTile(props: {
+  readonly label: ReactNode;
+  readonly value: ReactNode;
+  readonly detail?: ReactNode | undefined;
+  readonly icon?: ReactNode | undefined;
+  readonly accent?: MetricTileAccent | undefined;
+  readonly className?: string | undefined;
+}) {
+  const accentBorder =
+    props.accent === "accent"
+      ? "var(--ts-accent)"
+      : props.accent === "cyan"
+        ? "var(--ts-cyan)"
+        : props.accent === "success"
+          ? "var(--ts-status-success, var(--ts-primitive-green-700))"
+          : "var(--ts-primary)";
+  const tileStyle: CSSProperties = {
+    display: "grid",
+    minWidth: 0,
+    gap: "var(--ts-space-1, 4px)",
+    padding: "var(--ts-space-3, 12px)",
+    backgroundColor: "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    color: "var(--ts-fg, var(--ts-ink))",
+    border: "var(--ts-border-width, 2px) solid var(--ts-ink)",
+    borderLeft: `4px solid ${accentBorder}`,
+    borderRadius: "var(--ts-radius, 2px)",
+  };
+  const headingStyle: CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "var(--ts-space-2, 8px)",
+  };
+  const labelStyle: CSSProperties = {
+    margin: 0,
+    fontFamily: "var(--ts-font-display)",
+    fontSize: "var(--ts-text-sm, 0.75rem)",
+    letterSpacing: "var(--ts-label-tracking, 0.14em)",
+    textTransform: "uppercase",
+  };
+  const valueStyle: CSSProperties = {
+    overflowWrap: "anywhere",
+    fontFamily: "var(--ts-font-display)",
+    fontSize: "clamp(1.25rem, 3vw, 1.75rem)",
+    fontWeight: 700,
+    lineHeight: 0.95,
+  };
+  const detailStyle: CSSProperties = {
+    margin: 0,
+    fontFamily: "var(--ts-font-sans)",
+    fontSize: "var(--ts-text-xs, 0.6875rem)",
+    color: "var(--ts-fg-muted, var(--ts-ink-muted))",
+  };
+  return (
+    <article className={props.className} style={tileStyle}>
+      <div style={headingStyle}>
+        <p style={labelStyle}>{props.label}</p>
+        {props.icon ? (
+          <span aria-hidden="true" style={{ display: "inline-flex" }}>
+            {props.icon}
+          </span>
+        ) : null}
+      </div>
+      <strong style={valueStyle}>{props.value}</strong>
+      {props.detail ? <p style={detailStyle}>{props.detail}</p> : null}
+    </article>
+  );
+}
+
+export type PaperNoteAccent = "primary" | "cyan" | "accent";
+
+/**
+ * Editorial callout note ported from mw-design. Its words remain selectable HTML and its
+ * shape stays non-interactive. The subtle rotation is a one-time static transform, never
+ * a continuous animation.
+ */
+export function PaperNote(props: {
+  readonly children: ReactNode;
+  readonly accent?: PaperNoteAccent | undefined;
+  readonly rotation?: "none" | "subtle" | undefined;
+  readonly className?: string | undefined;
+}) {
+  const accentColor =
+    props.accent === "cyan"
+      ? "var(--ts-cyan)"
+      : props.accent === "accent"
+        ? "var(--ts-accent)"
+        : "var(--ts-primary)";
+  const style: CSSProperties = {
+    display: "inline-block",
+    maxWidth: "24rem",
+    padding: "var(--ts-space-3, 12px) var(--ts-space-4, 16px)",
+    backgroundColor: "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    color: "var(--ts-fg, var(--ts-ink))",
+    border: "var(--ts-border-hairline, 1px) solid var(--ts-ink)",
+    borderBottom: `4px solid ${accentColor}`,
+    boxShadow: "3px 3px 0 0 var(--ts-shadow-color, var(--ts-ink))",
+    fontFamily: "var(--ts-font-sans)",
+    fontSize: "var(--ts-text-md, 1rem)",
+    lineHeight: "var(--ts-leading-tight, 1.15)",
+    transform: props.rotation === "subtle" ? "rotate(-0.5deg)" : undefined,
+  };
+  return (
+    <aside className={props.className} style={style}>
+      {props.children}
+    </aside>
+  );
+}
+
+export type ArtworkFrameShape = "landscape" | "portrait" | "square";
+
+/**
+ * Media figure frame ported from mw-design; callers provide optimized images and
+ * accurate alt text.
+ */
+export function ArtworkFrame(props: {
+  readonly children: ReactNode;
+  readonly shape?: ArtworkFrameShape | undefined;
+  readonly caption?: ReactNode | undefined;
+  readonly surface?: "ink" | "paper" | undefined;
+  readonly className?: string | undefined;
+}) {
+  const shape = props.shape ?? "landscape";
+  const ratio =
+    shape === "portrait" ? "3 / 4" : shape === "square" ? "1 / 1" : "16 / 9";
+  const frameStyle: CSSProperties = {
+    position: "relative",
+    width: "9rem",
+    maxWidth: "100%",
+    overflow: "hidden",
+    aspectRatio: ratio,
+    backgroundColor:
+      props.surface === "paper"
+        ? "var(--ts-paper)"
+        : "var(--ts-surface, var(--ts-paper))",
+    border: "var(--ts-border-width, 2px) solid var(--ts-ink)",
+  };
+  const mediaStyle: CSSProperties = {
+    position: "absolute",
+    inset: 0,
+    display: "flex",
+  };
+  const captionStyle: CSSProperties = {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    left: 0,
+    padding: "var(--ts-space-2, 8px) var(--ts-space-3, 12px)",
+    backgroundColor: "var(--ts-ink)",
+    color: "var(--ts-paper)",
+    fontFamily: "var(--ts-font-display)",
+    fontSize: "var(--ts-text-xs, 0.6875rem)",
+    letterSpacing: "var(--ts-label-tracking, 0.14em)",
+    textTransform: "uppercase",
+  };
+  return (
+    <figure className={props.className} style={frameStyle}>
+      <div style={mediaStyle}>{props.children}</div>
+      {props.caption ? <figcaption style={captionStyle}>{props.caption}</figcaption> : null}
+    </figure>
+  );
+}
+
 export function InkPanel(props: {
   readonly children: ReactNode;
   readonly className?: string | undefined;

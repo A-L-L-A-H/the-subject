@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   applyGenreDna,
+  ArtworkFrame,
   BrandMark,
   BrandWordmark,
   EmptyZineState,
   GenreDnaBadge,
   InkPanel,
   KeycapHint,
+  MetricTile,
   PaneFrame,
+  PaperNote,
   RiotBadge,
   SectionStamp,
   StatusBanner,
@@ -64,5 +67,26 @@ describe("@thesubject/design-ui", () => {
     expect(pane.type).toBe("section");
     expect(empty.type).toBe(InkPanel);
     expect(banner.props.role).toBe("status");
+  });
+
+  it("ports mw-design visuals without continuous animation classes", () => {
+    const tile = MetricTile({ label: "RUNS", value: "12", detail: "last hour" });
+    const tileAccent = MetricTile({ label: "LATENCY", value: "4ms", accent: "cyan" });
+    const note = PaperNote({ children: "hand-off note" });
+    const noteAccent = PaperNote({ children: "pinned", accent: "cyan" });
+    const noteFlat = PaperNote({ children: "flat", rotation: "none" });
+    const frame = ArtworkFrame({ children: "img", caption: "SCHEMA" });
+    const portrait = ArtworkFrame({ children: "img", shape: "portrait" });
+
+    expect(tile.type).toBe("article");
+    expect(tile.props.style.borderLeft).toBe("4px solid var(--ts-primary)");
+    expect(tileAccent.props.style.borderLeft).toBe("4px solid var(--ts-cyan)");
+    expect(note.type).toBe("aside");
+    expect(note.props.style.borderBottom).toBe("4px solid var(--ts-primary)");
+    expect(noteAccent.props.style.borderBottom).toBe("4px solid var(--ts-cyan)");
+    expect(noteFlat.props.style.transform).toBeUndefined();
+    expect(frame.type).toBe("figure");
+    expect(frame.props.style.aspectRatio).toBe("16 / 9");
+    expect(portrait.props.style.aspectRatio).toBe("3 / 4");
   });
 });
