@@ -3,7 +3,6 @@ import {
   CONNECT_OAUTH_SCOPES,
   DEFAULT_HOSTED_APP_URL,
 } from "@thesubject/shared/connectAuth";
-import { clerkFrontendApiUrlFromPublishableKey } from "@thesubject/shared/relayAuth";
 import { isRelayTracingEnabled } from "@thesubject/shared/otelEnvironment";
 import { normalizeSecureRelayUrl } from "@thesubject/shared/relayUrl";
 import * as Config from "effect/Config";
@@ -14,8 +13,6 @@ import * as SchemaIssue from "effect/SchemaIssue";
 
 declare const __SUBJECT_BUILD_RELAY_URL__: string | undefined;
 declare const __T3CODE_BUILD_CHANNEL__: "nightly" | "latest" | undefined;
-declare const __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__: string | undefined;
-declare const __T3CODE_BUILD_CLERK_CLI_OAUTH_CLIENT_ID__: string | undefined;
 declare const __SUBJECT_BUILD_RELAY_CLIENT_OTLP_TRACES_URL__: string | undefined;
 declare const __SUBJECT_BUILD_RELAY_CLIENT_OTLP_TRACES_DATASET__: string | undefined;
 declare const __SUBJECT_BUILD_RELAY_CLIENT_OTLP_TRACES_TOKEN__: string | undefined;
@@ -55,16 +52,6 @@ const buildTimeRelayUrl =
   typeof __SUBJECT_BUILD_RELAY_URL__ === "undefined"
     ? ""
     : (normalizeSecureRelayUrl(__SUBJECT_BUILD_RELAY_URL__) ?? "");
-const buildTimeClerkPublishableKey = readBuildTimeValue(
-  typeof __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__ === "undefined"
-    ? undefined
-    : __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__,
-);
-const buildTimeClerkCliOAuthClientId = readBuildTimeValue(
-  typeof __T3CODE_BUILD_CLERK_CLI_OAUTH_CLIENT_ID__ === "undefined"
-    ? undefined
-    : __T3CODE_BUILD_CLERK_CLI_OAUTH_CLIENT_ID__,
-);
 const buildTimeRelayClientTracing = {
   tracesUrl: readBuildTimeValue(
     typeof __SUBJECT_BUILD_RELAY_CLIENT_OTLP_TRACES_URL__ === "undefined"
@@ -163,6 +150,9 @@ function makePublicValueConfig(name: string, fallback: string) {
   );
 }
 
+/**
+ * @deprecated Cloud CLI OAuth via Clerk removed. Self-owned auth uses local sessions.
+ */
 export interface CloudCliOAuthConfig {
   readonly tokenEndpoint: string;
   readonly deviceAuthorizationEndpoint: string;
@@ -172,54 +162,23 @@ export interface CloudCliOAuthConfig {
   readonly scopes: typeof CLOUD_CLI_OAUTH_SCOPES;
 }
 
-export function makeCloudCliOAuthConfig({
-  clerkPublishableKeyFallback = buildTimeClerkPublishableKey,
-  clerkCliOAuthClientIdFallback = buildTimeClerkCliOAuthClientId,
-}: {
-  readonly clerkPublishableKeyFallback?: string;
-  readonly clerkCliOAuthClientIdFallback?: string;
-} = {}) {
-  return Config.all({
-    clerkPublishableKey: makePublicValueConfig(
-      "T3CODE_CLERK_PUBLISHABLE_KEY",
-      clerkPublishableKeyFallback,
-    ),
-    clientId: makePublicValueConfig(
-      "T3CODE_CLERK_CLI_OAUTH_CLIENT_ID",
-      clerkCliOAuthClientIdFallback,
-    ),
-  }).pipe(
-    Config.mapEffect(({ clerkPublishableKey, clientId }) =>
-      Effect.try({
-        try: () => clerkFrontendApiUrlFromPublishableKey(clerkPublishableKey),
-        catch: (cause) =>
-          new Config.ConfigError(
-            new ConfigProvider.SourceError({
-              message: "Failed to derive Clerk Frontend API URL from the publishable key.",
-              cause,
-            }),
-          ),
-      }).pipe(
-        Effect.map(
-          (clerkFrontendApiUrl) =>
-            ({
-              tokenEndpoint: `${clerkFrontendApiUrl}/oauth/token`,
-              deviceAuthorizationEndpoint: `${clerkFrontendApiUrl}/oauth/device_authorization`,
-              clientId,
-              loopbackPort: CLOUD_CLI_OAUTH_LOOPBACK_PORT,
-              redirectUri: connectLoopbackRedirectUri(CLOUD_CLI_OAUTH_LOOPBACK_PORT),
-              scopes: CLOUD_CLI_OAUTH_SCOPES,
-            }) satisfies CloudCliOAuthConfig,
-        ),
-      ),
-    ),
-  );
+/**
+ * @deprecated makeCloudCliOAuthConfig removed - no Clerk dependency
+ */
+export function makeCloudCliOAuthConfig(): never {
+  throw new Error("Cloud CLI OAuth via Clerk is removed. Use local auth instead.");
 }
 
-export const cloudCliOAuthConfig = makeCloudCliOAuthConfig();
+/**
+ * @deprecated cloudCliOAuthConfig removed - no Clerk dependency
+ */
+export const cloudCliOAuthConfig: never = (() => {
+  throw new Error("Cloud CLI OAuth config removed - use local auth");
+})();
 
+/**
+ * hasCloudPublicConfig now only checks relay URL (no Clerk keys)
+ */
 export const hasCloudPublicConfig = Boolean(
-  (normalizeSecureRelayUrl(process.env.SUBJECT_RELAY_URL ?? "") ?? buildTimeRelayUrl) &&
-  (process.env.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() || buildTimeClerkPublishableKey) &&
-  (process.env.T3CODE_CLERK_CLI_OAUTH_CLIENT_ID?.trim() || buildTimeClerkCliOAuthClientId),
+  normalizeSecureRelayUrl(process.env.SUBJECT_RELAY_URL ?? "") ?? buildTimeRelayUrl,
 );
