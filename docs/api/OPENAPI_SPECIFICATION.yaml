@@ -1,0 +1,346 @@
+openapi: 3.1.0
+info:
+  title: The Subject Environment HTTP API
+  version: 0.1.13
+  summary: Local-first coding agent orchestration, authentication, governance, and workspace runtime API.
+  description: >-
+    Backed directly by apps/server/src/http.ts, apps/server/src/policy/governanceHttp.ts,
+    and packages/contracts/src/environmentHttp.ts.
+
+servers:
+  - url: http://127.0.0.1:3773
+    description: Default loopback Subject environment server
+
+security:
+  - BearerAuth: []
+  - DPoPAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+    DPoPAuth:
+      type: apiKey
+      in: header
+      name: dpop
+      description: DPoP proof-of-possession JWT bound to client keypair
+  schemas:
+    EnvironmentError:
+      type: object
+      required: [code, reason]
+      properties:
+        code:
+          type: string
+          enum:
+            [
+              invalid_request,
+              auth_invalid,
+              insufficient_scope,
+              operation_forbidden,
+              not_found,
+              internal_error,
+            ]
+        reason:
+          type: string
+        detail:
+          type: string
+        traceId:
+          type: string
+    AuditChainEntry:
+      type: object
+      required:
+        [
+          seq,
+          timestampIso,
+          actorId,
+          threadId,
+          toolKind,
+          decision,
+          riskTier,
+          redactedTarget,
+          prevSha256,
+          entrySha256,
+        ]
+      properties:
+        seq: { type: integer, minimum: 1 }
+        timestampIso: { type: string, format: date-time }
+        actorId: { type: string }
+        threadId: { type: ["string", "null"] }
+        toolKind: { type: string }
+        decision: { type: string, enum: [allow, deny, escalate] }
+        riskTier: { type: string, enum: [low, medium, high, critical] }
+        redactedTarget: { type: string }
+        prevSha256: { type: string }
+        entrySha256: { type: string }
+    AuditQueryResult:
+      type: object
+      required: [entries, total]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditChainEntry"
+        total:
+          type: integer
+          minimum: 0
+    AuditVerifyResult:
+      type: object
+      required: [valid, checkedCount, brokenAtSeq, reason]
+      properties:
+        valid: { type: boolean }
+        checkedCount: { type: integer, minimum: 0 }
+        brokenAtSeq: { type: ["integer", "null"] }
+        reason: { type: ["string", "null"] }
+    PolicyEvaluationInput:
+      type: object
+      required: [actorId, toolKind, target]
+      properties:
+        threadId: { type: string }
+        actorId: { type: string, minLength: 1 }
+        toolKind: { type: string, enum: [shell, fs_write, fs_read, mcp, git_push] }
+        target: { type: string, minLength: 1 }
+        workspaceRoot: { type: string }
+        repoPolicyPath: { type: string }
+        sessionGrants:
+          type: array
+          items: { type: string }
+    PolicyEvaluationResult:
+      type: object
+      required: [decision, riskTier, matchedRule, reason]
+      properties:
+        decision: { type: string, enum: [allow, deny, escalate] }
+        riskTier: { type: string, enum: [low, medium, high, critical] }
+        matchedRule: { type: string }
+        reason: { type: string }
+    CircuitBreakerPolicyInput:
+      type: object
+      required: [scopeKind, scopeId, maxTurns, maxEstimatedUsd, maxIdenticalFailures, onTripAction]
+      properties:
+        scopeKind: { type: string, enum: [thread, workflow] }
+        scopeId: { type: string, minLength: 1 }
+        maxTurns: { type: integer, minimum: 1 }
+        maxEstimatedUsd: { type: number, exclusiveMinimum: 0 }
+        maxIdenticalFailures: { type: integer, minimum: 2 }
+        onTripAction: { type: string, enum: [pause, downgrade_local] }
+    CircuitBreakerResetInput:
+      type: object
+      required: [scopeKind, scopeId, threadId, actorType]
+      properties:
+        scopeKind: { type: string, enum: [thread, workflow] }
+        scopeId: { type: string, minLength: 1 }
+        threadId: { type: string, minLength: 1 }
+        actorType: { type: string, enum: [user, agent, workflow] }
+        reason: { type: string }
+    WorktreeRuntimeLease:
+      type: object
+      required:
+        [
+          worktreeId,
+          threadId,
+          portBase,
+          portCount,
+          envHash,
+          pidManifestJson,
+          status,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        worktreeId: { type: string }
+        threadId: { type: string }
+        portBase: { type: integer, minimum: 31000, maximum: 49000 }
+        portCount: { type: integer, minimum: 1, maximum: 16 }
+        envHash: { type: string }
+        pidManifestJson: { type: string }
+        status: { type: string, enum: [active, released, orphaned] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+paths:
+  /health:
+    get:
+      summary: Server liveness probe
+      security: []
+      responses:
+        "200":
+          description: Server healthy
+          content:
+            text/plain:
+              schema: { type: string, example: OK }
+
+  /.well-known/thesubject/environment:
+    get:
+      summary: Environment descriptor metadata
+      security: []
+      responses:
+        "200":
+          description: Descriptor returned
+
+  /api/auth/session:
+    get:
+      summary: Inspect current authenticated session and granted scopes
+      responses:
+        "200": { description: Current session details }
+        "401": { description: Missing or invalid credential }
+
+  /oauth/token:
+    post:
+      summary: Exchange one-time pairing credential or refresh DPoP token
+      security: []
+      responses:
+        "200": { description: Access token payload (no-store headers) }
+        "401": { description: Invalid credential or proof }
+
+  /api/auth/websocket-ticket:
+    post:
+      summary: Mint short-lived WebSocket upgrade ticket
+      responses:
+        "200": { description: Ephemeral ticket returned }
+        "401": { description: Unauthenticated }
+
+  /api/orchestration/shell:
+    get:
+      summary: Bounded initial navigation shell snapshot
+      parameters:
+        - in: header
+          name: x-thesubject-orchestration-protocol
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Bounded shell snapshot }
+        "403": { description: Missing orchestration:read scope }
+
+  /api/governance/audit:
+    get:
+      summary: Query externalized tamper-resistant audit index
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, default: 0 }
+        - in: query
+          name: threadId
+          schema: { type: string }
+        - in: query
+          name: decision
+          schema: { type: string, enum: [allow, deny, escalate] }
+        - in: query
+          name: riskTier
+          schema: { type: string, enum: [low, medium, high, critical] }
+      responses:
+        "200":
+          description: Filtered audit rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditQueryResult"
+        "400":
+          description: Invalid query bounds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvironmentError"
+        "401": { description: Unauthenticated }
+        "403": { description: Requires diagnostics:read and access:read }
+
+  /api/governance/audit/verify:
+    post:
+      summary: Recompute SHA-256 chain across THESUBJECT_HOME/audit/*.jsonl
+      responses:
+        "200":
+          description: Chain integrity verification outcome
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditVerifyResult"
+        "401": { description: Unauthenticated }
+        "403": { description: Requires diagnostics:read }
+
+  /api/governance/policy/evaluate:
+    post:
+      summary: Evaluate tool action against Protected Path Guard, ManagedPolicy, and Repo Policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyEvaluationInput"
+      responses:
+        "200":
+          description: Policy decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyEvaluationResult"
+        "400": { description: Malformed payload }
+        "403": { description: Requires diagnostics:read }
+
+  /api/governance/circuit-breakers/{scopeKind}/{scopeId}:
+    get:
+      summary: Inspect active circuit breaker policy, counters, and transition history
+      parameters:
+        - in: path
+          name: scopeKind
+          required: true
+          schema: { type: string, enum: [thread, workflow] }
+        - in: path
+          name: scopeId
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Breaker status view }
+        "400": { description: Invalid scope parameter }
+        "403": { description: Requires diagnostics:read }
+
+  /api/governance/circuit-breakers:
+    put:
+      summary: Upsert circuit breaker budget & loop thresholds
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CircuitBreakerPolicyInput"
+      responses:
+        "200": { description: Saved policy }
+        "400": { description: Threshold validation failed }
+        "403": { description: Requires settings:write }
+
+  /api/governance/circuit-breakers/reset:
+    post:
+      summary: Human-only circuit breaker reset (audits transition to external sink)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CircuitBreakerResetInput"
+      responses:
+        "200": { description: Breaker reset to CLOSED }
+        "400": { description: Invalid payload }
+        "403": { description: Non-human actorType or missing orchestration:operate scope }
+
+  /api/governance/worktree-leases:
+    get:
+      summary: List managed worktree port and env leases
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [active, released, orphaned] }
+      responses:
+        "200":
+          description: Active or historical leases
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [leases]
+                properties:
+                  leases:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WorktreeRuntimeLease"
+        "403": { description: Requires diagnostics:read }

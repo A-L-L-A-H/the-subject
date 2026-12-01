@@ -131,6 +131,11 @@ import { hasCloudPublicConfig } from "./cloud/publicConfig.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import * as ManagedLimits from "./policy/managedLimits.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
+import * as AuditSinkService from "./policy/AuditSinkService.ts";
+import * as PolicyEngineV2 from "./policy/PolicyEngineV2.ts";
+import * as GovernanceHttp from "./policy/governanceHttp.ts";
+import * as CircuitBreakerService from "./usage/CircuitBreakerService.ts";
+import * as WorktreeRuntimeService from "./workspace/WorktreeRuntimeService.ts";
 import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
 import * as NativeAppIconResolver from "./assets/NativeAppIconResolver.ts";
 import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
@@ -895,6 +900,13 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   // GitVcsDriver.layer is memoized and some of its build sites live outside this file, so the
   // fetch interval goes in context here, before the first build captures it.
   Layer.provideMerge(VcsAutomaticFetchInterval.layer.pipe(Layer.provide(layerServerSettings))),
+  Layer.provideMerge(
+    Layer.mergeAll(
+      PolicyEngineV2.layer,
+      CircuitBreakerService.layer,
+      WorktreeRuntimeService.layer.pipe(Layer.provide(WorktreeRuntimeService.layerLivePortProber)),
+    ).pipe(Layer.provideMerge(AuditSinkService.layer), Layer.provide(ManagedPolicy.layer)),
+  ),
   Layer.provide(NetService.layer),
 );
 
@@ -924,6 +936,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ),
     ServerHttp.layerHealthRoute,
     ServerHttp.layerOtlpTracesProxyRoute,
+    GovernanceHttp.layer,
     ServerHttp.layerDesktopReadinessProofRoute,
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,

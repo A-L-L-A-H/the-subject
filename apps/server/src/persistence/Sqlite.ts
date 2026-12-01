@@ -20,7 +20,7 @@ export class ServerOwnsDatabaseError extends Schema.TaggedError<ServerOwnsDataba
   { stateDir: Schema.String },
 ) {
   override get message(): string {
-    return `Another The Subject process, usually a running server, owns ${this.stateDir}, and this CLI would change its database schema. Use the \`t3\` that matches the running server, or stop that server, then retry. The database was not changed.`;
+    return `Another The Subject process, usually a running server, owns ${this.stateDir}, and this CLI would change its database schema. Use the \`thesubject\` that matches the running server, or stop that server, then retry. The database was not changed.`;
   }
 }
 
@@ -115,7 +115,7 @@ const makeLayerFromPath = <E, R>(makeSetup: (dbPath: string) => Layer.Layer<neve
         writerWorker: true,
         spanAttributes: {
           "db.name": path.basename(dbPath),
-          "service.name": "t3code-server",
+          "service.name": "thesubject-server",
         },
       }),
     ).pipe(
