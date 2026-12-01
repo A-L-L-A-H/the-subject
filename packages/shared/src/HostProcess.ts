@@ -3,7 +3,12 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as NodeDns from "node:dns";
 import * as NodeOS from "node:os";
-import * as NodeSea from "node:sea";
+
+type NodeSeaModule = { readonly isSea?: () => boolean };
+const getNodeSea = (): NodeSeaModule | undefined =>
+  (
+    process as { readonly getBuiltinModule?: (id: string) => NodeSeaModule | undefined }
+  ).getBuiltinModule?.("node:sea");
 
 export const Platform = Context.Reference<NodeJS.Platform>(
   "@thesubject/shared/HostProcess/Platform",
@@ -102,7 +107,7 @@ export const InvokedAs = Context.Reference<string>("@thesubject/shared/HostProce
 export const IsExecutable = Context.Reference<boolean>(
   "@thesubject/shared/HostProcess/IsExecutable",
   {
-    defaultValue: () => NodeSea.isSea(),
+    defaultValue: () => getNodeSea()?.isSea?.() ?? false,
   },
 );
 

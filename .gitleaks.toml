@@ -1,0 +1,27 @@
+title = "The Subject Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore vendored references, test fixtures, unit tests, and evals"
+paths = [
+  '''^\.repos/''',
+  '''^docs/''',
+  '''^evals/''',
+  '''^patches/''',
+  '''^scripts/fixtures/''',
+  '''^apps/.*/test/''',
+  '''^packages/.*/test/''',
+  '''^apps/.*/testkit/''',
+  '''^packages/.*/testkit/''',
+  '''^apps/.*/testFixtures/''',
+  '''^apps/.*/fixtures/''',
+  '''^packages/.*/fixtures/''',
+  '''.*\.test\.(ts|tsx|js|jsx|mjs|cjs)$''',
+  '''.*\.spec\.(ts|tsx|js|jsx|mjs|cjs)$''',
+  '''.*\.e2e\.(ts|tsx|js|jsx|mjs|cjs)$''',
+  '''^apps/server/src/orchestration-v2/testkit/''',
+  '''^apps/server/src/peer/fixtures/''',
+  '''^\.env\.example$''',
+]

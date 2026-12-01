@@ -12,7 +12,7 @@ RUN corepack enable && corepack prepare pnpm@12.14.0 --activate
 COPY . .
 
 ENV CI=true
-RUN pnpm install --frozen-lockfile --ignore-scripts \
+RUN pnpm install --frozen-lockfile \
   && pnpm exec vp run --filter thesubject build \
   && pnpm install --prod --frozen-lockfile --ignore-scripts
 

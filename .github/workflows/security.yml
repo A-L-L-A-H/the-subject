@@ -25,7 +25,7 @@ jobs:
           chmod +x /tmp/gitleaks
 
       - name: Run Gitleaks scan
-        run: /tmp/gitleaks detect --no-git --verbose --redact
+        run: /tmp/gitleaks detect --no-git --config .gitleaks.toml --verbose --redact
 
   trivy:
     name: Trivy Vulnerability Scan
@@ -49,9 +49,8 @@ jobs:
 
       - name: Install Trivy
         run: |
-          TRIVY_RELEASE=$(curl -fsSL https://api.github.com/repos/aquasecurity/trivy/releases/latest | grep -o '"tag_name": "[^"]*' | cut -d'"' -f4)
-          TRIVY_VERSION=${TRIVY_RELEASE#v}
-          curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/${TRIVY_RELEASE}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" -o /tmp/trivy.tar.gz
+          TRIVY_VERSION="0.77.0"
+          curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" -o /tmp/trivy.tar.gz
           tar -xzf /tmp/trivy.tar.gz -C /tmp trivy
           chmod +x /tmp/trivy
 

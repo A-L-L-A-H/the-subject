@@ -1,13 +1,20 @@
 // @effect-diagnostics nodeBuiltinImport:off -- The service launcher starts before the CLI runtime.
 import * as NodeModule from "node:module";
-import * as NodeSea from "node:sea";
 import * as NodeURL from "node:url";
 
 import { isEntrypoint } from "./entrypoint.ts";
 
+type NodeSeaModule = {
+  readonly isSea?: () => boolean;
+  readonly getRawAsset?: (name: string) => ArrayBuffer;
+};
+const nodeSea = (
+  process as { readonly getBuiltinModule?: (id: string) => NodeSeaModule | undefined }
+).getBuiltinModule?.("node:sea");
+
 // Loads the CLI outside the launcher's module graph. Packaged builds embed it as a raw asset.
 async function loadCliMain(): Promise<typeof import("./binMain.ts")> {
-  if (!NodeSea.isSea()) return import("./binMain.ts");
+  if (!(nodeSea?.isSea?.() ?? false)) return import("./binMain.ts");
 
   // Keep the executable's module URL so the CLI finds the web client and native packages beside it.
   const require = NodeModule.createRequire(import.meta.url);
@@ -18,7 +25,7 @@ async function loadCliMain(): Promise<typeof import("./binMain.ts")> {
       if (url !== cliUrl) return next(url, context);
       return {
         format: "module",
-        source: new Uint8Array(NodeSea.getRawAsset("binMain.mjs")),
+        source: new Uint8Array(nodeSea!.getRawAsset!("binMain.mjs")),
         shortCircuit: true,
       };
     },
