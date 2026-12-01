@@ -35,16 +35,16 @@ This status covers Wave 1 (P0) Governance & Isolation delivery (Milestone 1), Wa
 
 ## 2. Verified Checks (Observed Locally — Milestone 3)
 
-| Check                                                          | Outcome | Observed Result                                                                                                                            |
-| -------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Targeted Vitest suite (5 files, Milestone 3)                   | Passed  | `5 passed (5)` files, `20 passed (20)` tests (`packages/contracts` provenance 2 + automation 2, `apps/server` Migrations 11, ProvenanceLedger 2, UnifiedAutomation 3) |
-| `bun x vp run i18n:check`                                      | Passed  | Exit 0 (`i18n catalogs match the source in apps/web, apps/mobile, apps/desktop.`)                                                          |
-| Brand & auth guardrails (`check-brand-auth.cjs`)               | Passed  | Exit 0                                                                                                                                     |
-| Dead files check (`bun run knip:check:files`)                 | Passed  | Exit 0                                                                                                                                     |
-| `bun x vp fmt --check`                                         | Passed  | Exit 0 (`All matched files use the correct format`, 8195 files)                                                                            |
-| `bun x vp lint`                                               | Passed  | Exit 0 (`31 warnings` pre-existing in untouched files, `0 errors`)                                                                        |
-| Typecheck (`@thesubject/contracts`, `@thesubject/intelligence`, `thesubject`) | Passed | Exit 0 (pre-existing `TS377141` brand suggestions in untouched files only)                                                 |
-| Production bundle (`bun x vp run --filter thesubject build`)  | Passed  | Exit 0 (`vp run: 2/2 successful`: `apps/web` `33.95s` + `apps/server` `vp pack`)                                                           |
+| Check                                                                         | Outcome | Observed Result                                                                                                                                                       |
+| ----------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Targeted Vitest suite (5 files, Milestone 3)                                  | Passed  | `5 passed (5)` files, `20 passed (20)` tests (`packages/contracts` provenance 2 + automation 2, `apps/server` Migrations 11, ProvenanceLedger 2, UnifiedAutomation 3) |
+| `bun x vp run i18n:check`                                                     | Passed  | Exit 0 (`i18n catalogs match the source in apps/web, apps/mobile, apps/desktop.`)                                                                                     |
+| Brand & auth guardrails (`check-brand-auth.cjs`)                              | Passed  | Exit 0                                                                                                                                                                |
+| Dead files check (`bun run knip:check:files`)                                 | Passed  | Exit 0                                                                                                                                                                |
+| `bun x vp fmt --check`                                                        | Passed  | Exit 0 (`All matched files use the correct format`, 8195 files)                                                                                                       |
+| `bun x vp lint`                                                               | Passed  | Exit 0 (`31 warnings` pre-existing in untouched files, `0 errors`)                                                                                                    |
+| Typecheck (`@thesubject/contracts`, `@thesubject/intelligence`, `thesubject`) | Passed  | Exit 0 (pre-existing `TS377141` brand suggestions in untouched files only)                                                                                            |
+| Production bundle (`bun x vp run --filter thesubject build`)                  | Passed  | Exit 0 (`vp run: 2/2 successful`: `apps/web` `33.95s` + `apps/server` `vp pack`)                                                                                      |
 
 ## 2b. Verified Checks (Observed Locally — Milestone 2)
 
