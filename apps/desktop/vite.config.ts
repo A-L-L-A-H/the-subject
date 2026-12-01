@@ -21,11 +21,7 @@ const devElectronCommand =
   NodeOS.platform() === "win32"
     ? "node scripts/dev-electron.mjs"
     : "exec node scripts/dev-electron.mjs";
-const publicConfigDefine = {
-  __THESUBJECT_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(
-    repoEnv.THESUBJECT_CLERK_PUBLISHABLE_KEY?.trim() ?? "",
-  ),
-};
+const publicConfigDefine = {};
 
 const PAGE_WORLD_MODULE = /[\\/]src[\\/]preview[\\/]PageWorld\.ts$/;
 
@@ -148,8 +144,7 @@ export default defineConfig({
       define: publicConfigDefine,
       entry: ["src/preload.ts"],
       deps: {
-        // Sandboxed preloads cannot resolve imports inside ASAR; bundle Clerk's bridge.
-        alwaysBundle: (id) => id === "@clerk/electron" || id.startsWith("@clerk/electron/"),
+        alwaysBundle: (id) => id === "@thesubject/shared/keybindingMatching",
       },
     },
     {
