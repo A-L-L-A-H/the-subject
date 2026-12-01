@@ -130,6 +130,7 @@
         "@expo-google-fonts/dm-sans",
         "@thesubject/mobile-review-diff-native",
         "@thesubject/mobile-terminal-native",
+        "react-native-pdf-jsi",
       ],
     },
     "apps/mobile/modules/t3-highlights": {
