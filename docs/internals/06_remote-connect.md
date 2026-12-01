@@ -66,4 +66,23 @@ slots.
 - Loopback CLI login starts on the hosted `/connect` page so sign-in finishes before Clerk's
   authorize endpoint (going straight to authorize drops parameters across sign-in redirects).
 - SSH and headless sessions use Clerk's OAuth device authorization grant directly against Clerk's
-  token endpoint, which must stay enabled on the CLI OAuth application.
+  token endpoint, which must stay enabled on the CLI OAuth application."
+
+## Optional self-hosted relay
+
+The relay is optional. A local-only environment (LAN/Tailscale pairing via `t3 up`) works without any
+relay: clients connect directly to the host's tunnel hostname and the relay is never in the data path.
+The Subject Connect relay is only needed when you want cloud identity, managed tunnel allocation,
+mobile push, or remote discovery from outside the LAN.
+
+If you run your own relay, you deploy the same Cloudflare Worker stack in `infra/relay` under your own
+Alchemy stage with your own Cloudflare account, PlanetScale database, Clerk application, and (optionally)
+APNs/FCM credentials. See [The Subject Connect setup](../operations/02_connect-setup.md) for the public
+client configuration (`THESUBJECT_CLERK_PUBLISHABLE_KEY`, `THESUBJECT_CLERK_JWT_TEMPLATE`,
+`SUBJECT_RELAY_URL`) and [infra/relay/README.md](../../infra/relay/README.md#deployment) for relay
+provisioning. Clients point at your relay by setting `SUBJECT_RELAY_URL` to its domain; the production
+managed stage (`prod`) is the default used by stable and nightly clients.
+
+The environment server and your relay have separate credentials and trust boundaries, described in
+[Environment Authentication](./04_environment-auth.md). A relay token is never an environment login, and
+the relay never sees environment session tokens.

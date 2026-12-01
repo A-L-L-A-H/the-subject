@@ -2,6 +2,10 @@
 
 Welcome to The Subject. This guide explains how The Subject works, what you need before starting, what to expect, and where to find documentation for every feature.
 
+## Launch note
+
+The Subject runs standalone, with local auth, without T3 services. You can run the server and start threads entirely offline; no T3 service, Clerk login, or relay is required for local use.
+
 ## How The Subject works
 
 The Subject is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop**, **web** (`app.thesubject.codes` or local), and **mobile** (iOS and Android).
