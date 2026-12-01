@@ -1,0 +1,76 @@
+"use strict";
+
+const { execSync } = require("node:child_process");
+const { readFileSync } = require("node:fs");
+
+const PATTERNS = [
+  "T3CODE_",
+  "t3code",
+  "T3 Code",
+  "t3.codes",
+  "app.t3.codes",
+  "pingdotgg",
+  "com.t3tools",
+  "clerk",
+  "t3-connect",
+  "T3 Connect",
+  "urn:t3:",
+  "x-t3-",
+];
+
+const seen = new Set();
+const REGEXES = [];
+for (const pattern of PATTERNS) {
+  const key = pattern.toLowerCase();
+  if (seen.has(key)) continue;
+  seen.add(key);
+  REGEXES.push({ pattern, re: new RegExp(escapeRegExp(pattern), "i") });
+}
+
+const EXCLUDES = [".repos/", "node_modules/", "dist/", "build/"];
+
+function isExcluded(file) {
+  return EXCLUDES.some((ex) => file === ex || file.startsWith(ex));
+}
+
+function getTrackedFiles() {
+  let out;
+  try {
+    out = execSync("git ls-files", { encoding: "utf8" });
+  } catch (err) {
+    console.error("error: git ls-files failed:", err.message);
+    return [];
+  }
+  return out.split(/\r?\n/).filter(Boolean);
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function main() {
+  const files = getTrackedFiles();
+  let violations = 0;
+  for (const file of files) {
+    if (isExcluded(file)) continue;
+    let text;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      for (const { pattern, re } of REGEXES) {
+        if (re.test(line)) {
+          console.log(`${file}:${i + 1}:${pattern}`);
+          violations += 1;
+        }
+      }
+    }
+  }
+  process.exit(violations > 0 ? 1 : 0);
+}
+
+main();

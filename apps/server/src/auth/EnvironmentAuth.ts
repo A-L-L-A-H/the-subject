@@ -61,7 +61,7 @@ import { requestUrl } from "../requestUrl.ts";
 const DEFAULT_SESSION_SUBJECT = "cli-issued-session";
 export const INTERNAL_ADMINISTRATIVE_BOOTSTRAP_SUBJECT = "administrative-bootstrap";
 /** Sessions and pairing links T3 Connect minted for a device signed in to the linked account. */
-export const CLOUD_CONNECT_SUBJECT = "cloud-connect";
+export const REMOTE_CONNECT_SUBJECT = "remote-connect";
 
 export interface IssuedPairingLink {
   readonly id: string;
@@ -1151,7 +1151,7 @@ export const make = Effect.gen(function* () {
           // Every T3 Connect key that gets in is remembered, so turning approval on later
           // keeps the devices already in use and lists them for review.
           Effect.tap((grant) =>
-            grant.subject === CLOUD_CONNECT_SUBJECT && input?.proofKeyThumbprint
+            grant.subject === REMOTE_CONNECT_SUBJECT && input?.proofKeyThumbprint
               ? bootstrapCredentials
                   .trustConnectDevice(input.proofKeyThumbprint, requestMetadata)
                   .pipe(Effect.mapError((cause) => new ServerAuthConnectDevicesError({ cause })))
@@ -1318,7 +1318,7 @@ export const make = Effect.gen(function* () {
     }
     const issued = yield* createPairingLink({
       scopes: AuthStandardClientScopes,
-      subject: CLOUD_CONNECT_SUBJECT,
+      subject: REMOTE_CONNECT_SUBJECT,
       // Long enough for someone to notice the request and approve it.
       ttl: mustWait ? Duration.minutes(10) : Duration.minutes(2),
       label: "T3 Connect",
@@ -1815,7 +1815,7 @@ const mcpApprovalLevel = (subject: string): AuthMcpClientAccess | undefined => {
 };
 
 /** Subjects of sessions and links a pairing link created, keyed by how the client paired. */
-const LINK_PAIRED_SUBJECTS = { link: "one-time-token", connect: CLOUD_CONNECT_SUBJECT } as const;
+const LINK_PAIRED_SUBJECTS = { link: "one-time-token", connect: REMOTE_CONNECT_SUBJECT } as const;
 
 /**
  * Revokes sessions and unused links from pairing the policy no longer allows, so a policy rolled
@@ -1875,3 +1875,4 @@ export const layerRuntime = layer.pipe(
   Layer.provideMerge(layerStorage),
   Layer.provideMerge(ServerEnvironment.layerIdentity),
 );
+

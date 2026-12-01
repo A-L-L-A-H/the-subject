@@ -56,6 +56,22 @@ jobs:
         id: detect
         uses: ./.github/actions/ci-changes
 
+  # Brand & Auth Guard runs before any build job to reject T3/Clerk branding
+  # and auth patterns in tracked source.
+  brand_auth_guard:
+    name: Brand & Auth Guard
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 2
+      - name: Run brand/auth guard
+        run: node .github/scripts/check-brand-auth.cjs
+
   # Lint and the desktop build each get a runner so they run side by side.
   # Typecheck shares the build's install. Lint always runs: it formats every
   # file, docs included. The `Check` job at the end of this file passes only

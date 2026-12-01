@@ -1,4 +1,4 @@
-﻿// Trust relay headers only with a mint-key-signed proof; otherwise handle the webhook as a direct request.
+// Trust relay headers only with a mint-key-signed proof; otherwise handle the webhook as a direct request.
 import { RelayHookDeliveryProofPayload } from "@thesubject/contracts/relay";
 import {
   normalizeRelayIssuer,
@@ -41,8 +41,8 @@ const make = Effect.gen(function* () {
   const verify: RelayDeliveryProof["Service"]["verify"] = Effect.fn("webhook.verifyRelayDelivery")(
     function* (input) {
       const proof = input.headers[RELAY_HOOK_DELIVERY_HEADER];
-      const deliveryId = input.headers["x-t3-relay-delivery-id"];
-      const receivedAt = input.headers["x-t3-relay-received-at"];
+      const deliveryId = input.headers["x-thesubject-relay-delivery-id"];
+      const receivedAt = input.headers["x-thesubject-relay-received-at"];
       if (proof === undefined || deliveryId === undefined || receivedAt === undefined) {
         return Option.none();
       }
@@ -80,3 +80,4 @@ const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(RelayDeliveryProof, make);
+

@@ -375,7 +375,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
               .pipe(
                 Effect.map((sessions) =>
                   sessions.filter(
-                    (session) => session.subject === EnvironmentAuth.CLOUD_CONNECT_SUBJECT,
+                    (session) => session.subject === EnvironmentAuth.REMOTE_CONNECT_SUBJECT,
                   ),
                 ),
               );
@@ -1211,3 +1211,4 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
     );
   },
 );
+
