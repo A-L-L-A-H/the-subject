@@ -3885,7 +3885,7 @@ export const make = Effect.gen(function* () {
 
         // The pull request's own ref, because it is the only thing that certainly names its
         // head. The branch's upstream does not: configuring it is best-effort, so a branch cut
-        // from `origin/main` whose head branch has since been deleted still resolves — and
+        // from `origin/main` whose head branch has since been deleted still resolves â€” and
         // following it would move the checkout onto main and call that the pull request.
         const refreshed = yield* changeRequestHeadRef(worktreePath, pullRequest.number).pipe(
           Effect.flatMap((ref) => gitCore.fetchRefCommit({ cwd: worktreePath, ref })),

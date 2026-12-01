@@ -1,12 +1,10 @@
 import {
-  connectLoopbackRedirectUri,
   CONNECT_OAUTH_SCOPES,
   DEFAULT_HOSTED_APP_URL,
 } from "@thesubject/shared/connectAuth";
 import { isRelayTracingEnabled } from "@thesubject/shared/otelEnvironment";
 import { normalizeSecureRelayUrl } from "@thesubject/shared/relayUrl";
 import * as Config from "effect/Config";
-import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaIssue from "effect/SchemaIssue";
@@ -17,7 +15,6 @@ declare const __SUBJECT_BUILD_RELAY_CLIENT_OTLP_TRACES_URL__: string | undefined
 declare const __SUBJECT_BUILD_RELAY_CLIENT_OTLP_TRACES_DATASET__: string | undefined;
 declare const __SUBJECT_BUILD_RELAY_CLIENT_OTLP_TRACES_TOKEN__: string | undefined;
 
-const CLOUD_CLI_OAUTH_LOOPBACK_PORT = 34338;
 const CLOUD_CLI_OAUTH_SCOPES = CONNECT_OAUTH_SCOPES;
 
 function validateRelayUrl(value: string) {

@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
-import * as crypto from "node:crypto";
-import { promisify } from "node:util";
+import * as NodeCrypto from "node:crypto";
+import * as NodeUtil from "node:util";
 
-const scrypt = promisify(crypto.scrypt);
+const scrypt = NodeUtil.promisify(NodeCrypto.scrypt);
 
 /**
  * Phase 3C Test Suite: Self-owned auth without T3/Clerk
- * 
+ *
  * Tests local password authentication using scrypt verifier,
  * session lifecycle, and offline operation.
  */
@@ -15,12 +15,6 @@ describe("Local Session Authentication", () => {
   it("should issue, verify, and revoke local sessions", async () => {
     // Test: localSessionIssuesVerifiesAndRevokes
     // Verify HMAC session token lifecycle works without external auth
-    
-    const mockSubjectAccount = {
-      id: "test-user-001",
-      email: "test@thesubject.codes",
-    };
-
     // Placeholder: will be implemented in auth/local/passwordAuth.ts
     const verifyPassword = async (password: string, verifier: string): Promise<boolean> => {
       const [salt, hash] = verifier.split(":");
@@ -29,7 +23,7 @@ describe("Local Session Authentication", () => {
     };
 
     const createPasswordVerifier = async (password: string): Promise<string> => {
-      const salt = crypto.randomBytes(16);
+      const salt = NodeCrypto.randomBytes(16);
       const derived = (await scrypt(password, salt, 32)) as Buffer;
       return `${salt.toString("hex")}:${derived.toString("hex")}`;
     };
@@ -59,7 +53,7 @@ describe("Local Session Authentication", () => {
 
     try {
       // Mock fetch to track calls
-      global.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      global.fetch = async (input: RequestInfo | URL, _init?: RequestInit) => {
         const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
         fetchCalls.push(url);
         return new Response(JSON.stringify({ error: "Blocked by test" }), { status: 500 });
@@ -158,11 +152,11 @@ describe("Password Verifier (scrypt)", () => {
   it("should use different salts for same password", async () => {
     const password = "same-password";
 
-    const salt1 = crypto.randomBytes(16);
+    const salt1 = NodeCrypto.randomBytes(16);
     const derived1 = (await scrypt(password, salt1, 32)) as Buffer;
     const verifier1 = `${salt1.toString("hex")}:${derived1.toString("hex")}`;
 
-    const salt2 = crypto.randomBytes(16);
+    const salt2 = NodeCrypto.randomBytes(16);
     const derived2 = (await scrypt(password, salt2, 32)) as Buffer;
     const verifier2 = `${salt2.toString("hex")}:${derived2.toString("hex")}`;
 

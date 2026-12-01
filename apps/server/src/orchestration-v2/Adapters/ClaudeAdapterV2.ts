@@ -2511,8 +2511,8 @@ function isClaudeSleepTimer(command: string | undefined): boolean {
 }
 
 // Splits at unquoted `;`, `&&` and newlines. Gives up on anything a report never needs that could
-// run or hide another command: pipes, `||`, a lone `&`, subshells, heredocs, substitutions, `${…}`,
-// `$'…'`, comments, and unbalanced quotes or escapes.
+// run or hide another command: pipes, `||`, a lone `&`, subshells, heredocs, substitutions, `${â€¦}`,
+// `$'â€¦'`, comments, and unbalanced quotes or escapes.
 function splitClaudeSleepTimerSteps(tail: string): string[] | undefined {
   const steps: string[] = [];
   let step = "";
@@ -5486,12 +5486,12 @@ function providerFailureFromResult(
       ? gatewayCooldownResetAt(
           // CLIProxyAPI nests upstream errors in its message; only its own cooldown counts.
           message.result.startsWith(
-            "API Error: Request rejected (429) · All credentials for model ",
+            "API Error: Request rejected (429) Â· All credentials for model ",
           )
-            ? (/^API Error: Request rejected \(429\) · All credentials for model [^\s()]+ are cooling down(?: via provider [^\s()]+)? \(reset after (?:(\d+)h ?)?(?:(\d+)m ?)?(?:(\d+)s)?\)/.exec(
+            ? (/^API Error: Request rejected \(429\) Â· All credentials for model [^\s()]+ are cooling down(?: via provider [^\s()]+)? \(reset after (?:(\d+)h ?)?(?:(\d+)m ?)?(?:(\d+)s)?\)/.exec(
                 message.result,
               ) ??
-                /^API Error: Request rejected \(429\) · All credentials for model [^\s()]+ are cooling down(?: via provider [^\s()]+)? \(last error: [\s\S]*\) \(reset after (?:(\d+)h ?)?(?:(\d+)m ?)?(?:(\d+)s)?\)$/.exec(
+                /^API Error: Request rejected \(429\) Â· All credentials for model [^\s()]+ are cooling down(?: via provider [^\s()]+)? \(last error: [\s\S]*\) \(reset after (?:(\d+)h ?)?(?:(\d+)m ?)?(?:(\d+)s)?\)$/.exec(
                   message.result,
                 ))
             : /\(reset after (?:(\d+)h ?)?(?:(\d+)m ?)?(?:(\d+)s)?\)/.exec(message.result),
@@ -9045,7 +9045,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 title:
                   workflowWithThreads === undefined
                     ? task.title
-                    : `Workflow · ${workflowWithThreads.name ?? task.title ?? "Untitled"}`,
+                    : `Workflow Â· ${workflowWithThreads.name ?? task.title ?? "Untitled"}`,
                 ordinal: input.context.subagentsByTaskId.size,
               }),
               now,

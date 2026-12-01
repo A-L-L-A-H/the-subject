@@ -234,7 +234,7 @@ function SidebarRowLayoutEditor() {
       );
     endDrag();
   };
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Escape must cancel the drag before the dialog's own Escape handler closes the dialog.
+  // oxlint-disable-next-line thesubject/no-unreasoned-state-sync -- Escape must cancel the drag before the dialog's own Escape handler closes the dialog.
   useEffect(() => {
     if (drag === null) return;
     const cancelOnEscape = (event: KeyboardEvent) => {
@@ -246,7 +246,7 @@ function SidebarRowLayoutEditor() {
     window.addEventListener("keydown", cancelOnEscape, true);
     return () => window.removeEventListener("keydown", cancelOnEscape, true);
   });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A moved item remounts in its new line; refocus it before workspace focus recovery scrolls to an older control.
+  // oxlint-disable-next-line thesubject/no-unreasoned-state-sync -- A moved item remounts in its new line; refocus it before workspace focus recovery scrolls to an older control.
   useLayoutEffect(() => {
     const key = focusKeyRef.current;
     if (key === null) return;

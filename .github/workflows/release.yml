@@ -438,7 +438,6 @@ jobs:
       # {"__redacted__": "<value>"}; the token is masked before it is written.
       - name: Read production relay tracing config
         shell: bash
-        working-directory: infra/relay
         run: |
           set -euo pipefail
           output="$(npx alchemy state read TheSubjectRelay/prod/output --backend cloudflare --log-level error --no-input | sed -n '/^{/,$p')"

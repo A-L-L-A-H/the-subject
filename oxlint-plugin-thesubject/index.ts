@@ -39,7 +39,7 @@ import requireSuppressionReason from "./rules/require-suppression-reason.ts";
 
 export default definePlugin({
   meta: {
-    name: "t3code",
+    name: "thesubject",
   },
   rules: {
     "max-settings-description-length": maxSettingsDescriptionLength,

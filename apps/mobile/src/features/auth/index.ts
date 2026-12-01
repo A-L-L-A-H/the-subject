@@ -2,7 +2,7 @@
  * Mobile auth adapter for The Subject
  * 
  * Uses secure storage from apps/mobile/src/persistence/mobile-storage.ts
- * instead of @clerk/expo tokenCache.
+ * for self-hosted session persistence.
  */
 
 export interface MobileAuthConfig {

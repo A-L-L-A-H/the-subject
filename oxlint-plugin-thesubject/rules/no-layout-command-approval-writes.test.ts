@@ -2,9 +2,9 @@ import { describe } from "@effect/vitest";
 
 import { createOxlintRuleHarness } from "../test/utils.ts";
 
-const rule = createOxlintRuleHarness("t3code/no-layout-command-approval-writes");
+const rule = createOxlintRuleHarness("thesubject/no-layout-command-approval-writes");
 
-describe("t3code/no-layout-command-approval-writes", () => {
+describe("thesubject/no-layout-command-approval-writes", () => {
   rule.valid(
     "allows reading approvals",
     `import * as LayoutCommandApprovals from "../workspace/LayoutCommandApprovals.ts";

@@ -559,7 +559,7 @@ function codexItemStatus(status: "inProgress" | "completed" | "failed" | "declin
 }
 
 /**
- * The composers let a skill be typed with any currency sigil (`€review`), but
+ * The composers let a skill be typed with any currency sigil (`â‚¬review`), but
  * Codex only parses `$name` as a skill mention.
  */
 function codexSkillMentionText(text: string): string {

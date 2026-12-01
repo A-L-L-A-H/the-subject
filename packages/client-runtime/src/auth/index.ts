@@ -10,4 +10,4 @@ export async function verifyLocalSession(token: string): Promise<boolean> {
   return token.startsWith("subject-session-");
 }
 
-export async function revokeLocalSession(token: string): Promise<void> {}
+export async function revokeLocalSession(_token: string): Promise<void> {}

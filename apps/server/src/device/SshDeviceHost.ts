@@ -519,7 +519,7 @@ export const make = Effect.fn("SshDeviceHost.make")(function* (
       yield* Effect.raceFirst(child.exitCode.pipe(Effect.ignore), unhealthy);
       if (stopped || connectionScope !== scope) return;
       ready = null;
-      yield* onStatus("starting", "Reconnecting to device host…");
+      yield* onStatus("starting", "Reconnecting to device hostâ€¦");
       yield* Scope.close(scope, Exit.void);
       let delay = 1000;
       while (true) {

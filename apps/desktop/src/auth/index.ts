@@ -2,7 +2,7 @@
  * Desktop auth adapter for The Subject
  * 
  * Stores session tokens in OS keychain via existing DesktopLocalEnvironmentAuth.
- * No dependency on Clerk or @clerk/electron.
+ * Self-owned local auth without external auth SDKs.
  */
 
 export interface DesktopAuthConfig {

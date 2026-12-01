@@ -127,7 +127,7 @@ const makeIssuer = Effect.gen(function* () {
         .issuePairingCredential({
           access: request.link.access,
           purpose: "peer-link",
-          label: `Link · via ${via}`,
+          label: `Link Â· via ${via}`,
         })
         .pipe(Effect.catchTags({ ManagedPolicyRefusedError: refusedByPolicy }));
       return { credential: issued.credential, expiresAt: issued.expiresAt };
@@ -145,7 +145,7 @@ const makeIssuer = Effect.gen(function* () {
       .createPairingLink({
         scopes,
         ttl: CLIENT_PAIRING_TTL,
-        label: `${clientLabel} · via ${via}`,
+        label: `${clientLabel} Â· via ${via}`,
       })
       .pipe(Effect.catchTags({ ManagedPolicyRefusedError: refusedByPolicy }));
     return { credential: issued.credential, expiresAt: issued.expiresAt };

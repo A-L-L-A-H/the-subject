@@ -1,7 +1,7 @@
-import * as crypto from "node:crypto";
-import { promisify } from "node:util";
+import * as NodeCrypto from "node:crypto";
+import * as NodeUtil from "node:util";
 
-const scrypt = promisify(crypto.scrypt);
+const scrypt = NodeUtil.promisify(NodeCrypto.scrypt);
 
 /**
  * Password authentication using scrypt KDF
@@ -19,7 +19,7 @@ export interface SubjectAccount {
 }
 
 export async function createPasswordVerifier(password: string): Promise<string> {
-  const salt = crypto.randomBytes(16);
+  const salt = NodeCrypto.randomBytes(16);
   const derived = (await scrypt(password, salt, 32)) as Buffer;
   return `${salt.toString("hex")}:${derived.toString("hex")}`;
 }

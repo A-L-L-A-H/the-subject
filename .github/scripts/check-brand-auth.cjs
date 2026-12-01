@@ -4,152 +4,107 @@ const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 const { join, relative, sep } = require("node:path");
 
-// BRAND GUARD POLICY: Checks production user-facing code only.
-// Excludes: dev tools, test fixtures, desktop/mobile apps (deferred),
-// marketing site, relay infrastructure, and AUR packages.
+// Self-host guardrail: forbids Clerk/Alchemy SaaS dependencies globally and legacy T3 branding on
+// entry surfaces. Internal backward-compat T3CODE_* env vars, wire headers, and legacy migration
+// keys remain exempt until a breaking wire bump.
 
-const PATTERNS = [
-  "T3CODE_",
-  "t3code",
-  "T3 Code",
-  "t3.codes",
-  "app.t3.codes",
-  "pingdotgg",
-  "com.t3tools",
-  "clerk",
-  "t3-connect",
-  "T3 Connect",
-  "urn:t3:",
-  "x-t3-",
+const GLOBAL_FORBIDDEN_PATTERNS = [
+  "@clerk/",
+  "clerk.t3.codes",
+  "T3CODE_CLERK_",
+  "@alchemy.run/",
+  "apps/marketing",
+  "infra/relay",
+  "infra/task-cache",
 ];
 
-const seen = new Set();
-const REGEXES = [];
-for (const pattern of PATTERNS) {
-  const key = pattern.toLowerCase();
-  if (seen.has(key)) continue;
-  seen.add(key);
-  REGEXES.push({ pattern, re: new RegExp(escapeRegExp(pattern), "i") });
+const ENTRY_SURFACE_PATTERNS = [
+  "T3 Code",
+  "T3 Connect",
+  "app.t3.codes",
+  "relay.t3.codes",
+  "pingdotgg/t3code",
+  "com.t3tools",
+];
+
+const ENTRY_SURFACE_EXACT = new Set([
+  "apps/web/index.html",
+  "apps/web/public/manifest.webmanifest",
+  "apps/web/vite.config.ts",
+  "package.json",
+  "Dockerfile",
+  "docker-compose.yml",
+  ".env.example",
+]);
+
+function isEntrySurface(file) {
+  if (ENTRY_SURFACE_EXACT.has(file)) return true;
+  if (/^(apps|packages)\/[^/]+\/package\.json$/.test(file)) return true;
+  if (file.startsWith(".github/workflows/")) return true;
+  return false;
 }
 
 const EXCLUDES = [
   ".repos/",
+  "patches/",
+  "docs/",
+  "evals/",
   "node_modules/",
   "dist/",
   "build/",
-  // Internal tools and scripts
-  "scripts/",
-  "packaging/",
-  "infra/",
-  ".github/",
-  ".macroscope/",
-  // Test files and fixtures
-  "test",
-  ".test",
-  ".spec",
-  ".e2e",
-  "fixtures/",
-  "evals/",
-  // Generated files
-  "generated-",
   "coverage/",
-  ".turbo/",
-  ".next/",
-  ".vscode/",
-  ".idea/",
-  // Documentation
-  "docs/",
-  "README",
-  "CHANGELOG",
-  "LICENSE",
-  "CONTRIBUTING",
-  "SECURITY",
-  "TRADEMARK",
-  // Vendor/patches
-  "patches/",
-  // Marketing site
-  "apps/marketing/",
-  // Mobile (deferred - requires store submission)
-  "apps/mobile/",
-  // Desktop app (Option A - deferred Clerk removal)
-  "apps/desktop/",
-  // AUR packaging
-  "packaging/aur/",
-  // Relay infrastructure (optional feature)
-  "infra/relay/",
-  "packages/client-runtime/src/relay/",
+  "generated-",
 ];
-
-// Specific files to exclude (config, internal tools, deferred features)
-const EXCLUDE_FILES = new Set([
-  "vite.config.ts",
-  "apps/web/vite.config.ts",
-  "apps/server/vite.config.ts",
-  "apps/desktop/vite.config.ts",
-  "packages/client-runtime/src/connection/diagnosis.ts",
-  "apps/server/src/cli/connect.ts",
-  "apps/web/src/components/settings/SavedEnvironmentRows.tsx",
-  "packages/shared/src/otelEnvironment.ts",
-  "apps/server/src/telemetry/AnalyticsService.ts",
-  "apps/web/src/components/mcp/UseInAnotherAppDialog.tsx",
-  "apps/server/src/cloud/bootService.ts",
-  "apps/server/src/cloud/publicConfig.ts",
-  "packages/shared/src/relayAuth.ts",
-  "apps/server/src/policy/policyTemplates.ts",
-  "apps/web/src/components/chat/ChatComposer.tsx",
-  "apps/server/src/cli/up.ts",
-]);
-
-// The checker and its test are allowed to contain the forbidden patterns as
-// literals; exclude both from the scanned set so the guard does not flag itself.
-const SELF_FILES = new Set([
-  normalizeSep(relative(process.cwd(), join(__dirname, "check-brand-auth.cjs"))),
-  normalizeSep(relative(process.cwd(), join(__dirname, "check-brand-auth.test.cjs"))),
-]);
 
 function normalizeSep(p) {
   return p.split(sep).join("/");
 }
 
-function isExcluded(file) {
-  if (SELF_FILES.has(file)) return true;
-  if (EXCLUDE_FILES.has(file)) return true;
+const SELF_FILES = new Set([
+  normalizeSep(relative(process.cwd(), join(__dirname, "check-brand-auth.cjs"))),
+  normalizeSep(relative(process.cwd(), join(__dirname, "check-brand-auth.test.cjs"))),
+]);
 
-  // Check prefix matches
-  if (EXCLUDES.some((ex) => file.startsWith(ex))) return true;
-
-  // Check substring matches for patterns
-  if (file.includes("README")) return true;
-  if (file.includes("CHANGELOG")) return true;
-  if (file.includes("LICENSE")) return true;
-  if (file.includes("CONTRIBUTING")) return true;
-  if (file.includes("SECURITY.md")) return true;
-  if (file.includes("TRADEMARK")) return true;
-  if (file.includes(".test.")) return true;
-  if (file.includes(".spec.")) return true;
-  if (file.includes(".e2e.")) return true;
-  if (file.includes("/test/")) return true;
-  if (file.includes("/tests/")) return true;
-  if (file.includes("/fixtures/")) return true;
-  if (file.includes("generated-")) return true;
-  if (file.includes("/i18n/translations/")) return true;
-
-  return false;
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Dependency names and imports reference the SDK, not the brand.
-function clerkExempt(file, line) {
-  if (file.endsWith("package.json")) return true;
-  if (line.includes("@clerk/")) return true;
-  if (line.includes("THESUBJECT_CLERK_")) return true;
+function compilePatterns(patterns) {
+  const seen = new Set();
+  const compiled = [];
+  for (const pattern of patterns) {
+    const key = pattern.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    compiled.push({ pattern, re: new RegExp(escapeRegExp(pattern), "i") });
+  }
+  return compiled;
+}
+
+const GLOBAL_REGEXES = compilePatterns(GLOBAL_FORBIDDEN_PATTERNS);
+const ENTRY_REGEXES = compilePatterns(ENTRY_SURFACE_PATTERNS);
+
+function isExcludedGlobal(file) {
+  if (SELF_FILES.has(file)) return true;
+  if (file.endsWith(".md")) return true;
+  if (EXCLUDES.some((ex) => file.startsWith(ex))) return true;
+  if (
+    file.includes(".test.") ||
+    file.includes(".spec.") ||
+    file.includes(".e2e.") ||
+    file.includes("/test/") ||
+    file.includes("/tests/") ||
+    file.includes("/fixtures/") ||
+    file.includes("fixtures/")
+  ) {
+    return true;
+  }
   return false;
 }
 
 function getTrackedFiles() {
   let out;
   try {
-    // execFileSync with shell: false never routes through cmd.exe, and the
-    // large maxBuffer avoids ENOBUFS on Windows for large repos.
     out = execFileSync("git", ["ls-files", "-z"], {
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
@@ -162,32 +117,44 @@ function getTrackedFiles() {
   return out.split("\0").filter(Boolean);
 }
 
-function escapeRegExp(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function main() {
   const files = getTrackedFiles();
   let violations = 0;
+
   for (const file of files) {
-    if (isExcluded(file)) continue;
+    const entrySurface = isEntrySurface(file);
+    const skipGlobal = isExcludedGlobal(file);
+    if (skipGlobal && !entrySurface) continue;
+
     let text;
     try {
       text = readFileSync(file, "utf8");
     } catch {
       continue;
     }
+
     const lines = text.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      for (const { pattern, re } of REGEXES) {
-        if (!re.test(line)) continue;
-        if (pattern === "clerk" && clerkExempt(file, line)) continue;
-        console.log(`${file}:${i + 1}:${pattern}`);
-        violations += 1;
+      if (!skipGlobal) {
+        for (const { pattern, re } of GLOBAL_REGEXES) {
+          if (re.test(line)) {
+            console.log(`${file}:${i + 1}:${pattern}`);
+            violations += 1;
+          }
+        }
+      }
+      if (entrySurface) {
+        for (const { pattern, re } of ENTRY_REGEXES) {
+          if (re.test(line)) {
+            console.log(`${file}:${i + 1}:${pattern}`);
+            violations += 1;
+          }
+        }
       }
     }
   }
+
   process.exit(violations > 0 ? 1 : 0);
 }
 

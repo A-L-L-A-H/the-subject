@@ -218,7 +218,7 @@ export function toProgressLine(line: string): string | null {
   }
   return text.length <= UPDATE_PROGRESS_MAX_LENGTH
     ? text
-    : `${text.slice(0, UPDATE_PROGRESS_MAX_LENGTH - 1)}…`;
+    : `${text.slice(0, UPDATE_PROGRESS_MAX_LENGTH - 1)}â€¦`;
 }
 
 function describeCommand(command: ProviderMaintenanceCommandAction): string {

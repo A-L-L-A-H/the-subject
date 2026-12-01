@@ -236,7 +236,7 @@ describe("Git output collection", () => {
   it.effect("returns the same split UTF-8 and NUL output with and without line callbacks", () =>
     Effect.gen(function* () {
       const stdout = "a\\b\0?\nlast ";
-      const stderr = "Receiving é\r\nUpdating ?\rdone";
+      const stderr = "Receiving Ã©\r\nUpdating ?\rdone";
       const driver = yield* makeDriver({ stdout, stderr });
       const input = { operation: "test.chunkedGitOutput", cwd: "/repo", args: ["status"] };
       const expected = {
@@ -260,7 +260,7 @@ describe("Git output collection", () => {
       });
       assert.deepEqual(withCallbacks, expected);
       assert.deepEqual(stdoutLines, ["a\\b\0?", "last "]);
-      assert.deepEqual(stderrLines, ["Receiving é", "Updating ?", "done"]);
+      assert.deepEqual(stderrLines, ["Receiving Ã©", "Updating ?", "done"]);
     }).pipe(
       Effect.provide(
         layerServerConfig.pipe(
@@ -272,7 +272,7 @@ describe("Git output collection", () => {
 
   it.effect("caps output without line callbacks", () =>
     Effect.gen(function* () {
-      const driver = yield* makeDriver({ stderr: "é?\rdone" });
+      const driver = yield* makeDriver({ stderr: "Ã©?\rdone" });
       const input = {
         operation: "test.cappedGitOutput",
         cwd: "/repo",
@@ -281,7 +281,7 @@ describe("Git output collection", () => {
       };
 
       const truncated = yield* driver.execute({ ...input, appendTruncationMarker: true });
-      assert.equal(truncated.stderr, "é\uFFFD");
+      assert.equal(truncated.stderr, "Ã©\uFFFD");
       assert.isTrue(truncated.stderrTruncated);
 
       const error = yield* driver.execute(input).pipe(Effect.flip);
@@ -3645,7 +3645,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           cwd,
           args: [
             "-c",
-            'alias.spew=!for i in $(seq 1 128); do printf "é%03d\\n" $i >&2; done; echo fatal: last line >&2',
+            'alias.spew=!for i in $(seq 1 128); do printf "Ã©%03d\\n" $i >&2; done; echo fatal: last line >&2',
             "spew",
           ],
           maxOutputBytes: 512,
@@ -3657,8 +3657,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         assert.isTrue(result.stderrTruncated);
         assert.isAtMost(result.stderr.length, 600);
         assert.equal(lines.length, 129);
-        assert.equal(lines[0], "é001");
-        assert.equal(lines[127], "é128");
+        assert.equal(lines[0], "Ã©001");
+        assert.equal(lines[127], "Ã©128");
         assert.equal(lines.at(-1), "fatal: last line");
         assert.isFalse(lines.some((line) => line.includes("\uFFFD")));
       }),
@@ -4861,7 +4861,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         Effect.gen(function* () {
           const cwd = yield* makeTmpDir();
           yield* initRepoWithCommit(cwd);
-          for (const name of ["??.md", "café.md"]) {
+          for (const name of ["??.md", "cafÃ©.md"]) {
             NodeFS.writeFileSync(NodePath.join(cwd, name), "x\n");
           }
           NodeFS.writeFileSync(
@@ -4881,7 +4881,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           });
           const paths = result.stdout.split("\0");
           assert.include(paths, "??.md");
-          assert.include(paths, "café.md");
+          assert.include(paths, "cafÃ©.md");
         }),
     );
 
@@ -6093,18 +6093,18 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         const cwd = yield* makeTmpDir();
         yield* initRepoWithCommit(cwd);
         yield* writeTextFile(cwd, "src/old.ts", "one\ntwo\nthree\n");
-        yield* writeTextFile(cwd, "café notes.md", "draft\n");
+        yield* writeTextFile(cwd, "cafÃ© notes.md", "draft\n");
         yield* git(cwd, ["add", "."]);
         yield* git(cwd, ["commit", "-m", "add files"]);
         yield* git(cwd, ["mv", "src/old.ts", "src/new.ts"]);
         yield* writeTextFile(cwd, "src/new.ts", "one\ntwo\nthree\nfour\n");
-        yield* writeTextFile(cwd, "café notes.md", "draft\nedit\n");
+        yield* writeTextFile(cwd, "cafÃ© notes.md", "draft\nedit\n");
         const driver = yield* GitVcsDriver.GitVcsDriver;
 
         const status = yield* driver.statusDetails(cwd);
 
         assert.deepEqual(status.workingTree.files, [
-          { path: "café notes.md", insertions: 1, deletions: 0 },
+          { path: "cafÃ© notes.md", insertions: 1, deletions: 0 },
           { path: "src/new.ts", insertions: 1, deletions: 0 },
           { path: "src/old.ts", insertions: 0, deletions: 0 },
         ]);
@@ -7590,7 +7590,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           const fs = yield* FileSystem.FileSystem;
           const path = yield* Path.Path;
           const driver = yield* GitVcsDriver.GitVcsDriver;
-          const worktreePath = path.join(yield* makeTmpDir("git-worktrees-"), "cancelled ü");
+          const worktreePath = path.join(yield* makeTmpDir("git-worktrees-"), "cancelled Ã¼");
           const hookPath = path.join(repo, ".git/hooks/post-checkout");
           const connected = Promise.withResolvers<void>();
           const sockets = new Set<NodeNet.Socket>();

@@ -19,6 +19,7 @@ export interface SelfHostAuthInstance {
   ) => () => void;
 }
 
+// oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
 export function useAuth(_options?: { readonly treatPendingAsSignedOut?: boolean }): SelfHostAuthState {
   return {
     isLoaded: true,
@@ -28,6 +29,7 @@ export function useAuth(_options?: { readonly treatPendingAsSignedOut?: boolean 
   };
 }
 
+// oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
 export function useUser(): { readonly user: SelfHostUser | null; readonly isLoaded: boolean } {
   return {
     user: null,

@@ -26,6 +26,7 @@ const DEFAULT_CLERK_INSTANCE: SelfHostClerkInstance = {
   signOut: async () => undefined,
 };
 
+// oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
 export function useAuth(_options?: { readonly treatPendingAsSignedOut?: boolean }): SelfHostAuthState {
   return {
     isLoaded: true,
@@ -35,10 +36,12 @@ export function useAuth(_options?: { readonly treatPendingAsSignedOut?: boolean 
   };
 }
 
+// oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
 export function useClerk(): SelfHostClerkInstance {
   return DEFAULT_CLERK_INSTANCE;
 }
 
+// oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
 export function useClerkLoadFailed(): boolean {
   return false;
 }
@@ -49,6 +52,7 @@ export function resolveClerkSignInProps(_href: string, _isElectron: boolean): Re
   return {};
 }
 
+// oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
 export function useT3ConnectAuthPrompt(): { readonly openAuthPrompt: () => void } {
   return { openAuthPrompt: () => undefined };
 }
@@ -61,6 +65,7 @@ export const T3_CONNECT_ACCOUNT_PAGES = [
 
 export type T3ConnectAccountPageUrl = (typeof T3_CONNECT_ACCOUNT_PAGES)[number]["url"];
 
+// oxlint-disable-next-line thesubject/no-hookless-use-function -- self-host auth stub preserves upstream hook signatures without external auth SDK
 export function useT3ConnectAccountPage(): {
   readonly open: ((page?: T3ConnectAccountPageUrl) => void) | null;
   readonly portals: ReactNode;

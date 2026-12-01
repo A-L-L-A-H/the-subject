@@ -107,7 +107,7 @@ export const authorizationServerMetadata = (
 });
 
 const parseRedirect = (value: string): URL | undefined => {
-  // URL.hash misses empty fragments, which RFC 6749 ง3.1.2 also forbids.
+  // URL.hash misses empty fragments, which RFC 6749 ยง3.1.2 also forbids.
   if (value.length > MAX_REDIRECT_URI_LENGTH || value.includes("#")) return undefined;
   try {
     const url = new URL(value);
@@ -120,7 +120,7 @@ const parseRedirect = (value: string): URL | undefined => {
   }
 };
 
-/** Loopback redirects ignore port (RFC 8252 ง7.3); HTTPS redirects match exactly. */
+/** Loopback redirects ignore port (RFC 8252 ยง7.3); HTTPS redirects match exactly. */
 export const redirectMatches = (registered: string, presented: string): boolean => {
   const left = parseRedirect(registered);
   const right = parseRedirect(presented);
@@ -135,7 +135,7 @@ export const redirectMatches = (registered: string, presented: string): boolean 
 
 const sameResource = (urls: McpOAuthUrls, presented: string | undefined): boolean => {
   if (presented === undefined) return true;
-  // URL.hash misses empty fragments, which RFC 8707 ง2 also forbids.
+  // URL.hash misses empty fragments, which RFC 8707 ยง2 also forbids.
   if (presented.includes("#")) return false;
   try {
     const url = new URL(presented);
@@ -547,7 +547,7 @@ const make = Effect.gen(function* () {
       if ((yield* parseClientId(clientId)) === undefined) {
         return yield* fail("invalid_client", "The client is unknown.");
       }
-      // A presented code is spent even when a later check fails (RFC 6749 ง4.1.2).
+      // A presented code is spent even when a later check fails (RFC 6749 ยง4.1.2).
       const pending = yield* Ref.modify(codes, (current) => {
         const found = current.get(code);
         if (found === undefined) return [undefined, current] as const;
