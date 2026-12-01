@@ -601,6 +601,29 @@ jobs:
           THESUBJECT_TELEMETRY_CHANNEL: ${{ github.repository == 'the-subject/thesubject' && needs.preflight.outputs.release_channel || 'dev' }}
         run: vp run ${{ steps.bundle_build.outputs.script }}
 
+      # Record the production web JS transfer size in CI. Keep this as a measurement
+      # until a baseline is established; do not claim a budget passes without one.
+      - name: Measure production web JavaScript
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import gzip
+          import json
+          from pathlib import Path
+
+          root = Path("apps/server/dist/client")
+          manifest = json.loads((root / ".vite/manifest.json").read_text())
+          assets = sorted({entry["file"] for entry in manifest.values() if entry.get("file", "").endswith(".js")})
+          if not assets:
+              raise SystemExit("Vite manifest contains no JavaScript assets")
+          raw = compressed = 0
+          for asset in assets:
+              content = (root / asset).read_bytes()
+              raw += len(content)
+              compressed += len(gzip.compress(content, mtime=0))
+          print(f"Production web JavaScript: {raw} bytes raw, {compressed} bytes gzip across {len(assets)} assets")
+          PY
+
       # Upload only the expected hidden file, without opting all build outputs into hidden uploads.
       - name: Stage web asset manifest
         shell: bash
