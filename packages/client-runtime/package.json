@@ -686,6 +686,10 @@
     "./governance": {
       "types": "./src/governance.ts",
       "default": "./src/governance.ts"
+    },
+    "./state/governance": {
+      "types": "./src/state/governance.ts",
+      "default": "./src/state/governance.ts"
     }
   },
   "scripts": {

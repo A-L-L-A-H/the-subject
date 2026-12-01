@@ -97,6 +97,21 @@ import {
   RelayEnvironmentMintResponse,
   RelayLinkProofRequest,
 } from "./relay.ts";
+import {
+  AuditQueryInput,
+  AuditQueryResult,
+  AuditVerifyResult,
+  CircuitBreakerActorType,
+  CircuitBreakerEvaluationResult,
+  CircuitBreakerEvent,
+  CircuitBreakerPolicy,
+  CircuitBreakerPolicyInput,
+  CircuitBreakerScopeKind,
+  PolicyEvaluationInput,
+  PolicyEvaluationResult,
+  WorktreeLeaseStatus,
+  WorktreeRuntimeLease,
+} from "./governance.ts";
 
 const OptionalBearerHeaders = Schema.Struct({
   authorization: Schema.optionalKey(Schema.String),
@@ -133,6 +148,7 @@ export type EnvironmentAuthInvalidReason = typeof EnvironmentAuthInvalidReason.T
 
 export const EnvironmentOperationForbiddenReason = Schema.Literals([
   "current_session_revoke_not_allowed",
+  "human_reset_required",
 ]);
 export type EnvironmentOperationForbiddenReason = typeof EnvironmentOperationForbiddenReason.Type;
 
@@ -1103,6 +1119,93 @@ class EnvironmentWebhooksHttpApi extends HttpApiGroup.make("webhooks")
   .add(HttpApiEndpoint.get("webhookGet", WEBHOOK_PATH, webhookEndpoint))
   .annotate(HttpApi.RedactedNames, { params: ["token"] }) {}
 
+export const CircuitBreakerStatusView = Schema.Struct({
+  policy: Schema.NullOr(CircuitBreakerPolicy),
+  evaluation: CircuitBreakerEvaluationResult,
+  recentEvents: Schema.Array(CircuitBreakerEvent),
+});
+export type CircuitBreakerStatusView = typeof CircuitBreakerStatusView.Type;
+
+export const EnvironmentGovernanceBreakerResetPayload = Schema.Struct({
+  scopeKind: CircuitBreakerScopeKind,
+  scopeId: TrimmedNonEmptyString,
+  threadId: TrimmedNonEmptyString,
+  actorType: CircuitBreakerActorType,
+  reason: Schema.optionalKey(TrimmedNonEmptyString),
+});
+export type EnvironmentGovernanceBreakerResetPayload =
+  typeof EnvironmentGovernanceBreakerResetPayload.Type;
+
+export const EnvironmentGovernanceWorktreeLeasesResult = Schema.Struct({
+  leases: Schema.Array(WorktreeRuntimeLease),
+});
+export type EnvironmentGovernanceWorktreeLeasesResult =
+  typeof EnvironmentGovernanceWorktreeLeasesResult.Type;
+
+export const EnvironmentGovernanceHttpApi = HttpApiGroup.make("governance")
+  .add(
+    HttpApiEndpoint.get("auditQuery", "/api/governance/audit", {
+      headers: OptionalBearerHeaders,
+      query: AuditQueryInput,
+      success: AuditQueryResult,
+      error: EnvironmentScopedOperationErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("auditVerify", "/api/governance/audit/verify", {
+      headers: OptionalBearerHeaders,
+      success: AuditVerifyResult,
+      error: EnvironmentScopedOperationErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("policyEvaluate", "/api/governance/policy/evaluate", {
+      headers: OptionalBearerHeaders,
+      payload: PolicyEvaluationInput,
+      success: PolicyEvaluationResult,
+      error: EnvironmentScopedOperationErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.get("breakerGet", "/api/governance/circuit-breakers/:scopeKind/:scopeId", {
+      headers: OptionalBearerHeaders,
+      params: Schema.Struct({
+        scopeKind: CircuitBreakerScopeKind,
+        scopeId: TrimmedNonEmptyString,
+      }),
+      success: CircuitBreakerStatusView,
+      error: EnvironmentScopedOperationErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.put("breakerUpsert", "/api/governance/circuit-breakers", {
+      headers: OptionalBearerHeaders,
+      payload: CircuitBreakerPolicyInput,
+      success: CircuitBreakerPolicy,
+      error: EnvironmentScopedOperationErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.post("breakerReset", "/api/governance/circuit-breakers/reset", {
+      headers: OptionalBearerHeaders,
+      payload: EnvironmentGovernanceBreakerResetPayload,
+      success: CircuitBreakerEvaluationResult,
+      error: [
+        EnvironmentScopeRequiredError,
+        EnvironmentOperationForbiddenError,
+        EnvironmentInternalError,
+      ],
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
+  .add(
+    HttpApiEndpoint.get("worktreeLeases", "/api/governance/worktree-leases", {
+      headers: OptionalBearerHeaders,
+      query: Schema.Struct({ status: Schema.optionalKey(WorktreeLeaseStatus) }),
+      success: EnvironmentGovernanceWorktreeLeasesResult,
+      error: EnvironmentScopedOperationErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  );
+
 export class EnvironmentHttpApi extends HttpApi.make("environment")
   .add(EnvironmentMetadataHttpApi)
   .add(EnvironmentAuthHttpApi)
@@ -1113,4 +1216,5 @@ export class EnvironmentHttpApi extends HttpApi.make("environment")
   .add(EnvironmentVoiceHttpApi)
   .add(EnvironmentConnectHttpApi)
   .add(EnvironmentWebhooksHttpApi)
-  .add(EnvironmentPeerLinkHttpApi) {}
+  .add(EnvironmentPeerLinkHttpApi)
+  .add(EnvironmentGovernanceHttpApi) {}

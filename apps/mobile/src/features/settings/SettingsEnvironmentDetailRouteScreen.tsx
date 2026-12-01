@@ -35,6 +35,7 @@ import { ConnectionEnvironmentRow } from "../connection/ConnectionEnvironmentRow
 import { EnvironmentRoutesSection } from "./EnvironmentRoutesSection";
 import { OutdatedServerUpdateSection } from "./OutdatedServerUpdateSection";
 import { ListActionRow as SettingsActionRow } from "../../components/ui/ListActionRow";
+import { SettingsRow } from "./components/SettingsRow";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
 import {
@@ -222,6 +223,14 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                 navigation.navigate("SettingsEnvironmentNew", { routeFor: environmentId })
               }
             />
+            <SettingsSection title={gt("Governance")}>
+              <SettingsRow
+                icon={{ ios: "lock.shield", android: "lock" }}
+                label={gt("Governance & Isolation")}
+                value={gt("Audit ledger, policies, circuit breaker, and worktree leases")}
+                onPress={() => navigation.navigate("SettingsGovernance", { environmentId })}
+              />
+            </SettingsSection>
             {outdated ? (
               <OutdatedServerUpdateSection
                 environmentId={environmentId}

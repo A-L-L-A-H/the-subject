@@ -239,18 +239,52 @@ export function PaneFrame(props: {
   readonly children: ReactNode;
   readonly className?: string | undefined;
 }) {
-  const frameStyle: CSSProperties = {
+  const frameStyle = {
     display: "flex",
     flexDirection: "column",
+    minWidth: 0,
+    colorScheme: "dark",
     backgroundColor: "var(--ts-surface, var(--ts-paper))",
     color: "var(--ts-fg, var(--ts-ink))",
     border: "var(--ts-border-hairline, 1px) solid var(--ts-grid-line)",
     borderRadius: "var(--ts-radius, 2px)",
-  };
+    "--foreground": "var(--ts-fg, var(--ts-ink))",
+    "--color-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--contrast-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--muted-foreground": "var(--ts-fg-muted, var(--ts-ink-muted))",
+    "--color-muted-foreground": "var(--ts-fg-muted, var(--ts-ink-muted))",
+    "--contrast-muted-foreground": "var(--ts-fg-muted, var(--ts-ink-muted))",
+    "--color-placeholder": "var(--ts-fg-muted, var(--ts-ink-muted))",
+    "--color-secondary-label": "var(--ts-fg-muted, var(--ts-ink-muted))",
+    "--color-icon-muted": "var(--ts-fg-muted, var(--ts-ink-muted))",
+    "--background": "var(--ts-surface, var(--ts-paper))",
+    "--color-background": "var(--ts-surface, var(--ts-paper))",
+    "--muted": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--color-muted": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--card": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--color-card": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--card-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--color-card-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--secondary": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--color-secondary": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--secondary-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--color-secondary-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--accent": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--color-accent": "var(--ts-surface-elevated, var(--ts-paper-raised))",
+    "--accent-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--color-accent-foreground": "var(--ts-fg, var(--ts-ink))",
+    "--border": "var(--ts-grid-line)",
+    "--color-border": "var(--ts-grid-line)",
+    "--input": "var(--ts-border, var(--ts-grid-line))",
+    "--color-input": "var(--ts-border, var(--ts-grid-line))",
+  } as CSSProperties;
   const headerStyle: CSSProperties = {
     display: "flex",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: "var(--ts-space-2, 8px)",
+    minWidth: 0,
     padding: "var(--ts-space-2, 8px) var(--ts-space-3, 12px)",
     borderBottom: "var(--ts-border-hairline, 1px) solid var(--ts-grid-line)",
     fontFamily: "var(--ts-font-mono)",
@@ -259,15 +293,18 @@ export function PaneFrame(props: {
     letterSpacing: "var(--ts-label-tracking, 0.14em)",
     textTransform: "uppercase",
   };
+  const bodyStyle: CSSProperties = {
+    minWidth: 0,
+  };
   return (
-    <section className={props.className} style={frameStyle}>
+    <section className={props.className ? `dark ${props.className}` : "dark"} style={frameStyle}>
       {props.title || props.headerAction ? (
         <header style={headerStyle}>
           <span>{props.title ?? ""}</span>
           {props.headerAction ?? null}
         </header>
       ) : null}
-      <div>{props.children}</div>
+      <div style={bodyStyle}>{props.children}</div>
     </section>
   );
 }

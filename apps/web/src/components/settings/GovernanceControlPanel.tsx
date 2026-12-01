@@ -7,7 +7,7 @@ import {
   resetCircuitBreaker,
   upsertCircuitBreakerPolicy,
   verifyGovernanceAuditChain,
-} from "@thesubject/client-runtime/governance";
+} from "@thesubject/client-runtime/state/governance";
 import {
   type AuditQueryResult,
   type AuditVerifyResult,
@@ -33,9 +33,14 @@ import {
   SectionStamp,
   StatusBanner,
 } from "@thesubject/design-ui";
+import * as Effect from "effect/Effect";
+import type { HttpClient } from "effect/http";
 import * as Option from "effect/Option";
+import { AtomRegistry } from "effect/reactivity";
 import { useState } from "react";
 import { T, useGT, useMessages } from "gt-react";
+import { connectionAtomRuntime } from "~/connection/runtime";
+import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { useEnvironmentScope, usePreparedConnection } from "~/state/session";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -56,6 +61,14 @@ import {
 type FilterDecision = PolicyDecision | "all";
 type FilterRiskTier = PolicyRiskTier | "all";
 type FilterLeaseStatus = WorktreeLeaseStatus | "all";
+
+function runGovernanceEffect<A, E>(effect: Effect.Effect<A, E, HttpClient.HttpClient>): Promise<A> {
+  return Effect.runPromise(
+    AtomRegistry.getResult(appAtomRegistry, connectionAtomRuntime).pipe(
+      Effect.flatMap((context) => Effect.provide(effect, context)),
+    ),
+  );
+}
 
 export function GovernanceControlPanel(props: { environmentId: EnvironmentId | null }) {
   const gt = useGT();
@@ -132,12 +145,14 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
   const handleLoadAudit = async () => {
     if (!connection || !permissions.canReadAudit || isLoadingAudit) return;
     await runGovernanceAction(setIsLoadingAudit, async () => {
-      const result = await fetchGovernanceAudit(connection, {
-        limit: 25,
-        ...(auditThreadFilter.trim() ? { threadId: auditThreadFilter.trim() } : {}),
-        ...(auditDecisionFilter !== "all" ? { decision: auditDecisionFilter } : {}),
-        ...(auditRiskFilter !== "all" ? { riskTier: auditRiskFilter } : {}),
-      });
+      const result = await runGovernanceEffect(
+        fetchGovernanceAudit(connection, {
+          limit: 25,
+          ...(auditThreadFilter.trim() ? { threadId: auditThreadFilter.trim() } : {}),
+          ...(auditDecisionFilter !== "all" ? { decision: auditDecisionFilter } : {}),
+          ...(auditRiskFilter !== "all" ? { riskTier: auditRiskFilter } : {}),
+        }),
+      );
       setAuditResult(result);
     });
   };
@@ -145,7 +160,7 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
   const handleVerifyAudit = async () => {
     if (!connection || !permissions.canVerifyAudit || isVerifyingAudit) return;
     await runGovernanceAction(setIsVerifyingAudit, async () => {
-      const verified = await verifyGovernanceAuditChain(connection);
+      const verified = await runGovernanceEffect(verifyGovernanceAuditChain(connection));
       setAuditVerify(verified);
     });
   };
@@ -171,7 +186,9 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
       return;
     }
     await runGovernanceAction(setIsEvaluatingPolicy, async () => {
-      const evaluated = await evaluateGovernancePolicy(connection, validation.value);
+      const evaluated = await runGovernanceEffect(
+        evaluateGovernancePolicy(connection, validation.value),
+      );
       setEvalResult(evaluated);
     });
   };
@@ -190,7 +207,9 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
       return;
     }
     await runGovernanceAction(setIsLoadingBreaker, async () => {
-      const status = await fetchCircuitBreakerState(connection, breakerScopeKind, scopeId);
+      const status = await runGovernanceEffect(
+        fetchCircuitBreakerState(connection, breakerScopeKind, scopeId),
+      );
       setBreakerStatus(status);
       if (status.policy) {
         setBreakerMaxTurns(String(status.policy.maxTurns));
@@ -224,11 +243,9 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
       return;
     }
     await runGovernanceAction(setIsSavingBreaker, async () => {
-      await upsertCircuitBreakerPolicy(connection, validation.value);
-      const refreshed = await fetchCircuitBreakerState(
-        connection,
-        validation.value.scopeKind,
-        validation.value.scopeId,
+      await runGovernanceEffect(upsertCircuitBreakerPolicy(connection, validation.value));
+      const refreshed = await runGovernanceEffect(
+        fetchCircuitBreakerState(connection, validation.value.scopeKind, validation.value.scopeId),
       );
       setBreakerStatus(refreshed);
     });
@@ -255,13 +272,15 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
       return;
     }
     await runGovernanceAction(setIsResettingBreaker, async () => {
-      const outcome = await resetCircuitBreaker(connection, validation.value);
+      const outcome = await runGovernanceEffect(resetCircuitBreaker(connection, validation.value));
       setBreakerResetOutcome(outcome);
       if (permissions.canReadBreaker) {
-        const refreshed = await fetchCircuitBreakerState(
-          connection,
-          validation.value.scopeKind,
-          validation.value.scopeId,
+        const refreshed = await runGovernanceEffect(
+          fetchCircuitBreakerState(
+            connection,
+            validation.value.scopeKind,
+            validation.value.scopeId,
+          ),
         );
         setBreakerStatus(refreshed);
       }
@@ -271,9 +290,8 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
   const handleLoadLeases = async () => {
     if (!connection || !permissions.canReadWorktreeLeases || isLoadingLeases) return;
     await runGovernanceAction(setIsLoadingLeases, async () => {
-      const nextLeases = await fetchWorktreeRuntimeLeases(
-        connection,
-        leaseFilter === "all" ? undefined : leaseFilter,
+      const nextLeases = await runGovernanceEffect(
+        fetchWorktreeRuntimeLeases(connection, leaseFilter === "all" ? undefined : leaseFilter),
       );
       setLeases(nextLeases);
     });
@@ -319,7 +337,7 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
             </Button>
             <Button
               size="xs"
-              variant="secondary"
+              variant="outline"
               disabled={!connection || !permissions.canVerifyAudit || isVerifyingAudit}
               onClick={() => void handleVerifyAudit()}
             >
@@ -328,7 +346,7 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
           </div>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-3 p-3 sm:p-4">
           {!permissions.canReadAudit ? (
             <StatusBanner
               tone="info"
@@ -487,7 +505,7 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
           </Button>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-3 p-3 sm:p-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1">
               <Label htmlFor="gov-eval-actor">{gt("Actor ID")}</Label>
@@ -582,7 +600,7 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
             </Button>
             <Button
               size="xs"
-              variant="secondary"
+              variant="outline"
               disabled={!connection || !permissions.canResetBreaker || isResettingBreaker}
               onClick={() => void handleResetBreaker()}
             >
@@ -591,7 +609,7 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
           </div>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-3 p-3 sm:p-4">
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor="gov-cb-kind">{gt("Scope Kind")}</Label>
@@ -775,61 +793,63 @@ export function GovernanceControlPanel(props: { environmentId: EnvironmentId | n
           </div>
         }
       >
-        {leases === null ? (
-          <EmptyZineState
-            stampIndex="07-B"
-            stampLabel={gt("Worktree Runtime")}
-            title={gt("Worktree runtime leases ready")}
-            description={gt(
-              "Inspect reserved ephemeral port ranges and environment hashes allocated per isolated thread worktree.",
-            )}
-            action={
-              <Button
-                size="sm"
-                disabled={!connection || !permissions.canReadWorktreeLeases || isLoadingLeases}
-                onClick={() => void handleLoadLeases()}
-              >
-                <T>Fetch Leases</T>
-              </Button>
-            }
-          />
-        ) : leases.length === 0 ? (
-          <EmptyZineState
-            stampIndex="07-B"
-            stampLabel={gt("No Leases")}
-            title={gt("No worktree leases found")}
-            description={gt("No runtime leases match the selected status filter.")}
-          />
-        ) : (
-          <div className="overflow-x-auto border border-border/70">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="border-b border-border/70 bg-muted/40 text-muted-foreground">
-                <tr>
-                  <th className="px-3 py-2">{gt("Worktree")}</th>
-                  <th className="px-3 py-2">{gt("Thread")}</th>
-                  <th className="px-3 py-2 font-mono">{gt("Ports")}</th>
-                  <th className="px-3 py-2 font-mono">{gt("Status")}</th>
-                  <th className="px-3 py-2 font-mono">{gt("Env Hash")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/50">
-                {leases.map((lease) => (
-                  <tr key={lease.worktreeId}>
-                    <td className="px-3 py-2 font-mono">{lease.worktreeId}</td>
-                    <td className="px-3 py-2 font-mono">{lease.threadId}</td>
-                    <td className="px-3 py-2 font-mono">
-                      {formatPortRange(lease.portBase, lease.portCount)}
-                    </td>
-                    <td className="px-3 py-2 font-mono font-medium">{lease.status}</td>
-                    <td className="px-3 py-2 font-mono text-muted-foreground">
-                      {lease.envHash.slice(0, 12)}…
-                    </td>
+        <div className="p-3 sm:p-4">
+          {leases === null ? (
+            <EmptyZineState
+              stampIndex="07-B"
+              stampLabel={gt("Worktree Runtime")}
+              title={gt("Worktree runtime leases ready")}
+              description={gt(
+                "Inspect reserved ephemeral port ranges and environment hashes allocated per isolated thread worktree.",
+              )}
+              action={
+                <Button
+                  size="sm"
+                  disabled={!connection || !permissions.canReadWorktreeLeases || isLoadingLeases}
+                  onClick={() => void handleLoadLeases()}
+                >
+                  <T>Fetch Leases</T>
+                </Button>
+              }
+            />
+          ) : leases.length === 0 ? (
+            <EmptyZineState
+              stampIndex="07-B"
+              stampLabel={gt("No Leases")}
+              title={gt("No worktree leases found")}
+              description={gt("No runtime leases match the selected status filter.")}
+            />
+          ) : (
+            <div className="overflow-x-auto border border-border/70">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead className="border-b border-border/70 bg-muted/40 text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-2">{gt("Worktree")}</th>
+                    <th className="px-3 py-2">{gt("Thread")}</th>
+                    <th className="px-3 py-2 font-mono">{gt("Ports")}</th>
+                    <th className="px-3 py-2 font-mono">{gt("Status")}</th>
+                    <th className="px-3 py-2 font-mono">{gt("Env Hash")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody className="divide-y divide-border/50">
+                  {leases.map((lease) => (
+                    <tr key={lease.worktreeId}>
+                      <td className="px-3 py-2 font-mono">{lease.worktreeId}</td>
+                      <td className="px-3 py-2 font-mono">{lease.threadId}</td>
+                      <td className="px-3 py-2 font-mono">
+                        {formatPortRange(lease.portBase, lease.portCount)}
+                      </td>
+                      <td className="px-3 py-2 font-mono font-medium">{lease.status}</td>
+                      <td className="px-3 py-2 font-mono text-muted-foreground">
+                        {lease.envHash.slice(0, 12)}…
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </PaneFrame>
     </div>
   );

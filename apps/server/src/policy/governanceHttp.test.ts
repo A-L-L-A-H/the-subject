@@ -7,15 +7,19 @@ import {
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
   AuthSettingsWriteScope,
+  EnvironmentHttpApi,
 } from "@thesubject/contracts";
 import { assert, describe, it } from "@effect/vitest";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import { HttpRouter } from "effect/http";
+import { HttpRouter, HttpServer } from "effect/http";
+import * as HttpApi from "effect/http-api/HttpApi";
+import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import * as AuthHttp from "../auth/http.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
@@ -26,6 +30,10 @@ import * as AuditSinkService from "./AuditSinkService.ts";
 import * as GovernanceHttp from "./governanceHttp.ts";
 import * as ManagedPolicy from "./ManagedPolicy.ts";
 import * as PolicyEngineV2 from "./PolicyEngineV2.ts";
+
+class GovernanceTestApi extends HttpApi.make("environment").add(
+  EnvironmentHttpApi.groups.governance,
+) {}
 
 const makeHttpTestRuntimeLayer = (tempDir: string) => {
   const platformLayer = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
@@ -113,10 +121,16 @@ describe("governanceHttp API & Authorization", () => {
             subject: "test-operator",
           });
 
-          const { handler, dispose } = HttpRouter.toWebHandler(
-            GovernanceHttp.layer.pipe(Layer.provide(servicesLayer)),
-            { disableLogger: true },
+          const routesLayer = HttpApiBuilder.layer(GovernanceTestApi).pipe(
+            Layer.provide(GovernanceHttp.layer),
+            Layer.provide(AuthHttp.layerAuthenticatedAuth),
+            Layer.provide(Layer.succeedContext(requestContext)),
+            Layer.provide(HttpServer.layerServices),
           );
+
+          const { handler, dispose } = HttpRouter.toWebHandler(routesLayer, {
+            disableLogger: true,
+          });
           const invoke = (req: Request) => Effect.promise(() => handler(req, requestContext));
 
           try {
@@ -129,6 +143,15 @@ describe("governanceHttp API & Authorization", () => {
             >;
             assert.strictEqual(unauthJson.code, "auth_invalid");
             assert.isUndefined(unauthJson.stack);
+
+            // 1b. Invalid DPoP header -> 401 with WWW-Authenticate: DPoP challenge
+            const dpopRes = yield* invoke(
+              new Request("http://localhost/api/governance/audit", {
+                headers: { authorization: "DPoP invalid-token" },
+              }),
+            );
+            assert.strictEqual(dpopRes.status, 401);
+            assert.strictEqual(dpopRes.headers.get("www-authenticate"), "DPoP");
 
             // 2. Narrow reader missing diagnostics:read & access:read -> 403
             const narrowRes = yield* invoke(
@@ -270,6 +293,13 @@ describe("governanceHttp API & Authorization", () => {
               }),
             );
             assert.strictEqual(agentResetRes.status, 403);
+            const agentResetJson = (yield* Effect.promise(() => agentResetRes.json())) as Record<
+              string,
+              unknown
+            >;
+            assert.strictEqual(agentResetJson.code, "operation_forbidden");
+            assert.strictEqual(agentResetJson.reason, "human_reset_required");
+            assert.isUndefined(agentResetJson.stack);
 
             const humanResetRes = yield* invoke(
               new Request("http://localhost/api/governance/circuit-breakers/reset", {

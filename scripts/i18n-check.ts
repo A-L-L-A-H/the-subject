@@ -7,12 +7,19 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
+const root = NodePath.resolve(import.meta.dirname, "..");
+
+const resolveGtBin = (appDir: string): string => {
+  const local = NodePath.join(appDir, "node_modules/gt/bin/main.js");
+  return NodeFS.existsSync(local) ? local : NodePath.join(root, "node_modules/gt/bin/main.js");
+};
+
 // Desktop only depends on gt-i18n, so the gt CLI hides `generate` there; its script adds it back.
 // The gt CLI runs through Node because the `.bin/gt` shim is a shell script Windows cannot spawn.
-const GENERATE: Record<string, readonly [string, ...string[]]> = {
-  "apps/web": [process.execPath, "node_modules/gt/bin/main.js", "generate"],
-  "apps/mobile": [process.execPath, "node_modules/gt/bin/main.js", "generate"],
-  "apps/desktop": [process.execPath, "scripts/i18n-generate.mjs"],
+const GENERATE: Record<string, (appDir: string) => readonly [string, ...string[]]> = {
+  "apps/web": (appDir) => [process.execPath, resolveGtBin(appDir), "generate"],
+  "apps/mobile": (appDir) => [process.execPath, resolveGtBin(appDir), "generate"],
+  "apps/desktop": () => [process.execPath, "scripts/i18n-generate.mjs"],
 };
 const APPS = Object.keys(GENERATE);
 
@@ -22,11 +29,11 @@ const readJson = (file: string) => JSON.parse(NodeFS.readFileSync(file, "utf8"))
 const missingFrom = (from: Catalog, catalog: Catalog) =>
   Object.keys(from).filter((key) => !Object.hasOwn(catalog, key));
 
-const root = NodePath.resolve(import.meta.dirname, "..");
 const problems: string[] = [];
 
-for (const [app, [command, ...args]] of Object.entries(GENERATE)) {
+for (const [app, getCommand] of Object.entries(GENERATE)) {
   const appDir = NodePath.join(root, app);
+  const [command, ...args] = getCommand(appDir);
   const config = readJson(NodePath.join(appDir, "gt.config.json"));
   const catalogDir = NodePath.join(appDir, NodePath.dirname(config.files.gt.output));
   const source: Catalog = readJson(NodePath.join(catalogDir, `${config.defaultLocale}.json`));
