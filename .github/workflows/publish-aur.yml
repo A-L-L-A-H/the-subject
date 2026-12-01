@@ -37,7 +37,7 @@ concurrency:
 jobs:
   publish:
     name: Validate and publish
-    if: github.repository == 'the-subject/thesubject'
+    if: github.repository == 'A-L-L-A-H/the-subject'
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 30
     container:
