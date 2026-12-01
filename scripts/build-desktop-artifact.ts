@@ -118,12 +118,40 @@ const decodeReleasePackageManifest = Schema.decodeEffect(
 const decodeWorkspaceConfig = Schema.decodeEffect(fromYaml(WorkspaceConfig));
 const encodeStageWorkspaceConfig = Schema.encodeEffect(fromYaml(StageWorkspaceConfig));
 
+const RootWorkspacePackageJson = Schema.Struct({
+  workspaces: Schema.optional(
+    Schema.Struct({
+      catalog: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+    }),
+  ),
+  overrides: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+  patchedDependencies: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+  trustedDependencies: Schema.optional(Schema.Array(Schema.String)),
+});
+const decodeRootWorkspacePackageJson = Schema.decodeEffect(
+  Schema.fromJsonString(RootWorkspacePackageJson),
+);
+
 export const readWorkspaceConfig = Effect.fn("readWorkspaceConfig")(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const repoRoot = yield* RepoRoot;
-  const workspaceYaml = yield* fs.readFileString(path.join(repoRoot, "pnpm-workspace.yaml"));
-  return yield* decodeWorkspaceConfig(workspaceYaml);
+  const pnpmWorkspacePath = path.join(repoRoot, "pnpm-workspace.yaml");
+  if (yield* fs.exists(pnpmWorkspacePath)) {
+    const workspaceYaml = yield* fs.readFileString(pnpmWorkspacePath);
+    return yield* decodeWorkspaceConfig(workspaceYaml);
+  }
+  const rootPackageJsonRaw = yield* fs.readFileString(path.join(repoRoot, "package.json"));
+  const rootPkg = yield* decodeRootWorkspacePackageJson(rootPackageJsonRaw);
+  return {
+    catalog: rootPkg.workspaces?.catalog,
+    overrides: rootPkg.overrides,
+    patchedDependencies: rootPkg.patchedDependencies,
+    allowBuilds:
+      rootPkg.trustedDependencies === undefined
+        ? undefined
+        : Object.fromEntries(rootPkg.trustedDependencies.map((name) => [name, true])),
+  } satisfies WorkspaceConfig;
 });
 
 interface DesktopBuildIconAssets {
@@ -1048,7 +1076,7 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
   ];
 }
 
-export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 80;
+export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 120;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
@@ -2729,8 +2757,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "T3 Code (Nightly)"
-    : (desktopPackageJson.productName ?? "T3 Code");
+    ? "The Subject (Nightly)"
+    : (desktopPackageJson.productName ?? "The Subject");
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -2753,7 +2781,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
-    artifactName: "T3-Code-${version}-${arch}.${ext}",
+    artifactName: "The-Subject-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
