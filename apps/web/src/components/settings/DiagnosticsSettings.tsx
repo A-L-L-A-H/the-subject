@@ -54,6 +54,7 @@ import { SettingsPageContainer, SettingsSection } from "./settingsLayout";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { TelemetryExportSettings } from "./TelemetryExportSettings";
+import { GovernanceControlPanel } from "./GovernanceControlPanel";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const NUMBER_FORMAT = new Intl.NumberFormat();
@@ -1408,6 +1409,11 @@ function DiagnosticsSettingsBody() {
             label={isInitialLoading ? gt("Loading span names...") : gt("No spans found.")}
           />
         )}
+      </SettingsSection>
+      <SettingsSection id="governance-control" title={gt("Governance & Isolation")}>
+        <div className="p-4 sm:p-5">
+          <GovernanceControlPanel environmentId={environmentId} />
+        </div>
       </SettingsSection>
       {exportFormEnvironmentId === environmentId && <TelemetryExportSettings />}
     </SettingsPageContainer>

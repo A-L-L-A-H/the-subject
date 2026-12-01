@@ -905,7 +905,11 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
       PolicyEngineV2.layer,
       CircuitBreakerService.layer,
       WorktreeRuntimeService.layer.pipe(Layer.provide(WorktreeRuntimeService.layerLivePortProber)),
-    ).pipe(Layer.provideMerge(AuditSinkService.layer), Layer.provide(ManagedPolicy.layer)),
+    ).pipe(
+      Layer.provideMerge(AuditSinkService.layer),
+      Layer.provide(ManagedPolicy.layer),
+      Layer.provide(SqlitePersistence.layerConfig),
+    ),
   ),
   Layer.provide(NetService.layer),
 );

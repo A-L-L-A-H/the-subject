@@ -1035,6 +1035,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("OTel OTLP telemetry export endpoints logs traces metrics Grafana")],
   },
   {
+    id: "governance-control",
+    title: msg("Governance & Isolation"),
+    to: "/settings/diagnostics",
+    targetId: "governance-control",
+    scope: "environment",
+    searchTerms: [msg("audit sha256 policy rules circuit breaker budget worktree leases")],
+  },
+  {
     id: "diagnostics",
     title: msg("Diagnostics"),
     to: "/settings/maintenance",
