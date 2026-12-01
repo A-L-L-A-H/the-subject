@@ -14,7 +14,11 @@ const SPIKE_COOLDOWN_SAMPLES = 60;
 const RECENT_SPANS = 32;
 const REPORTED_SPANS = 8;
 
-const readHeapUsed = () => NodeV8.getHeapStatistics().used_heap_size;
+// Bun's node:v8 getHeapStatistics() walks the full JSC heap per call; process.memoryUsage().heapUsed is O(1).
+const readHeapUsed =
+  "Bun" in globalThis
+    ? () => process.memoryUsage().heapUsed
+    : () => NodeV8.getHeapStatistics().used_heap_size;
 
 interface Growth {
   readonly name: string;
