@@ -1,3 +1,4 @@
+// @effect-diagnostics extendsNativeError:off globalDate:off globalTimers:off globalFetch:off
 import type { LocalAiRuntimeContract, RuntimeHealthStatus } from "./contracts.ts";
 import { isLoopbackEndpoint } from "./router.ts";
 
