@@ -450,6 +450,19 @@
         "vite-plus": "catalog:",
       },
     },
+    "packages/llm-router": {
+      "name": "@thesubject/llm-router",
+      "version": "0.1.0",
+      "dependencies": {
+        "@noble/hashes": "catalog:",
+        "@thesubject/intelligence": "workspace:*",
+        "effect": "catalog:",
+      },
+      "devDependencies": {
+        "@types/node": "catalog:",
+        "vite-plus": "catalog:",
+      },
+    },
     "packages/provider-acp": {
       "name": "@thesubject/provider-acp",
       "dependencies": {
@@ -2235,6 +2248,8 @@
     "@thesubject/evals": ["@thesubject/evals@workspace:evals"],
 
     "@thesubject/intelligence": ["@thesubject/intelligence@workspace:packages/intelligence"],
+
+    "@thesubject/llm-router": ["@thesubject/llm-router@workspace:packages/llm-router"],
 
     "@thesubject/mobile": ["@thesubject/mobile@workspace:apps/mobile"],
 

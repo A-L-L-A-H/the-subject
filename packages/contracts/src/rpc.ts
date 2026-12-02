@@ -501,6 +501,45 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  LlmRouterAccountMetadata,
+  LlmRouterClearCacheInput,
+  LlmRouterClearCacheResult,
+  LlmRouterCombo,
+  LlmRouterCreateVirtualKeyInput,
+  LlmRouterDeleteAccountInput,
+  LlmRouterDeleteComboInput,
+  LlmRouterDeleteProviderInput,
+  LlmRouterDeleteResult,
+  LlmRouterGetMetricsInput,
+  LlmRouterGetMetricsResult,
+  LlmRouterGetSnapshotInput,
+  LlmRouterListLogsInput,
+  LlmRouterListLogsResult,
+  LlmRouterListModelsInput,
+  LlmRouterListModelsResult,
+  LlmRouterOAuthCancelInput,
+  LlmRouterOAuthCancelResult,
+  LlmRouterOAuthCompleteInput,
+  LlmRouterOAuthCompleteResult,
+  LlmRouterOAuthLogoutInput,
+  LlmRouterOAuthStartInput,
+  LlmRouterOAuthStartResult,
+  LlmRouterOperationError,
+  LlmRouterProviderConfig,
+  LlmRouterResetCircuitBreakerInput,
+  LlmRouterRevokeVirtualKeyInput,
+  LlmRouterSettingsSnapshot,
+  LlmRouterTestConnectionInput,
+  LlmRouterTestConnectionResult,
+  LlmRouterUpdateSettingsInput,
+  LlmRouterUpdateVirtualKeyInput,
+  LlmRouterUpsertAccountInput,
+  LlmRouterUpsertComboInput,
+  LlmRouterUpsertProviderInput,
+  LlmRouterVirtualKeyCreateResult,
+  LlmRouterVirtualKeyMetadata,
+} from "./llmRouter.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -765,6 +804,28 @@ export const WS_METHODS = {
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
   subscribeResourceTelemetry: "subscribeResourceTelemetry",
+
+  llmRouterGetSnapshot: "llmRouter.getSnapshot",
+  llmRouterListModels: "llmRouter.listModels",
+  llmRouterListLogs: "llmRouter.listLogs",
+  llmRouterGetMetrics: "llmRouter.getMetrics",
+  llmRouterTestConnection: "llmRouter.testConnection",
+  llmRouterUpdateSettings: "llmRouter.updateSettings",
+  llmRouterUpsertCombo: "llmRouter.upsertCombo",
+  llmRouterDeleteCombo: "llmRouter.deleteCombo",
+  llmRouterClearCache: "llmRouter.clearCache",
+  llmRouterResetCircuitBreaker: "llmRouter.resetCircuitBreaker",
+  llmRouterUpsertProvider: "llmRouter.upsertProvider",
+  llmRouterDeleteProvider: "llmRouter.deleteProvider",
+  llmRouterUpsertAccount: "llmRouter.upsertAccount",
+  llmRouterDeleteAccount: "llmRouter.deleteAccount",
+  llmRouterOAuthStart: "llmRouter.oauthStart",
+  llmRouterOAuthComplete: "llmRouter.oauthComplete",
+  llmRouterOAuthCancel: "llmRouter.oauthCancel",
+  llmRouterOAuthLogout: "llmRouter.oauthLogout",
+  llmRouterCreateVirtualKey: "llmRouter.createVirtualKey",
+  llmRouterUpdateVirtualKey: "llmRouter.updateVirtualKey",
+  llmRouterRevokeVirtualKey: "llmRouter.revokeVirtualKey",
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2563,6 +2624,134 @@ const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTel
   stream: true,
 });
 
+const LlmRouterRpcError = Schema.Union([LlmRouterOperationError, EnvironmentAuthorizationError]);
+
+const WsLlmRouterGetSnapshotRpc = Rpc.make(WS_METHODS.llmRouterGetSnapshot, {
+  payload: LlmRouterGetSnapshotInput,
+  success: LlmRouterSettingsSnapshot,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterListModelsRpc = Rpc.make(WS_METHODS.llmRouterListModels, {
+  payload: LlmRouterListModelsInput,
+  success: LlmRouterListModelsResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterListLogsRpc = Rpc.make(WS_METHODS.llmRouterListLogs, {
+  payload: LlmRouterListLogsInput,
+  success: LlmRouterListLogsResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterGetMetricsRpc = Rpc.make(WS_METHODS.llmRouterGetMetrics, {
+  payload: LlmRouterGetMetricsInput,
+  success: LlmRouterGetMetricsResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterTestConnectionRpc = Rpc.make(WS_METHODS.llmRouterTestConnection, {
+  payload: LlmRouterTestConnectionInput,
+  success: LlmRouterTestConnectionResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterUpdateSettingsRpc = Rpc.make(WS_METHODS.llmRouterUpdateSettings, {
+  payload: LlmRouterUpdateSettingsInput,
+  success: LlmRouterSettingsSnapshot,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterUpsertComboRpc = Rpc.make(WS_METHODS.llmRouterUpsertCombo, {
+  payload: LlmRouterUpsertComboInput,
+  success: LlmRouterCombo,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterDeleteComboRpc = Rpc.make(WS_METHODS.llmRouterDeleteCombo, {
+  payload: LlmRouterDeleteComboInput,
+  success: LlmRouterDeleteResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterClearCacheRpc = Rpc.make(WS_METHODS.llmRouterClearCache, {
+  payload: LlmRouterClearCacheInput,
+  success: LlmRouterClearCacheResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterResetCircuitBreakerRpc = Rpc.make(WS_METHODS.llmRouterResetCircuitBreaker, {
+  payload: LlmRouterResetCircuitBreakerInput,
+  success: LlmRouterAccountMetadata,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterUpsertProviderRpc = Rpc.make(WS_METHODS.llmRouterUpsertProvider, {
+  payload: LlmRouterUpsertProviderInput,
+  success: LlmRouterProviderConfig,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterDeleteProviderRpc = Rpc.make(WS_METHODS.llmRouterDeleteProvider, {
+  payload: LlmRouterDeleteProviderInput,
+  success: LlmRouterDeleteResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterUpsertAccountRpc = Rpc.make(WS_METHODS.llmRouterUpsertAccount, {
+  payload: LlmRouterUpsertAccountInput,
+  success: LlmRouterAccountMetadata,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterDeleteAccountRpc = Rpc.make(WS_METHODS.llmRouterDeleteAccount, {
+  payload: LlmRouterDeleteAccountInput,
+  success: LlmRouterDeleteResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterOAuthStartRpc = Rpc.make(WS_METHODS.llmRouterOAuthStart, {
+  payload: LlmRouterOAuthStartInput,
+  success: LlmRouterOAuthStartResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterOAuthCompleteRpc = Rpc.make(WS_METHODS.llmRouterOAuthComplete, {
+  payload: LlmRouterOAuthCompleteInput,
+  success: LlmRouterOAuthCompleteResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterOAuthCancelRpc = Rpc.make(WS_METHODS.llmRouterOAuthCancel, {
+  payload: LlmRouterOAuthCancelInput,
+  success: LlmRouterOAuthCancelResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterOAuthLogoutRpc = Rpc.make(WS_METHODS.llmRouterOAuthLogout, {
+  payload: LlmRouterOAuthLogoutInput,
+  success: LlmRouterAccountMetadata,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterCreateVirtualKeyRpc = Rpc.make(WS_METHODS.llmRouterCreateVirtualKey, {
+  payload: LlmRouterCreateVirtualKeyInput,
+  success: LlmRouterVirtualKeyCreateResult,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterUpdateVirtualKeyRpc = Rpc.make(WS_METHODS.llmRouterUpdateVirtualKey, {
+  payload: LlmRouterUpdateVirtualKeyInput,
+  success: LlmRouterVirtualKeyMetadata,
+  error: LlmRouterRpcError,
+});
+
+const WsLlmRouterRevokeVirtualKeyRpc = Rpc.make(WS_METHODS.llmRouterRevokeVirtualKey, {
+  payload: LlmRouterRevokeVirtualKeyInput,
+  success: LlmRouterVirtualKeyMetadata,
+  error: LlmRouterRpcError,
+});
+
 export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthorization>()(
   "t3/contracts/RpcScopeAuthorization",
   { error: EnvironmentAuthorizationError },
@@ -2835,4 +3024,25 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
+  WsLlmRouterGetSnapshotRpc,
+  WsLlmRouterListModelsRpc,
+  WsLlmRouterListLogsRpc,
+  WsLlmRouterGetMetricsRpc,
+  WsLlmRouterTestConnectionRpc,
+  WsLlmRouterUpdateSettingsRpc,
+  WsLlmRouterUpsertComboRpc,
+  WsLlmRouterDeleteComboRpc,
+  WsLlmRouterClearCacheRpc,
+  WsLlmRouterResetCircuitBreakerRpc,
+  WsLlmRouterUpsertProviderRpc,
+  WsLlmRouterDeleteProviderRpc,
+  WsLlmRouterUpsertAccountRpc,
+  WsLlmRouterDeleteAccountRpc,
+  WsLlmRouterOAuthStartRpc,
+  WsLlmRouterOAuthCompleteRpc,
+  WsLlmRouterOAuthCancelRpc,
+  WsLlmRouterOAuthLogoutRpc,
+  WsLlmRouterCreateVirtualKeyRpc,
+  WsLlmRouterUpdateVirtualKeyRpc,
+  WsLlmRouterRevokeVirtualKeyRpc,
 ).middleware(RpcScopeAuthorization);

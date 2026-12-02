@@ -109,6 +109,27 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.threadHandoffAdopt]: AuthOrchestrationOperateScope,
   // Send stores and sends a report from a thread's turn: the bar of running that thread.
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
+  [WS_METHODS.llmRouterGetSnapshot]: AuthOrchestrationReadScope,
+  [WS_METHODS.llmRouterListModels]: AuthOrchestrationReadScope,
+  [WS_METHODS.llmRouterListLogs]: AuthOrchestrationReadScope,
+  [WS_METHODS.llmRouterGetMetrics]: AuthOrchestrationReadScope,
+  [WS_METHODS.llmRouterTestConnection]: AuthOrchestrationReadScope,
+  [WS_METHODS.llmRouterUpdateSettings]: AuthSettingsWriteScope,
+  [WS_METHODS.llmRouterUpsertCombo]: AuthSettingsWriteScope,
+  [WS_METHODS.llmRouterDeleteCombo]: AuthSettingsWriteScope,
+  [WS_METHODS.llmRouterClearCache]: AuthSettingsWriteScope,
+  [WS_METHODS.llmRouterResetCircuitBreaker]: AuthSettingsWriteScope,
+  [WS_METHODS.llmRouterUpsertProvider]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterDeleteProvider]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterUpsertAccount]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterDeleteAccount]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterOAuthStart]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterOAuthComplete]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterOAuthCancel]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterOAuthLogout]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterCreateVirtualKey]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterUpdateVirtualKey]: AuthProvidersManageScope,
+  [WS_METHODS.llmRouterRevokeVirtualKey]: AuthProvidersManageScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 

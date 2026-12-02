@@ -1,0 +1,81 @@
+{
+  "name": "@thesubject/llm-router",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./agent/contextKernel": {
+      "types": "./src/agent/contextKernel.ts",
+      "import": "./src/agent/contextKernel.ts"
+    },
+    "./agent/greenAnchor": {
+      "types": "./src/agent/greenAnchor.ts",
+      "import": "./src/agent/greenAnchor.ts"
+    },
+    "./agent/hashline": {
+      "types": "./src/agent/hashline.ts",
+      "import": "./src/agent/hashline.ts"
+    },
+    "./middleware/cache": {
+      "types": "./src/middleware/cache.ts",
+      "import": "./src/middleware/cache.ts"
+    },
+    "./middleware/compression": {
+      "types": "./src/middleware/compression.ts",
+      "import": "./src/middleware/compression.ts"
+    },
+    "./middleware/guardrails": {
+      "types": "./src/middleware/guardrails.ts",
+      "import": "./src/middleware/guardrails.ts"
+    },
+    "./routing/cacheEconomic": {
+      "types": "./src/routing/cacheEconomic.ts",
+      "import": "./src/routing/cacheEconomic.ts"
+    },
+    "./routing/circuitBreaker": {
+      "types": "./src/routing/circuitBreaker.ts",
+      "import": "./src/routing/circuitBreaker.ts"
+    },
+    "./routing/pricing": {
+      "types": "./src/routing/pricing.ts",
+      "import": "./src/routing/pricing.ts"
+    },
+    "./routing/scorer": {
+      "types": "./src/routing/scorer.ts",
+      "import": "./src/routing/scorer.ts"
+    },
+    "./routing/truthBandit": {
+      "types": "./src/routing/truthBandit.ts",
+      "import": "./src/routing/truthBandit.ts"
+    },
+    "./translators/anthropic": {
+      "types": "./src/translators/anthropic.ts",
+      "import": "./src/translators/anthropic.ts"
+    },
+    "./translators/gemini": {
+      "types": "./src/translators/gemini.ts",
+      "import": "./src/translators/gemini.ts"
+    },
+    "./translators/openai": {
+      "types": "./src/translators/openai.ts",
+      "import": "./src/translators/openai.ts"
+    },
+    "./types": {
+      "types": "./src/types.ts",
+      "import": "./src/types.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs --noEmit",
+    "test": "vp test run --config ../../vite.config.ts --dir ."
+  },
+  "dependencies": {
+    "@noble/hashes": "catalog:",
+    "@thesubject/intelligence": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
