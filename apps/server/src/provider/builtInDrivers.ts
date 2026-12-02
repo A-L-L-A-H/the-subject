@@ -11,6 +11,10 @@ import { GrokDriver, type GrokDriverEnv } from "@thesubject/provider-grok/server
 import { OpenCodeDriver, type OpenCodeDriverEnv } from "@thesubject/provider-opencode/server";
 import { MuseDriver, type MuseDriverEnv } from "@thesubject/provider-muse/server";
 import { PiDriver, type PiDriverEnv } from "@thesubject/provider-pi/server";
+import {
+  SubjectAgentDriver,
+  type SubjectAgentDriverEnv,
+} from "@thesubject/provider-subject-agent/server";
 import type {
   AnyProviderDriver,
   ProviderUsageReaderEnv,
@@ -28,7 +32,8 @@ export type BuiltInDriversEnv =
   | KiroDriverEnv
   | OpenCodeDriverEnv
   | PiDriverEnv
-  | MuseDriverEnv;
+  | MuseDriverEnv
+  | SubjectAgentDriverEnv;
 
 export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv>> = [
   CodexDriver,
@@ -42,6 +47,7 @@ export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv
   PiDriver,
   MuseDriver,
   AcpRegistryDriver,
+  SubjectAgentDriver,
 ];
 
 export type BuiltInUsageReadersEnv =

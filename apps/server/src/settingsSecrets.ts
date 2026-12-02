@@ -23,6 +23,7 @@ import { kiroClient } from "@thesubject/provider-kiro/client";
 import { museClient } from "@thesubject/provider-muse/client";
 import { openCodeClient } from "@thesubject/provider-opencode/client";
 import { piClient } from "@thesubject/provider-pi/client";
+import { subjectAgentClient } from "@thesubject/provider-subject-agent/client";
 import {
   readSecretFieldValues,
   SOURCE_CONTROL_HOST_SECRET_FIELDS,
@@ -44,6 +45,7 @@ const providerSecretFields = new Map([
     openCodeClient,
     piClient,
     acpRegistryClient,
+    subjectAgentClient,
   ].map(
     (definition) =>
       [definition.driverKind, secretSettingsFields(definition.settingsSchema)] as const,

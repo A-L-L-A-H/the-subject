@@ -93,6 +93,10 @@ import * as SecretResolver from "@thesubject/secret-provider-core/server/SecretR
 import * as ProviderHostPathWatcher from "./ProviderHostPathWatcher.ts";
 import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 import { providerHostEnvironment } from "../policy/managedProviders.ts";
+import {
+  SubjectAgentRouterPort,
+  inMemorySessionPortLayer,
+} from "@thesubject/provider-subject-agent/server";
 vi.mock("@anthropic-ai/claude-agent-sdk", { spy: true });
 
 const decodeServerProvider = Schema.decodeSync(ServerProvider);
@@ -4479,6 +4483,8 @@ it.layer(
                   PortScanner.layerTest,
                   ProviderInstallationGate.layer,
                   SqlitePersistence.layerMemory,
+                  Layer.mock(SubjectAgentRouterPort)({ listModels: () => Effect.succeed([]) }),
+                  inMemorySessionPortLayer,
                 ),
               ),
             ),
@@ -4605,6 +4611,8 @@ it.layer(
                   PortScanner.layerTest,
                   ProviderInstallationGate.layer,
                   SqlitePersistence.layerMemory,
+                  Layer.mock(SubjectAgentRouterPort)({ listModels: () => Effect.succeed([]) }),
+                  inMemorySessionPortLayer,
                 ),
               ),
             ),
@@ -4748,6 +4756,8 @@ it.layer(
               PortScanner.layerTest,
               ProviderInstallationGate.layer,
               SqlitePersistence.layerMemory,
+              Layer.mock(SubjectAgentRouterPort)({ listModels: () => Effect.succeed([]) }),
+              inMemorySessionPortLayer,
             ),
           ),
         ),

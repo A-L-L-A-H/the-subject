@@ -136,6 +136,8 @@ import Migration0122 from "./Migrations/122_ProvenanceLineage.ts";
 import Migration0123 from "./Migrations/123_DurableAutomation.ts";
 import Migration0124 from "./Migrations/124_KnowledgeIndexFts5.ts";
 import Migration0125 from "./Migrations/125_EphemeralReviewLinks.ts";
+import Migration0126 from "./Migrations/126_LlmRouter.ts";
+import Migration0127 from "./Migrations/127_BuiltInAgentSessions.ts";
 
 const migrationEntries = [
   [1, "OrchestrationEvents", Migration0001],
@@ -264,6 +266,8 @@ const migrationEntries = [
   [123, "DurableAutomation", Migration0123],
   [124, "KnowledgeIndexFts5", Migration0124],
   [125, "EphemeralReviewLinks", Migration0125],
+  [126, "LlmRouter", Migration0126],
+  [127, "BuiltInAgentSessions", Migration0127],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);

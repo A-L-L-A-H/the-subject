@@ -23,6 +23,7 @@ import { kiroClient } from "@thesubject/provider-kiro/client";
 import { museClient } from "@thesubject/provider-muse/client";
 import { openCodeClient } from "@thesubject/provider-opencode/client";
 import { piClient } from "@thesubject/provider-pi/client";
+import { subjectAgentClient } from "@thesubject/provider-subject-agent/client";
 import type { ProviderClientDefinition } from "@thesubject/provider-core/client";
 
 interface KnownDriver {
@@ -51,6 +52,7 @@ const PACKAGED_CLIENTS: ReadonlyArray<ProviderClientDefinition> = [
   openCodeClient,
   piClient,
   acpRegistryClient,
+  subjectAgentClient,
 ];
 
 /**

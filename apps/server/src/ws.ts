@@ -1,6 +1,7 @@
 import {
   AgentToolsListError,
   GitCommandError,
+  LlmRouterOperationError,
   OrchestrationDispatchCommandError,
 } from "@thesubject/contracts";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- A synchronous digest inside the pure provider mapping.
@@ -286,6 +287,8 @@ import * as PullRequestSyncReactor from "./orchestration-v2/PullRequestSyncReact
 import * as SourceControlDiscovery from "./sourceControl/SourceControlDiscovery.ts";
 import * as OtlpEndpointCheck from "./observability/OtlpEndpointCheck.ts";
 import * as TextGenerators from "./textGeneration/TextGenerators.ts";
+import * as LlmRouterLoopbackServer from "./llmRouter/LlmRouterLoopbackServer.ts";
+import * as LlmRouterService from "./llmRouter/LlmRouterService.ts";
 import * as SourceControlRepositoryService from "./sourceControl/SourceControlRepositoryService.ts";
 import * as SourceControlSignIn from "./sourceControl/SourceControlSignIn.ts";
 import * as SourceControlBuiltInDrivers from "./sourceControl/builtInDrivers.ts";
@@ -1646,6 +1649,10 @@ export const layerWsRpc = (
       const processResourceMonitor = yield* ProcessResourceMonitor.ProcessResourceMonitor;
       const resourceTelemetry = yield* ResourceTelemetry.ResourceTelemetry;
       const relayClient = yield* RelayClient.RelayClient;
+      const llmRouter = yield* LlmRouterService.LlmRouterService;
+      const llmRouterLoopback = yield* Effect.serviceOption(
+        LlmRouterLoopbackServer.LlmRouterLoopbackServer,
+      );
       // Webhook URLs start agents; expose them only to operate-scoped sessions while keeping tasks readable.
       const withVisibleWebhookUrls = (result: ScheduledTaskListResult): ScheduledTaskListResult =>
         currentSession.scopes.includes(AuthOrchestrationOperateScope)
@@ -2062,6 +2069,45 @@ export const layerWsRpc = (
         [WS_METHODS.issueTrackersList]: () => issueTrackers.list,
         [WS_METHODS.issueTrackersConnect]: (input) => issueTrackers.connect(input),
         [WS_METHODS.issueTrackersBindProject]: (input) => issueTrackers.bindProject(input),
+        [WS_METHODS.llmRouterGetSnapshot]: () => llmRouter.getSnapshot({}),
+        [WS_METHODS.llmRouterListModels]: (input) => llmRouter.listModels(input),
+        [WS_METHODS.llmRouterListLogs]: (input) => llmRouter.listLogs(input),
+        [WS_METHODS.llmRouterGetMetrics]: (input) => llmRouter.getMetrics(input),
+        [WS_METHODS.llmRouterTestConnection]: (input) => llmRouter.testConnection(input),
+        [WS_METHODS.llmRouterUpdateSettings]: (input) =>
+          llmRouter.updateSettings(input).pipe(
+            Effect.tap((snapshot) =>
+              Option.isSome(llmRouterLoopback)
+                ? llmRouterLoopback.value
+                    .reconcile({ enabled: snapshot.gatewayEnabled, port: snapshot.gatewayPort })
+                    .pipe(
+                      Effect.mapError(
+                        (cause) =>
+                          new LlmRouterOperationError({
+                            reason: "invalid_state",
+                            message: cause.message,
+                            cause,
+                          }),
+                      ),
+                    )
+                : Effect.void,
+            ),
+          ),
+        [WS_METHODS.llmRouterUpsertCombo]: (input) => llmRouter.upsertCombo(input),
+        [WS_METHODS.llmRouterDeleteCombo]: (input) => llmRouter.deleteCombo(input),
+        [WS_METHODS.llmRouterClearCache]: () => llmRouter.clearCache({}),
+        [WS_METHODS.llmRouterResetCircuitBreaker]: (input) => llmRouter.resetCircuitBreaker(input),
+        [WS_METHODS.llmRouterUpsertProvider]: (input) => llmRouter.upsertProvider(input),
+        [WS_METHODS.llmRouterDeleteProvider]: (input) => llmRouter.deleteProvider(input),
+        [WS_METHODS.llmRouterUpsertAccount]: (input) => llmRouter.upsertAccount(input),
+        [WS_METHODS.llmRouterDeleteAccount]: (input) => llmRouter.deleteAccount(input),
+        [WS_METHODS.llmRouterOAuthStart]: (input) => llmRouter.oauthStart(input),
+        [WS_METHODS.llmRouterOAuthComplete]: (input) => llmRouter.oauthComplete(input),
+        [WS_METHODS.llmRouterOAuthCancel]: (input) => llmRouter.oauthCancel(input),
+        [WS_METHODS.llmRouterOAuthLogout]: (input) => llmRouter.oauthLogout(input),
+        [WS_METHODS.llmRouterCreateVirtualKey]: (input) => llmRouter.createVirtualKey(input),
+        [WS_METHODS.llmRouterUpdateVirtualKey]: (input) => llmRouter.updateVirtualKey(input),
+        [WS_METHODS.llmRouterRevokeVirtualKey]: (input) => llmRouter.revokeVirtualKey(input),
         [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: (command) =>
           Effect.annotateCurrentSpan({
             "orchestration_v2.command_id": command.commandId,
@@ -3923,6 +3969,10 @@ export const layer = Layer.unwrap(
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+    const llmRouter = yield* LlmRouterService.LlmRouterService;
+    const llmRouterLoopback = yield* Effect.serviceOption(
+      LlmRouterLoopbackServer.LlmRouterLoopbackServer,
+    );
     const sql = yield* SqlClient.SqlClient;
     return HttpRouter.add(
       "GET",
@@ -4032,6 +4082,17 @@ export const layer = Layer.unwrap(
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
+              Layer.provide(
+                Option.isSome(llmRouterLoopback)
+                  ? Layer.merge(
+                      Layer.succeed(LlmRouterService.LlmRouterService, llmRouter),
+                      Layer.succeed(
+                        LlmRouterLoopbackServer.LlmRouterLoopbackServer,
+                        llmRouterLoopback.value,
+                      ),
+                    )
+                  : Layer.succeed(LlmRouterService.LlmRouterService, llmRouter),
+              ),
               Layer.provide(
                 SourceControlDiscovery.layer.pipe(
                   Layer.provide(

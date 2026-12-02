@@ -80,6 +80,14 @@ import * as McpProviderSessions from "@thesubject/provider-core/server/McpProvid
 import * as OpenCodeRuntime from "@thesubject/provider-opencode/server/OpenCodeRuntime";
 import * as OpenCodeServerLedger from "@thesubject/provider-opencode/server/OpenCodeServerLedger";
 import * as ProviderHostLive from "./provider/ProviderHostLive.ts";
+import * as SubjectAgentSessionStore from "./provider/SubjectAgentSessionStore.ts";
+import * as LlmRouterCredentials from "./llmRouter/LlmRouterCredentials.ts";
+import * as LlmRouterHttp from "./llmRouter/LlmRouterHttp.ts";
+import * as LlmRouterLoopbackServer from "./llmRouter/LlmRouterLoopbackServer.ts";
+import * as LlmRouterOAuthService from "./llmRouter/LlmRouterOAuthService.ts";
+import * as LlmRouterService from "./llmRouter/LlmRouterService.ts";
+import * as LlmRouterStore from "./llmRouter/LlmRouterStore.ts";
+import * as SubjectAgentRouterPortLive from "./llmRouter/SubjectAgentRouterPortLive.ts";
 import * as ProviderMaintenanceRunner from "./provider/providerMaintenanceRunner.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as AcpRegistrySupport from "@thesubject/provider-acp-registry/server/AcpRegistrySupport";
@@ -312,6 +320,21 @@ const layerServerSettings = ServerSettings.layer.pipe(
   Layer.provide(ServerSecretStore.layer),
   Layer.provideMerge(ManagedPolicy.layer),
   Layer.provideMerge(SqlitePersistence.layerConfig),
+);
+
+const layerLlmRouterCore = LlmRouterService.layer.pipe(
+  Layer.provideMerge(LlmRouterOAuthService.layer),
+  Layer.provideMerge(Layer.mergeAll(LlmRouterStore.layer, LlmRouterCredentials.layer)),
+  Layer.provide(
+    Layer.mergeAll(SqlitePersistence.layerConfig, ServerSecretStore.layer, SecretResolver.layer),
+  ),
+);
+
+const layerSubjectAgentPorts = SubjectAgentRouterPortLive.layer.pipe(
+  Layer.provideMerge(layerLlmRouterCore),
+  Layer.provideMerge(
+    SubjectAgentSessionStore.layer.pipe(Layer.provide(SqlitePersistence.layerConfig)),
+  ),
 );
 
 const layerNativeTelemetry = NativeTelemetryClient.layer.pipe(
@@ -823,6 +846,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     ProviderInstanceRegistryHydration.layer.pipe(
       Layer.provide(SqlitePersistence.layerConfig),
       Layer.provide(layerNativeTelemetry),
+      Layer.provideMerge(layerSubjectAgentPorts),
     ),
   ),
   // One gate for the server, below hydration so the Claude adapter sees it: layers memoize by
@@ -961,6 +985,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
     ServerHttp.layerStaticAndDevRoute,
+    LlmRouterHttp.layer,
     Ws.layer,
     speechStreamRouteLayer,
   ),
@@ -1453,7 +1478,12 @@ const layerMakeServer = Layer.unwrap(
         ],
         { concurrency: "unbounded" },
       ).pipe(Effect.asVoid),
-    }).pipe(Layer.provideMerge(layerRuntimeDependencies), Layer.provide(layerLauncher));
+    }).pipe(
+      Layer.provideMerge(
+        LlmRouterLoopbackServer.layer.pipe(Layer.provideMerge(layerRuntimeDependencies)),
+      ),
+      Layer.provide(layerLauncher),
+    );
 
     const layerRoutes = HttpRouter.serve(layerMakeRoutes.pipe(Layer.provide(layerLauncher)), {
       disableLogger: !config.logWebSocketEvents,
