@@ -179,7 +179,10 @@ describe("renderCliShim", () => {
     });
     expect(run(shim, []).stdout).toContain(`home=${root}/home`);
     expect(run(shim, [], { THESUBJECT_HOME: "/elsewhere" }).stdout).toContain("home=/elsewhere");
-    const relative = NodeChildProcess.spawnSync("./bin/thesubject", [], { cwd: root, encoding: "utf8" });
+    const relative = NodeChildProcess.spawnSync("./bin/thesubject", [], {
+      cwd: root,
+      encoding: "utf8",
+    });
     expect(relative.stdout).toContain(`cli=${shim}`);
   });
 
@@ -217,6 +220,8 @@ describe("renderCliShim", () => {
       (line) => line.includes("whoami") && !/"[^"]*whoami[^"]*"/.test(line),
     );
     expect(bare).toEqual([]);
-    expect(lines).toContain('set "THESUBJECT_CLI_PATH=C:\\Users\\José\\.thesubject\\bin\\thesubject.cmd"');
+    expect(lines).toContain(
+      'set "THESUBJECT_CLI_PATH=C:\\Users\\José\\.thesubject\\bin\\thesubject.cmd"',
+    );
   });
 });

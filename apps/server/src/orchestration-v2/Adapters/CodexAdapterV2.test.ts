@@ -388,7 +388,9 @@ describe("CodexAdapterV2 native protocol logging", () => {
             payload: {
               id: requestId,
               method: "thread/start",
-              params: { config: { "shell_environment_policy.set.THESUBJECT_THREAD_ID": appThreadId } },
+              params: {
+                config: { "shell_environment_policy.set.THESUBJECT_THREAD_ID": appThreadId },
+              },
             },
           });
           yield* protocolLogger({

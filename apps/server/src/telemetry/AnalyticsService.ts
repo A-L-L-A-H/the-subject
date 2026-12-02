@@ -75,7 +75,9 @@ const TelemetryEnvConfig = Config.all({
     Config.withDefault("https://ingest.t3.codes"),
   ),
   enabled: Config.Boolean("THESUBJECT_TELEMETRY_ENABLED").pipe(Config.option),
-  flushBatchSize: Config.Number("THESUBJECT_TELEMETRY_FLUSH_BATCH_SIZE").pipe(Config.withDefault(20)),
+  flushBatchSize: Config.Number("THESUBJECT_TELEMETRY_FLUSH_BATCH_SIZE").pipe(
+    Config.withDefault(20),
+  ),
   maxBufferedEvents: Config.Number("THESUBJECT_TELEMETRY_MAX_BUFFERED_EVENTS").pipe(
     Config.withDefault(1_000),
   ),

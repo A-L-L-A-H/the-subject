@@ -48,14 +48,20 @@ export const DesktopConfig = Config.all({
   otlpTracesUrl: trimmedString("THESUBJECT_OTLP_TRACES_URL"),
   otlpMetricsUrl: trimmedString("THESUBJECT_OTLP_METRICS_URL"),
   otlpLogsUrl: trimmedString("THESUBJECT_OTLP_LOGS_URL"),
-  otlpExportIntervalMs: Config.Int("THESUBJECT_OTLP_EXPORT_INTERVAL_MS").pipe(Config.withDefault(10_000)),
+  otlpExportIntervalMs: Config.Int("THESUBJECT_OTLP_EXPORT_INTERVAL_MS").pipe(
+    Config.withDefault(10_000),
+  ),
   otlpHeaders: Config.schema(OtlpHeadersFromString, "THESUBJECT_OTLP_HEADERS").pipe(Config.option),
-  otlpProtocol: Config.schema(OtlpProtocol, "THESUBJECT_OTLP_PROTOCOL").pipe(Config.withDefault("http/json")),
+  otlpProtocol: Config.schema(OtlpProtocol, "THESUBJECT_OTLP_PROTOCOL").pipe(
+    Config.withDefault("http/json"),
+  ),
   desktopLauncherPath: trimmedString("THESUBJECT_DESKTOP_LAUNCHER_PATH"),
   appImagePath: trimmedString("APPIMAGE"),
   disableAutoUpdate: optionalBoolean("THESUBJECT_DISABLE_AUTO_UPDATE"),
   mockUpdates: optionalBoolean("THESUBJECT_DESKTOP_MOCK_UPDATES"),
-  mockUpdateServerPort: Config.Port("THESUBJECT_DESKTOP_MOCK_UPDATE_SERVER_PORT").pipe(Config.withDefault(3000)),
+  mockUpdateServerPort: Config.Port("THESUBJECT_DESKTOP_MOCK_UPDATE_SERVER_PORT").pipe(
+    Config.withDefault(3000),
+  ),
 });
 
 export const layerTest = (env: Readonly<Record<string, string | undefined>>) =>

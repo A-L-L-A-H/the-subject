@@ -25,7 +25,9 @@ import packageJson from "../package.json" with { type: "json" };
 // Unlike __THESUBJECT_BUILD_CHANNEL__, this is not the sign-in page's latest/nightly channel.
 declare const __THESUBJECT_TELEMETRY_CHANNEL__: ReleaseChannel | undefined;
 export const telemetryChannel: ReleaseChannel =
-  typeof __THESUBJECT_TELEMETRY_CHANNEL__ === "undefined" ? "dev" : __THESUBJECT_TELEMETRY_CHANNEL__;
+  typeof __THESUBJECT_TELEMETRY_CHANNEL__ === "undefined"
+    ? "dev"
+    : __THESUBJECT_TELEMETRY_CHANNEL__;
 
 export const DEFAULT_PORT = 3773;
 
