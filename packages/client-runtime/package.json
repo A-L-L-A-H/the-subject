@@ -690,6 +690,14 @@
     "./state/governance": {
       "types": "./src/state/governance.ts",
       "default": "./src/state/governance.ts"
+    },
+    "./llm-router/commands": {
+      "types": "./src/llmRouter/llmRouterCommands.ts",
+      "default": "./src/llmRouter/llmRouterCommands.ts"
+    },
+    "./llm-router/atoms": {
+      "types": "./src/llmRouter/llmRouterAtoms.ts",
+      "default": "./src/llmRouter/llmRouterAtoms.ts"
     }
   },
   "scripts": {
@@ -708,6 +716,7 @@
     "@thesubject/provider-muse": "workspace:*",
     "@thesubject/provider-opencode": "workspace:*",
     "@thesubject/provider-pi": "workspace:*",
+    "@thesubject/provider-subject-agent": "workspace:*",
     "@thesubject/secret-provider-definitions": "workspace:*",
     "@thesubject/shared": "workspace:*",
     "@thesubject/source-control-core": "workspace:*",

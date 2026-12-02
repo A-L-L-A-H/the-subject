@@ -63,6 +63,7 @@ import type { EnvironmentProject } from "@thesubject/client-runtime/state/shell"
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
+  BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
@@ -77,6 +78,7 @@ import {
   MessageSquareIcon,
   PaletteIcon,
   RotateCcwIcon,
+  RouteIcon,
   SettingsIcon,
   MonitorIcon,
   PinIcon,
@@ -1889,6 +1891,44 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:llm-router",
+    searchTerms: [
+      "llm router",
+      "gateway",
+      "virtual keys",
+      "oauth",
+      "combos",
+      "verity",
+      "proxy",
+      "v1",
+      "auto",
+    ],
+    title: gt("Open LLM Router"),
+    icon: <RouteIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/settings/llm-router" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:subject-agent",
+    searchTerms: [
+      "the subject agent",
+      "built-in agent",
+      "subjectAgent",
+      "green anchor",
+      "verify command",
+    ],
+    title: gt("Configure The Subject Agent"),
+    icon: <BotIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/settings/providers" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

@@ -2,6 +2,7 @@ import { RegistryContext } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { useContext } from "react";
 
+import { llmRouterEnvironment } from "../../state/llmRouter";
 import { peerLinkEnvironment, usePeerLinkHosts } from "../../state/peerLinks";
 import { serverEnvironment } from "../../state/server";
 import { sourceControlEnvironment } from "../../state/sourceControl";
@@ -31,6 +32,17 @@ export function useSettingsSectionPrefetch() {
         const input = { environmentId: entry.environmentId, input: {} };
         registry.mount(serverEnvironment.scheduledTasksLive(input))();
       }
+    }
+    if (to === "/settings/llm-router" && environment?.connection.phase === "connected") {
+      registry.mount(
+        llmRouterEnvironment.snapshot({ environmentId: environment.environmentId, input: {} }),
+      )();
+      registry.mount(
+        llmRouterEnvironment.metrics({
+          environmentId: environment.environmentId,
+          input: { windowHours: 24 },
+        }),
+      )();
     }
     if (to === "/settings/connections") {
       for (const host of peerLinkHosts) {

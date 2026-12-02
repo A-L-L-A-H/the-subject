@@ -28,6 +28,7 @@ export type SettingsPath =
   | "/settings/keybindings"
   | "/settings/snap-shot"
   | "/settings/providers"
+  | "/settings/llm-router"
   | "/settings/threads"
   | "/settings/browser"
   | "/settings/devices"
@@ -106,6 +107,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/keybindings": msg("Keybindings"),
   "/settings/snap-shot": msg("SnapShots"),
   "/settings/providers": msg("Providers"),
+  "/settings/llm-router": msg("LLM Router"),
   "/settings/threads": msg("Threads"),
   "/settings/browser": msg("Browser"),
   "/settings/devices": msg("Devices"),
@@ -153,7 +155,12 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   },
   {
     heading: msg("Agents & Runtime"),
-    paths: ["/settings/providers", "/settings/threads", "/settings/scheduled-tasks"],
+    paths: [
+      "/settings/providers",
+      "/settings/llm-router",
+      "/settings/threads",
+      "/settings/scheduled-tasks",
+    ],
   },
   {
     heading: msg("Previews & Devices"),
@@ -1162,6 +1169,58 @@ export const SETTINGS_SEARCH_ITEMS = [
     providerSettingsOnly: true,
   },
   {
+    id: "llm-router-gateway",
+    title: msg("LLM Router gateway"),
+    to: "/settings/llm-router",
+    searchTerms: [
+      msg(
+        "openai anthropic v1 base url loopback 20128 codex claude code opencode curl gateway endpoints",
+      ),
+    ],
+  },
+  {
+    id: "llm-router-providers",
+    title: msg("Router upstream providers & OAuth"),
+    to: "/settings/llm-router",
+    searchTerms: [
+      msg(
+        "openai anthropic gemini ollama lm studio oauth pkce device code accounts weights priority circuit breaker reset test connection",
+      ),
+    ],
+  },
+  {
+    id: "llm-router-combos",
+    title: msg("Combos & Verity auto-router"),
+    to: "/settings/llm-router",
+    searchTerms: [
+      msg(
+        "fallback weighted round robin least latency auto coding best fast cheap local reasoning kv cache affinity airgap truth bandit",
+      ),
+    ],
+  },
+  {
+    id: "llm-router-virtual-keys",
+    title: msg("Virtual API keys"),
+    to: "/settings/llm-router",
+    searchTerms: [msg("sk-subj token allowlist rpm tpm daily monthly budget revoke")],
+  },
+  {
+    id: "llm-router-intelligence",
+    title: msg("Gateway intelligence & guardrails"),
+    to: "/settings/llm-router",
+    searchTerms: [
+      msg(
+        "compression off lite balanced aggressive deterministic cache temp=0 secret vault masking redaction prompt injection screener",
+      ),
+    ],
+  },
+  {
+    id: "llm-router-observability",
+    title: msg("Router observability & request logs"),
+    to: "/settings/llm-router",
+    searchTerms: [msg("latency p50 p95 cache hit tokens saved usd spend request logs")],
+  },
+  {
     id: "scheduled-tasks",
     title: msg("Scheduled tasks"),
     to: "/settings/scheduled-tasks",
@@ -1587,6 +1646,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/snap-shot": null,
   "/settings/keybindings": null,
   "/settings/providers": null,
+  "/settings/llm-router": null,
   "/settings/threads": null,
   "/settings/browser": null,
   "/settings/devices": null,

@@ -40,6 +40,7 @@ import {
 import * as Arr from "effect/Array";
 import * as Duration from "effect/Duration";
 import * as Result from "effect/Result";
+import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -1456,6 +1457,18 @@ function ProviderInstanceRow({
             description={gt(
               "Using CURSOR_API_KEY. Remove it from this provider's environment to use browser sign-in.",
             )}
+          />
+        ) : mode === "editor" && driver === "subjectAgent" ? (
+          <SettingsRow
+            title={gt("LLM Router gateway")}
+            description={gt(
+              "Configure upstream providers, OAuth bridges, combos, and Verity routing for The Subject Agent.",
+            )}
+            control={
+              <Button size="sm" variant="outline" render={<Link to="/settings/llm-router" />}>
+                <T>Open LLM Router</T>
+              </Button>
+            }
           />
         ) : null
       }

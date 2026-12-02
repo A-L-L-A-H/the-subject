@@ -139,7 +139,12 @@ describe("searchSettings", () => {
       },
       {
         heading: "Agents & Runtime",
-        paths: ["/settings/providers", "/settings/threads", "/settings/scheduled-tasks"],
+        paths: [
+          "/settings/providers",
+          "/settings/llm-router",
+          "/settings/threads",
+          "/settings/scheduled-tasks",
+        ],
       },
       {
         heading: "Previews & Devices",
