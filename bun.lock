@@ -639,6 +639,23 @@
         "vite-plus": "catalog:",
       },
     },
+    "packages/provider-subject-agent": {
+      "name": "@thesubject/provider-subject-agent",
+      "dependencies": {
+        "@thesubject/contracts": "workspace:*",
+        "@thesubject/llm-router": "workspace:*",
+        "@thesubject/provider-core": "workspace:*",
+        "@thesubject/shared": "workspace:*",
+        "effect": "catalog:",
+      },
+      "devDependencies": {
+        "@effect/platform-node": "catalog:",
+        "@effect/vitest": "catalog:",
+        "@thesubject/provider-testing": "workspace:*",
+        "@types/node": "catalog:",
+        "vite-plus": "catalog:",
+      },
+    },
     "packages/provider-testing": {
       "name": "@thesubject/provider-testing",
       "dependencies": {
@@ -2274,6 +2291,8 @@
     "@thesubject/provider-opencode": ["@thesubject/provider-opencode@workspace:packages/provider-opencode"],
 
     "@thesubject/provider-pi": ["@thesubject/provider-pi@workspace:packages/provider-pi"],
+
+    "@thesubject/provider-subject-agent": ["@thesubject/provider-subject-agent@workspace:packages/provider-subject-agent"],
 
     "@thesubject/provider-testing": ["@thesubject/provider-testing@workspace:packages/provider-testing"],
 
