@@ -105,7 +105,8 @@ See the complete [User Guide Index](./docs/user/README.md) for feature-by-featur
 - **Security Pipeline (`.github/workflows/security.yml`):** Secret scanning (`gitleaks`), filesystem vulnerability scan (`trivy`), and dependency audit (`bun audit`).
 - **Release Pipeline (`.github/workflows/release.yml`):** Builds server/web tarballs, SHA256 checksums, Docker image verification, and GitHub Releases (`v*.*.*`).
 
-## License & Trademarks
+## License, Attribution & Trademarks
 
+- **Attribution:** An unofficial fork based on the T3 Code source code. The Subject is an independent project and is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
 - Source code is licensed under the [MIT License](./LICENSE).
 - Brand assets, wordmarks, and trademarks remain governed by [TRADEMARK.md](./TRADEMARK.md).
