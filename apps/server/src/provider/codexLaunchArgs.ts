@@ -1,13 +1,13 @@
 import { tokenizeCliArgs } from "@thesubject/shared/cliArgs";
 import { compareSemverVersions, parseSemver } from "@thesubject/shared/semver";
 
-const T3CODE_CODEX_LAUNCH_ARGS_ENV = "T3CODE_CODEX_LAUNCH_ARGS";
+const THESUBJECT_CODEX_LAUNCH_ARGS_ENV = "THESUBJECT_CODEX_LAUNCH_ARGS";
 
 export const resolveCodexLaunchArgs = (
   launchArgs?: string,
   environment: NodeJS.ProcessEnv = process.env,
 ) => {
-  const override = environment[T3CODE_CODEX_LAUNCH_ARGS_ENV];
+  const override = environment[THESUBJECT_CODEX_LAUNCH_ARGS_ENV];
   return override?.trim() ? override : launchArgs?.trim() || "";
 };
 

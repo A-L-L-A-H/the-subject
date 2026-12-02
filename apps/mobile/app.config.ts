@@ -83,7 +83,7 @@ const VARIANT_CONFIG = {
     scheme: "thesubject-dev",
     iosBundleIdentifier: "com.thesubject.thesubject.dev",
     androidPackage: "com.thesubject.thesubject.dev",
-    relyingParty: "clerk.thesubject.codes",
+    relyingParty: "thesubject.codes",
     assets: DEVELOPMENT_ASSETS,
   },
   preview: {
@@ -91,7 +91,7 @@ const VARIANT_CONFIG = {
     scheme: "thesubject-preview",
     iosBundleIdentifier: "com.thesubject.thesubject.preview",
     androidPackage: "com.thesubject.thesubject.preview",
-    relyingParty: "clerk.thesubject.codes",
+    relyingParty: "thesubject.codes",
     assets: PREVIEW_ASSETS,
   },
   production: {
@@ -99,7 +99,7 @@ const VARIANT_CONFIG = {
     scheme: "thesubject",
     iosBundleIdentifier: "com.thesubject.thesubject",
     androidPackage: "com.thesubject.thesubject",
-    relyingParty: "clerk.thesubject.codes",
+    relyingParty: "thesubject.codes",
     assets: RELEASE_ASSETS,
   },
 } as const;
@@ -514,7 +514,7 @@ const config: ExpoConfig = {
       observe: { endpointUrl: observeEndpointUrl },
     },
   },
-  owner: "pingdotgg",
+  owner: "the-subject",
   experiments: {
     // Metro only runs babel-plugin-react-compiler when this is set; see src/reactCompilerCoverage.test.ts.
     reactCompiler: true,

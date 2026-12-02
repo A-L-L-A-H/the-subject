@@ -106,43 +106,18 @@ export const traceMaxFilesConfig = Config.Int("THESUBJECT_TRACE_MAX_FILES").pipe
 const EnvServerConfig = Config.all({
   logLevel: Config.LogLevel("THESUBJECT_LOG_LEVEL").pipe(Config.withDefault("Info")),
   traceMinLevel: Config.LogLevel("THESUBJECT_TRACE_MIN_LEVEL").pipe(Config.withDefault("Info")),
-  traceTimingEnabled: Config.Boolean("THESUBJECT_TRACE_TIMING_ENABLED").pipe(
-    Config.withDefault(true),
-  ),
+  traceTimingEnabled: Config.Boolean("THESUBJECT_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
   traceFile: traceFileConfig,
-  traceMaxBytes: Config.Int("THESUBJECT_TRACE_MAX_BYTES").pipe(
-    Config.withDefault(10 * 1024 * 1024),
-  ),
+  traceMaxBytes: Config.Int("THESUBJECT_TRACE_MAX_BYTES").pipe(Config.withDefault(10 * 1024 * 1024)),
   traceMaxFiles: traceMaxFilesConfig,
-  traceBatchWindowMs: Config.Int("THESUBJECT_TRACE_BATCH_WINDOW_MS").pipe(
-    Config.withDefault(1_000),
-  ),
-  otlpTracesUrl: Config.String("THESUBJECT_OTLP_TRACES_URL").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  otlpMetricsUrl: Config.String("THESUBJECT_OTLP_METRICS_URL").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  otlpLogsUrl: Config.String("THESUBJECT_OTLP_LOGS_URL").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  otlpExportIntervalMs: Config.Int("THESUBJECT_OTLP_EXPORT_INTERVAL_MS").pipe(
-    Config.withDefault(10_000),
-  ),
-  otlpHeaders: Config.schema(OtlpHeadersFromString, "THESUBJECT_OTLP_HEADERS").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  otlpProtocol: Config.schema(OtlpProtocol, "THESUBJECT_OTLP_PROTOCOL").pipe(
-    Config.withDefault("http/json"),
-  ),
-  mode: Config.schema(ServerConfig.RuntimeMode, "THESUBJECT_MODE").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
+  traceBatchWindowMs: Config.Int("THESUBJECT_TRACE_BATCH_WINDOW_MS").pipe(Config.withDefault(1_000)),
+  otlpTracesUrl: Config.String("THESUBJECT_OTLP_TRACES_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  otlpMetricsUrl: Config.String("THESUBJECT_OTLP_METRICS_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  otlpLogsUrl: Config.String("THESUBJECT_OTLP_LOGS_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  otlpExportIntervalMs: Config.Int("THESUBJECT_OTLP_EXPORT_INTERVAL_MS").pipe(Config.withDefault(10_000)),
+  otlpHeaders: Config.schema(OtlpHeadersFromString, "THESUBJECT_OTLP_HEADERS").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  otlpProtocol: Config.schema(OtlpProtocol, "THESUBJECT_OTLP_PROTOCOL").pipe(Config.withDefault("http/json")),
+  mode: Config.schema(ServerConfig.RuntimeMode, "THESUBJECT_MODE").pipe(Config.option, Config.map(Option.getOrUndefined)),
   port: Config.Port("THESUBJECT_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
   host: Config.String("THESUBJECT_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
   t3Home: Config.String("THESUBJECT_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
@@ -156,30 +131,12 @@ const EnvServerConfig = Config.all({
         .filter((entry) => entry.length > 0),
     ),
   ),
-  noBrowser: Config.Boolean("THESUBJECT_NO_BROWSER").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  bootstrapFd: Config.Int("THESUBJECT_BOOTSTRAP_FD").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  autoBootstrapProjectFromCwd: Config.Boolean("THESUBJECT_AUTO_BOOTSTRAP_PROJECT_FROM_CWD").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  logWebSocketEvents: Config.Boolean("THESUBJECT_LOG_WS_EVENTS").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  tailscaleServeEnabled: Config.Boolean("THESUBJECT_TAILSCALE_SERVE").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
-  tailscaleServePort: Config.Port("THESUBJECT_TAILSCALE_SERVE_PORT").pipe(
-    Config.option,
-    Config.map(Option.getOrUndefined),
-  ),
+  noBrowser: Config.Boolean("THESUBJECT_NO_BROWSER").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  bootstrapFd: Config.Int("THESUBJECT_BOOTSTRAP_FD").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  autoBootstrapProjectFromCwd: Config.Boolean("THESUBJECT_AUTO_BOOTSTRAP_PROJECT_FROM_CWD").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  logWebSocketEvents: Config.Boolean("THESUBJECT_LOG_WS_EVENTS").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  tailscaleServeEnabled: Config.Boolean("THESUBJECT_TAILSCALE_SERVE").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  tailscaleServePort: Config.Port("THESUBJECT_TAILSCALE_SERVE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
   lan: Config.Boolean("THESUBJECT_LAN").pipe(Config.option, Config.map(Option.getOrUndefined)),
 });
 
