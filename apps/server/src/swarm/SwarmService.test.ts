@@ -10,6 +10,8 @@ import Migration128 from "../persistence/Migrations/128_SwarmRuntime.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as SwarmAssignmentStore from "../persistence/SwarmAssignmentStore.ts";
 import * as SwarmService from "./SwarmService.ts";
+import * as SwarmVerdictStore from "./SwarmVerdictStore.ts";
+import * as SwarmViolationStore from "./SwarmViolationStore.ts";
 
 const makeMemoryLayer = () => {
   const sqlite = NodeSqliteClient.layer({ filename: ":memory:" });
@@ -86,15 +88,19 @@ describe("SwarmService", () => {
       const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "subject-swarm-service-" });
       const dbPath = path.join(tempDir, "state.sqlite");
       const makeDiskLayer = () => {
-        const storeLayer = SwarmAssignmentStore.layer.pipe(
-          Layer.provideMerge(SqlitePersistence.layerFromPath(dbPath)),
-          Layer.provide(NodeServices.layer),
-        );
+        const sqlite = SqlitePersistence.layerFromPath(dbPath);
+        const storeLayer = Layer.mergeAll(
+          SwarmAssignmentStore.layer,
+          SwarmVerdictStore.layer,
+          SwarmViolationStore.layer,
+        ).pipe(Layer.provideMerge(sqlite), Layer.provide(NodeServices.layer));
         return SwarmService.layer.pipe(Layer.provideMerge(storeLayer));
       };
 
       yield* Effect.gen(function* () {
         const swarm = yield* SwarmService.SwarmService;
+        const verdictStore = yield* SwarmVerdictStore.SwarmVerdictStore;
+        const violationStore = yield* SwarmViolationStore.SwarmViolationStore;
         yield* swarm.addWorker({
           swarmSessionId: "swarm-cold",
           workerId: "worker-cold-1",
@@ -111,6 +117,22 @@ describe("SwarmService", () => {
           assignedAt: "2026-12-03T10:00:00.000Z",
           updatedAt: "2026-12-03T10:00:00.000Z",
         });
+        yield* verdictStore.upsert({
+          workerId: "worker-cold-1",
+          round: 1,
+          verdict: "approve",
+          reviewerId: "reviewer-1",
+          timestamp: "2026-12-03T10:05:00.000Z",
+          reasoning: "Verified",
+        });
+        yield* violationStore.upsert({
+          workerId: "worker-cold-1",
+          filePath: "apps/server/src/forbidden.ts",
+          ownerFiles: ["apps/server/src/swarm/SwarmService.ts"],
+          violationType: "outside_owner_files",
+          detectedAt: "2026-12-03T10:06:00.000Z",
+          guardRunId: "guard-cold-1",
+        });
       }).pipe(Effect.provide(makeDiskLayer()));
 
       yield* Effect.gen(function* () {
@@ -121,6 +143,10 @@ describe("SwarmService", () => {
         expect(restored.assignments?.[0]?.workerId).toBe("worker-cold-1");
         expect(restored.assignments?.[0]?.remoteEnvironmentId).toBe("env-remote-1");
         expect(restored.swimlanes[0]?.workers[0]?.id).toBe("worker-cold-1");
+        expect(restored.verdicts).toHaveLength(1);
+        expect(restored.verdicts?.[0]?.verdict).toBe("approve");
+        expect(restored.violations).toHaveLength(1);
+        expect(restored.violations?.[0]?.guardRunId).toBe("guard-cold-1");
 
         const reordered = yield* swarm.reorderWorker({
           workerId: "worker-cold-1",

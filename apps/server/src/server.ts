@@ -12,6 +12,8 @@ import * as PullRequestWatchReactor from "./orchestration-v2/PullRequestWatchRea
 import * as DelegatedTaskQuestionReactor from "./orchestration-v2/DelegatedTaskQuestionReactor.ts";
 import * as MilestoneHub from "./milestones/MilestoneHub.ts";
 import * as SwarmService from "./swarm/SwarmService.ts";
+import * as SwarmVerdictStore from "./swarm/SwarmVerdictStore.ts";
+import * as SwarmViolationStore from "./swarm/SwarmViolationStore.ts";
 import * as OrchestrationMilestones from "./milestones/OrchestrationMilestones.ts";
 // Effect wraps this raw Node HTTP server after its startup and write-error guards attach.
 // @effect-diagnostics nodeBuiltinImport:off
@@ -463,9 +465,11 @@ const layerPlatformServices = DocumentText.layer.pipe(
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, layerSpawner)),
 );
 
-const layerPersistence = SwarmAssignmentStore.layer.pipe(
-  Layer.provideMerge(SqlitePersistence.layerConfig),
-);
+const layerPersistence = Layer.mergeAll(
+  SwarmAssignmentStore.layer,
+  SwarmVerdictStore.layer,
+  SwarmViolationStore.layer,
+).pipe(Layer.provideMerge(SqlitePersistence.layerConfig));
 
 const layerVcsDriverRegistry = VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer));
 

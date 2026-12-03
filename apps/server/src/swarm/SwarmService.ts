@@ -2,6 +2,8 @@ import {
   type SwarmGetStateResult,
   SwarmModelTier,
   type SwarmReorderWorkerInput,
+  type SwarmScopeViolation,
+  type SwarmVerdictRecord,
   SwarmWaveId,
   type SwarmWorkerAssignment,
   type SwarmWorkerCard,
@@ -10,9 +12,12 @@ import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import * as SwarmAssignmentStore from "../persistence/SwarmAssignmentStore.ts";
+import * as SwarmVerdictStore from "./SwarmVerdictStore.ts";
+import * as SwarmViolationStore from "./SwarmViolationStore.ts";
 
 const EPOCH_ISO = "1970-01-01T00:00:00.000Z";
 
@@ -43,6 +48,8 @@ const emptyState: SwarmGetStateResult = {
   scopeRadar: { nodes: [], violations: [] },
   telegraphicEntries: [],
   assignments: [],
+  verdicts: [],
+  violations: [],
 };
 
 const toWorkerCard = (assignment: SwarmWorkerAssignment): SwarmWorkerCard | undefined => {
@@ -68,10 +75,12 @@ const toWorkerCard = (assignment: SwarmWorkerAssignment): SwarmWorkerCard | unde
   };
 };
 
-const buildStateFromAssignments = (
+const buildStateFromDurableRecords = (
   assignments: ReadonlyArray<SwarmWorkerAssignment>,
+  verdicts: ReadonlyArray<SwarmVerdictRecord>,
+  violations: ReadonlyArray<SwarmScopeViolation>,
 ): SwarmGetStateResult => {
-  if (assignments.length === 0) {
+  if (assignments.length === 0 && verdicts.length === 0 && violations.length === 0) {
     return emptyState;
   }
 
@@ -91,6 +100,16 @@ const buildStateFromAssignments = (
       workersByWave.get(card.wave)?.push(card);
     }
   }
+  for (const verdict of verdicts) {
+    if (verdict.timestamp > lastUpdated) {
+      lastUpdated = verdict.timestamp;
+    }
+  }
+  for (const violation of violations) {
+    if (violation.detectedAt > lastUpdated) {
+      lastUpdated = violation.detectedAt;
+    }
+  }
 
   return {
     swimlanes: (["W1", "W2", "W3"] as const).map((wave) => ({
@@ -105,6 +124,8 @@ const buildStateFromAssignments = (
     scopeRadar: { nodes: [], violations: [] },
     telegraphicEntries: [],
     assignments: [...assignments],
+    verdicts: [...verdicts],
+    violations: [...violations],
   };
 };
 
@@ -152,6 +173,8 @@ export class SwarmService extends Context.Service<
 
 const make = Effect.gen(function* () {
   const assignmentStore = yield* SwarmAssignmentStore.SwarmAssignmentStore;
+  const verdictStore = yield* Effect.serviceOption(SwarmVerdictStore.SwarmVerdictStore);
+  const violationStore = yield* Effect.serviceOption(SwarmViolationStore.SwarmViolationStore);
   let overrideState: SwarmGetStateResult | undefined;
 
   const readDurableState = Effect.fn("SwarmService.readDurableState")(function* () {
@@ -159,7 +182,23 @@ const make = Effect.gen(function* () {
       Effect.tapError((cause) => Effect.logWarning("SwarmService.listAll failed", { cause })),
       Effect.orElseSucceed(() => [] as ReadonlyArray<SwarmWorkerAssignment>),
     );
-    return buildStateFromAssignments(assignments);
+    const verdicts = Option.isSome(verdictStore)
+      ? yield* verdictStore.value.getAll().pipe(
+          Effect.tapError((cause) =>
+            Effect.logWarning("SwarmService.verdicts.getAll failed", { cause }),
+          ),
+          Effect.orElseSucceed(() => [] as ReadonlyArray<SwarmVerdictRecord>),
+        )
+      : ([] as ReadonlyArray<SwarmVerdictRecord>);
+    const violations = Option.isSome(violationStore)
+      ? yield* violationStore.value.getAll().pipe(
+          Effect.tapError((cause) =>
+            Effect.logWarning("SwarmService.violations.getAll failed", { cause }),
+          ),
+          Effect.orElseSucceed(() => [] as ReadonlyArray<SwarmScopeViolation>),
+        )
+      : ([] as ReadonlyArray<SwarmScopeViolation>);
+    return buildStateFromDurableRecords(assignments, verdicts, violations);
   });
 
   return SwarmService.of({
