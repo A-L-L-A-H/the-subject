@@ -22,7 +22,7 @@ import type {
 } from "@thesubject/contracts";
 import { writeFileStringAtomically } from "@thesubject/shared/atomicWrite";
 import { resolveWorktreeCleanup } from "@thesubject/shared/projectSettings";
-import { resolveWorktreeT3Home } from "@thesubject/shared/devHome";
+import { resolveWorktreeSubjectHome } from "@thesubject/shared/devHome";
 import { makeDrainableWorker } from "@thesubject/shared/DrainableWorker";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
@@ -325,7 +325,7 @@ export class StorageCleanup extends Context.Service<
     readonly reports: Stream.Stream<StorageCleanupReport | null>;
     readonly drain: Effect.Effect<void>;
   }
->()("subject/storageCleanup") {}
+>()("thesubject/storageCleanup") {}
 
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
@@ -1219,7 +1219,7 @@ const make = Effect.gen(function* () {
     // A git worktree's dev home is seeded from real data, so its threads and any
     // copied settings can point at the developer's real worktrees.
     const isWorktreeDevHome =
-      (yield* resolveWorktreeT3Home(config.baseDir)) === path.resolve(config.baseDir);
+      (yield* resolveWorktreeSubjectHome(config.baseDir)) === path.resolve(config.baseDir);
     for (const directory of isWorktreeDevHome
       ? [config.worktreesDir]
       : managedWorktreesDirectories(

@@ -66,7 +66,7 @@ export class LlmRouterCredentialError extends Schema.TaggedError<
   }
 }
 
-export const isLlmRouterCredentialError = Schema.is(LlmRouterCredentialError);
+const _isLlmRouterCredentialError = Schema.is(LlmRouterCredentialError);
 
 export class LlmRouterCredentials extends Context.Service<
   LlmRouterCredentials,

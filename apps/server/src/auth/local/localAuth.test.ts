@@ -1,3 +1,4 @@
+// @effect-diagnostics nodeBuiltinImport:off -- Legacy scrypt verification test uses Node crypto scrypt and randomBytes.
 import { describe, it, expect } from "vitest";
 import * as NodeCrypto from "node:crypto";
 import * as NodeUtil from "node:util";
@@ -39,7 +40,10 @@ describe("Local Session Authentication", () => {
     const fetchCalls: string[] = [];
 
     try {
-      global.fetch = async (input: RequestInfo | URL, _init?: RequestInit) => {
+      global.fetch = async (
+        input: Parameters<typeof fetch>[0],
+        _init?: Parameters<typeof fetch>[1],
+      ) => {
         const url =
           typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
         fetchCalls.push(url);

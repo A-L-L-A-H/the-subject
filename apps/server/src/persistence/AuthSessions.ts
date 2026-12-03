@@ -146,7 +146,7 @@ export class AuthSessionRepository extends Context.Service<
       input: RevokeAuthSessionsByProofKeyInput,
     ) => Effect.Effect<ReadonlyArray<AuthSessionId>, AuthSessionRepositoryError>;
   }
->()("subject/persistence/AuthSessions/AuthSessionRepository") {}
+>()("thesubject/persistence/AuthSessions/AuthSessionRepository") {}
 
 const AuthSessionDbRow = Schema.Struct({
   sessionId: AuthSessionId,

@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { GitRefName, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import { GitRefName, PositiveInt, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { GitCommandError } from "./git.ts";
 import { VcsError } from "./vcs.ts";
 
@@ -121,3 +121,27 @@ export type ReviewDiffPreviewResult = typeof ReviewDiffPreviewResult.Type;
 
 export const ReviewDiffPreviewError = Schema.Union([VcsError, GitCommandError]);
 export type ReviewDiffPreviewError = typeof ReviewDiffPreviewError.Type;
+
+export const ProsecutorReviewBlockerSeverity = Schema.Literals([
+  "critical",
+  "high",
+  "medium",
+  "low",
+]);
+export type ProsecutorReviewBlockerSeverity = typeof ProsecutorReviewBlockerSeverity.Type;
+
+export const ProsecutorReviewBlocker = Schema.Struct({
+  file: TrimmedNonEmptyString,
+  line: Schema.optional(PositiveInt),
+  severity: ProsecutorReviewBlockerSeverity,
+  scenario: TrimmedNonEmptyString,
+  fix: TrimmedNonEmptyString,
+});
+export type ProsecutorReviewBlocker = typeof ProsecutorReviewBlocker.Type;
+
+export const ProsecutorReviewVerdict = Schema.Struct({
+  verdict: Schema.Literals(["UNBROKEN", "REJECT"]),
+  attackVectors: Schema.Array(TrimmedNonEmptyString),
+  blockers: Schema.Array(ProsecutorReviewBlocker),
+});
+export type ProsecutorReviewVerdict = typeof ProsecutorReviewVerdict.Type;

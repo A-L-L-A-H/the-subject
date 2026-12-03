@@ -17,7 +17,7 @@ export class RemoteOpenTargets extends Context.Service<
   {
     readonly resolveTargets: () => Effect.Effect<ReadonlyArray<RemoteOpenTarget>>;
   }
->()("subject/environment/RemoteOpenTargets") {}
+>()("thesubject/environment/RemoteOpenTargets") {}
 
 /** @public */
 export const make = Effect.gen(function* () {

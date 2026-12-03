@@ -1,14 +1,14 @@
 # Observability
 
-Server observability has three outputs: pretty stdout logs (not persisted locally, except SSH-managed launches at `~/.t3/ssh-launch/<state>/server.log`), a local NDJSON trace file (always on), and optional OTLP export (traces, metrics, logs).
+Server observability has three outputs: pretty stdout logs (not persisted locally, except SSH-managed launches at `~/.subject/ssh-launch/<state>/server.log`), a local NDJSON trace file (always on), and optional OTLP export (traces, metrics, logs).
 
 ## Local traces and event-loop stalls
 
 Default trace paths (`server.trace.ndjson`):
 
 - Production / explicit `--home-dir` / `THESUBJECT_HOME`: `<home>/userdata/logs/server.trace.ndjson`
-- Linked worktree dev run: `<worktree>/.t3/userdata/logs/server.trace.ndjson`
-- Non-worktree dev run: `~/.t3/dev/logs/server.trace.ndjson`
+- Linked worktree dev run: `<worktree>/.subject/userdata/logs/server.trace.ndjson`
+- Non-worktree dev run: `~/.subject/dev/logs/server.trace.ndjson`
 
 Summarize counts, rates, and latency percentiles offline (even while a server is stalled or stopped):
 

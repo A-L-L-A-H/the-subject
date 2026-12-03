@@ -5,13 +5,15 @@ import { ThreadEnvMode, WorktreeSubmodules } from "./environment.ts";
 import { ProjectScriptIcon } from "./project.ts";
 import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.ts";
 
-export const T3_PROJECT_FILE_NAME = "t3.json";
+export const SUBJECT_PROJECT_FILE_NAME = "subject.json";
+/** @deprecated Use SUBJECT_PROJECT_FILE_NAME */
+export const T3_PROJECT_FILE_NAME = "subject.json";
 
-export const T3_PROJECT_FILE_SCHEMA_URL = "https://t3.codes/schema/t3.json";
+const SUBJECT_PROJECT_FILE_SCHEMA_URL = "https://thesubject.codes/schema/subject.json";
 
-const T3_PROJECT_FILE_PATH_MAX_LENGTH = 512;
-const T3_PROJECT_FILE_COMMAND_MAX_LENGTH = 4096;
-const T3_PROJECT_FILE_MAX_SCRIPTS = 50;
+const SUBJECT_PROJECT_FILE_PATH_MAX_LENGTH = 512;
+const SUBJECT_PROJECT_FILE_COMMAND_MAX_LENGTH = 4096;
+const SUBJECT_PROJECT_FILE_MAX_SCRIPTS = 50;
 
 // Encoded-side annotations survive into JSON Schema; decoding still trims and rejects empty strings.
 const trimmedNonEmpty = (annotations: { readonly description: string }, maxLength?: number) => {
@@ -23,7 +25,7 @@ const trimmedNonEmpty = (annotations: { readonly description: string }, maxLengt
   return encoded.pipe(Schema.decodeTo(encoded, SchemaTransformation.trim()));
 };
 
-export const T3ProjectFileScript = Schema.Struct({
+export const SubjectProjectFileScript = Schema.Struct({
   name: trimmedNonEmpty({
     description: "Display name for the script, shown in the T3 Code scripts menu.",
   }),
@@ -74,12 +76,12 @@ export const T3ProjectFileScript = Schema.Struct({
 }).annotate({
   description: "A project script that team members can import into T3 Code.",
 });
-export type T3ProjectFileScript = typeof T3ProjectFileScript.Type;
+export type SubjectProjectFileScript = typeof SubjectProjectFileScript.Type;
 
-export const T3ProjectFile = Schema.Struct({
+export const SubjectProjectFile = Schema.Struct({
   $schema: Schema.optionalKey(
     Schema.String.annotate({
-      description: `URL of the JSON Schema for this file, typically "${T3_PROJECT_FILE_SCHEMA_URL}".`,
+      description: `URL of the JSON Schema for this file, typically "${SUBJECT_PROJECT_FILE_SCHEMA_URL}".`,
     }),
   ),
   iconPath: Schema.optionalKey(
@@ -88,7 +90,7 @@ export const T3ProjectFile = Schema.Struct({
         description:
           'Workspace-relative path to the project icon (e.g. "assets/logo.svg"). Checked before T3 Code\'s built-in icon locations.',
       },
-      T3_PROJECT_FILE_PATH_MAX_LENGTH,
+      SUBJECT_PROJECT_FILE_PATH_MAX_LENGTH,
     ),
   ),
   defaultThreadEnvMode: Schema.optionalKey(
@@ -116,7 +118,7 @@ export const T3ProjectFile = Schema.Struct({
           description:
             "Shell command that lays out a thread's folder for a project tracking several repositories, in place of T3 Code's own worktrees and links. It runs in the project folder with T3_WORKTREE_ROOT (the folder to fill), T3_WORKTREE_PROJECT_PATH (where the project folder goes inside it), T3_WORKTREE_BRANCH, T3_WORKTREE_BASE, T3_WORKTREE_REPOSITORIES (the chosen repositories, one path per line) and T3_PROJECT_ROOT set. Each of the project's repositories it checks out at the same relative place is adopted as the thread's checkout of it, and must be a git worktree of that repository on T3_WORKTREE_BRANCH. It runs again when the folder goes missing, so it must cope with the branch already existing. It has ten minutes.",
         },
-        T3_PROJECT_FILE_COMMAND_MAX_LENGTH,
+        SUBJECT_PROJECT_FILE_COMMAND_MAX_LENGTH,
       ),
       remove: Schema.optionalKey(
         trimmedNonEmpty(
@@ -124,7 +126,7 @@ export const T3ProjectFile = Schema.Struct({
             description:
               "Shell command that takes the thread's folder down again, with the same variables. It can run on a folder that is partly gone, and should delete what create generated. T3 Code removes the checkouts it leaves behind.",
           },
-          T3_PROJECT_FILE_COMMAND_MAX_LENGTH,
+          SUBJECT_PROJECT_FILE_COMMAND_MAX_LENGTH,
         ),
       ),
     }).annotate({
@@ -136,26 +138,26 @@ export const T3ProjectFile = Schema.Struct({
     trimmedNonEmpty(
       {
         description:
-          'Repository-relative path to a git sparse-checkout pattern file in non-cone syntax (e.g. ".t3/sparse-checkout"). New worktrees check out only the files it matches. Both files are read from the branch being checked out; a missing pattern file fails the worktree instead of checking out everything.',
+          'Repository-relative path to a git sparse-checkout pattern file in non-cone syntax (e.g. ".subject/sparse-checkout"). New worktrees check out only the files it matches. Both files are read from the branch being checked out; a missing pattern file fails the worktree instead of checking out everything.',
       },
-      T3_PROJECT_FILE_PATH_MAX_LENGTH,
+      SUBJECT_PROJECT_FILE_PATH_MAX_LENGTH,
     ),
   ),
   scripts: Schema.optionalKey(
-    Schema.Array(T3ProjectFileScript)
+    Schema.Array(SubjectProjectFileScript)
       .annotate({
         description: "Project scripts shared with everyone who opens this repository in T3 Code.",
       })
-      .check(Schema.isMaxLength(T3_PROJECT_FILE_MAX_SCRIPTS)),
+      .check(Schema.isMaxLength(SUBJECT_PROJECT_FILE_MAX_SCRIPTS)),
   ),
 }).annotate({
   title: "T3 project file",
   description:
-    "Checked-in project configuration for T3 Code (t3.json at the repository root). See https://t3.codes for documentation.",
+    "Checked-in project configuration for T3 Code (subject.json at the repository root). See https://t3.codes for documentation.",
 });
-export type T3ProjectFile = typeof T3ProjectFile.Type;
+export type SubjectProjectFile = typeof SubjectProjectFile.Type;
 
-/** Keys must be nullable in ServerSettings so both environment and project overrides can inherit t3.json. */
+/** Keys must be nullable in ServerSettings so both environment and project overrides can inherit subject.json. */
 export const PROJECT_FILE_BACKED_SETTINGS = {
   defaultThreadEnvMode: { field: "defaultThreadEnvMode", builtIn: "local" },
   worktreeSubmodules: { field: "worktreeSubmodules", builtIn: "recursive" },
@@ -163,12 +165,12 @@ export const PROJECT_FILE_BACKED_SETTINGS = {
   // providerInstances overrides individual fields, so it cannot use whole-setting file inheritance.
   readonly [K in ProjectScopedServerSettingKey & keyof ServerSettings]?: {
     readonly field: {
-      readonly [F in keyof T3ProjectFile]: T3ProjectFile[F] extends
+      readonly [F in keyof SubjectProjectFile]: SubjectProjectFile[F] extends
         | Exclude<ServerSettings[K], null>
         | undefined
         ? F
         : never;
-    }[keyof T3ProjectFile];
+    }[keyof SubjectProjectFile];
     readonly builtIn: Exclude<ServerSettings[K], null>;
   };
 };

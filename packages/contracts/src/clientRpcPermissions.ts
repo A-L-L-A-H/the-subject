@@ -130,6 +130,22 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.llmRouterCreateVirtualKey]: AuthProvidersManageScope,
   [WS_METHODS.llmRouterUpdateVirtualKey]: AuthProvidersManageScope,
   [WS_METHODS.llmRouterRevokeVirtualKey]: AuthProvidersManageScope,
+  // A document and a lineage record are this environment's knowledge, written for its agents.
+  [WS_METHODS.knowledgeUpsertDocument]: AuthOrchestrationOperateScope,
+  [WS_METHODS.knowledgeRemoveDocument]: AuthOrchestrationOperateScope,
+  [WS_METHODS.provenanceRecordLineage]: AuthOrchestrationOperateScope,
+  [WS_METHODS.knowledgeSearch]: AuthOrchestrationReadScope,
+  [WS_METHODS.knowledgeGetProvenance]: AuthOrchestrationReadScope,
+  [WS_METHODS.knowledgeStats]: AuthOrchestrationReadScope,
+  [WS_METHODS.provenanceQueryByCommitSha]: AuthOrchestrationReadScope,
+  [WS_METHODS.provenanceQueryByThread]: AuthOrchestrationReadScope,
+  [WS_METHODS.milestonesRead]: AuthOrchestrationReadScope,
+  [WS_METHODS.milestonesRecent]: AuthOrchestrationReadScope,
+  [WS_METHODS.milestonesSubscribe]: AuthOrchestrationReadScope,
+  // Swarm read operations
+  [WS_METHODS.swarmGetState]: AuthOrchestrationReadScope,
+  // Swarm mutations
+  [WS_METHODS.swarmReorderWorker]: AuthOrchestrationOperateScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 

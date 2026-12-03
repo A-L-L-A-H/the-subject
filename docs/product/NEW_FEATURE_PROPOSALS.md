@@ -18,7 +18,7 @@
    - Inject `THESUBJECT_WORKTREE_ID`, `THESUBJECT_PORT_BASE`, and mapped port variables into agent PTY (`terminal/Manager.ts`) and preview (`preview/Manager.ts`).
    - Teardown command shuts down registered PIDs, releases port lease, and removes ephemeral worktree DB artifacts cleanly.
 7. **Business Rules:**
-   - Never touch developer's primary checkout `.env` or `~/.t3/userdata`.
+   - Never touch developer's primary checkout `.env` or `~/.subject/userdata`.
    - Port leases auto-expire if owning PID + worktree folder no longer exist (`diagnostics` reconciliation).
    - Setup hooks must declare bounded timeout (default 120s) and inherit `policy` approval rules.
 8. **Data Requirements:** New SQLite projection `worktree_runtime_leases` (`worktree_id`, `thread_id`, `port_base`, `port_count`, `env_hash`, `pid_manifest_json`, `status`, `updated_at`).
@@ -184,7 +184,7 @@
    - Strict two-tier fix separation: **Safe Non-Destructive Auto-Heal** (WAL checkpoint, prune verified-deleted git worktrees, release dead PID port leases, rotate expired pairing links) vs **Confirmed Manual Actions** (prune dirty uncommitted worktrees, reset credentials).
    - Mandatory `--dry-run` diff output before any mutation.
 7. **Business Rules:**
-   - **Invariant (AGENTS.md Safe Operations):** NEVER kill processes by substring/name pattern; match ONLY captured child PIDs or verified socket owner PIDs whose CWD/handle belongs to this installation; NEVER delete dirty uncommitted user code automatically; NEVER touch `~/.t3/userdata`.
+   - **Invariant (AGENTS.md Safe Operations):** NEVER kill processes by substring/name pattern; match ONLY captured child PIDs or verified socket owner PIDs whose CWD/handle belongs to this installation; NEVER delete dirty uncommitted user code automatically; NEVER touch `~/.subject/userdata`.
    - Always take a pre-heal metadata backup of `statev2.sqlite` before running `DatabaseMaintenance` repair.
 8. **Data Requirements:** Ephemeral diagnostic report + persisted remediation entries in `F4` Audit Sink.
 9. **API Requirements:** `RunDiagnostics`, `PreviewHealPlan`, `ExecuteSafeHeal` RPC commands + CLI subcommand `thesubject doctor [--heal] [--dry-run] [--json]`.

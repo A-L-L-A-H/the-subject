@@ -19,7 +19,7 @@
 
 - **Single-Origin Dev & Prod Parity (`AGENTS.md`):** Vite dev proxies `/api`, `/ws`, `/oauth`, and `/.well-known` on a single origin (`VITE_HTTP_URL` / `VITE_WS_URL` MUST NOT be baked into builds so LAN/Tailscale browsers work everywhere).
 - **Strict State Isolation:**
-  - Development & testing environments ALWAYS copy test data into isolated temporary `THESUBJECT_HOME` folders (`never symlink` and `never touch ~/.t3/userdata`).
+  - Development & testing environments ALWAYS copy test data into isolated temporary `THESUBJECT_HOME` folders (`never symlink` and `never touch ~/.subject/userdata`).
   - Optional derived corpus index `knowledge.sqlite` (`F9`) sits beside `statev2.sqlite`, while `F4` externalized `audit/YYYY-MM.jsonl` sits under `THESUBJECT_HOME/audit/` blocked from agent writes.
 - **Networking & Port Allocation:**
   - Control plane HTTP/WS port: `3773` (overridable via `--port`).

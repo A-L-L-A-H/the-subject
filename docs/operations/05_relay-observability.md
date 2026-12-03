@@ -1,6 +1,6 @@
 # Relay observability
 
-The relay Alchemy stack (`infra/relay`) provisions stage-scoped Axiom datasets (`thesubject-relay-traces-<stage>`, `t3-code-mobile-logs-<stage>`, `t3-code-mobile-metrics-<stage>`), scoped write-only ingest tokens, the `t3-code-mobile-sourcemaps-<stage>` R2 bucket, and health dashboards (`thesubject-relay-health`, `t3-code-mobile-health`).
+The relay Alchemy stack (`infra/relay`) provisions stage-scoped Axiom datasets (`thesubject-relay-traces-<stage>`, `subject-code-mobile-logs-<stage>`, `subject-code-mobile-metrics-<stage>`), scoped write-only ingest tokens, the `subject-code-mobile-sourcemaps-<stage>` R2 bucket, and health dashboards (`thesubject-relay-health`, `subject-code-mobile-health`).
 
 Prefer Axiom dashboards and APL queries over tailing the Cloudflare Worker. Scripted queries use account-level `AXIOM_TOKEN` + `AXIOM_ORG_ID` (runtime ingest tokens are write-only). Effect HTTP attributes live under `attributes.http.*`, and relay custom annotations live under `attributes.custom`.
 
@@ -22,7 +22,7 @@ The mobile app sends `expo-observe` telemetry to the relay (`/v1/mobile/observe`
 - **Counting real native crashes:** Fatal JS errors also trigger a native abort; filter out `relay.crash.js_fatal` (and Android OS `SIGKILL`s, which indicate memory pressure/swiping) when counting native crashes:
 
   ```apl
-  ['t3-code-mobile-logs-prod']
+  ['subject-code-mobile-logs-prod']
   | where ['attributes.expo.error.source'] == 'nativeCrash'
   | where isnull(['attributes.relay.crash.js_fatal'])
   | summarize count() by ['attributes.exception.type'], ['attributes.exception.message']

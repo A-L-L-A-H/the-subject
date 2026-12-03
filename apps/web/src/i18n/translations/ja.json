@@ -1846,6 +1846,7 @@
   "57e875b79b98ab82": "Issue を開く",
   "369fa04829d44f9e": "他のアプリで The Subject を使用 (MCP)",
   "6050f22f63e2bcb5": "ワークフローを開く",
+  "1fb9e1cc4af35596": "Open swarm dashboard",
   "a0cc19e60dd99851": "使用量を開く",
   "46694969044eee98": "次のワークスペース領域にフォーカス",
   "0a1011328ba42eef": "前のワークスペース領域にフォーカス",
@@ -2400,7 +2401,7 @@
   "e075244ca816ebf6": "アクションを保存",
   "f16b6d8ef68bab61": "「{name}」をインポートできませんでした。",
   "924d4b8e011c9127": "アクションをインポートできませんでした。",
-  "0421f870f82997bc": "インポート",
+  "fdbac541d28cc70d": "Import",
   "06690d4ce0d19c30": "{name} を編集",
   "ecb748ae62a9a0b8": "プロジェクトスクリプトを追加",
   "56cbda4e9747cfb0": "アクションを追加",
@@ -2844,19 +2845,19 @@
   "49eda70cfd56e621": "ワークツリースレッドの開始時と、そのフォルダーの復元時に実行されます",
   "188ccaa1199f5611": "スレッドのワークツリーが削除されるときに実行されます",
   "7e8476e7306acabe": "このプロジェクトにワークツリーコマンドの実行を許可しますか？",
-  "8e11914556fd8b13": [
+  "2f3ab14fc03cd1c0": [
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " は ",
+    " sets up worktree threads with its own commands from ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3.json"
+      "c": "subject.json"
     },
-    " にある独自のコマンドでワークツリースレッドを準備します。コマンドはこの環境のマシン上で、あなたの権限で、エージェントのサンドボックスの外で実行されます。コマンドの内容が変わるたびに、もう一度確認されます。"
+    ". They run on this environment's machine with your permissions, outside any agent sandbox. You are asked again whenever their text changes."
   ],
   "46807acd02a4ff72": "承認して続行",
   "2ac142f34e5dabc2": "新しいワークツリーのリポジトリ: {selection}",
@@ -2973,6 +2974,7 @@
   "31c0e82df652d28e": "The Subject は新しいスレッドを開けませんでした。",
   "eb9ecb0cb72121a0": "このマシンはプロジェクトなしでスレッドを開始できません。",
   "32e2dbf6abe8c748": "トリアージを開始しています…",
+  "89962052909a78d2": "Failed to load swarm data",
   "ce5c66ae967fd7c8": "スレッドの操作を利用できません",
   "d4f0043ab9348e2c": "このスレッドはまだ読み込まれていません。",
   "de2cfd4a757c656a": "プロバイダーがアクティブな間はアーカイブできません。",
@@ -3061,6 +3063,45 @@
   "5e4a0e56a0788d86": "記録された変更後の内容",
   "6d5a8b471a561b9d": "エクスプローラー",
   "83a174f9e78fe2f1": "ファイル",
+  "71ee67399606e2f9": "Close detail panel",
+  "719d2dba7a6f5576": "Loading swarm data...",
+  "e1c02755cff82381": "Error loading swarm: ",
+  "9bbecec926c3b695": "再試行",
+  "25fa8e0dc5e13b8b": "Swarm Dashboard",
+  "f518464d1f0a4685": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " workers across ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " waves"
+  ],
+  "893bb44a7b9c9094": "更新",
+  "a4e182b688d07055": "Swimlanes",
+  "e3ae14e26cbe3cb8": "Scope Radar",
+  "a8628c5533709e41": "Telegraphic Feed",
+  "41cac52683b24940": "Wave",
+  "882899ce03a4baa3": "Role",
+  "871de2ff694bcbaa": "Model Tier",
+  "d3e8bb7d23e4f51a": "State",
+  "7c106373c3304141": "Review Status:",
+  "892d55e422b110f7": [
+    "Owner Files (",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ")"
+  ],
+  "f6301afbd01b69a9": "Assigned:",
+  "33966e5c5c52b561": "Updated:",
   "9fee8d9244661fdf": "ホーム",
   "a1c2e064ead9e88d": "新しいスレッドを開始できませんでした",
   "c9f0735ef91f895b": "プロジェクトはまだ利用できます。もう一度下書きを開いてみてください。",
@@ -4020,7 +4061,6 @@
       "v": "v"
     }
   ],
-  "9bbecec926c3b695": "再試行",
   "4fd8927b7afc2a92": "メッセージをコピー",
   "6f8651e48261911a": "思考",
   "ac511f991a3c1fab": "Web 検索",
@@ -4125,7 +4165,6 @@
   "4740c38b2edd194d": "読み取り専用です。これらのサブエージェントはメッセージを受け付けません。",
   "5a0125dd9241cdec": "読み込んでいます…",
   "292cccd1075abd6e": "この呼び出しで開始されたサブエージェントの記録がプロバイダーにありません。",
-  "893bb44a7b9c9094": "更新",
   "9c1ae7fa9c9b2d0d": "以前のステップは表示されていません。",
   "19074843c7d134dc": "トランスクリプトはまだありません。",
   "e1ae6781c12a346b": "開く",
@@ -6099,8 +6138,8 @@
   "9432b465cb835588": "Control UI を開き、[+]、[Plugins] の順に選んで、[Add MCP server] を選択します。",
   "3191819eb8f1e73e": "URL を貼り付け、Streamable HTTP と OAuth を選択します。",
   "afd8b403adb19284": "[Settings] → [MCP] で、そのサーバーの [Sign in] を選択します。",
-  "772cd5ffe0f006d8": "~/.hermes/config.yaml の mcp_servers に、URL と auth: oauth を指定して thesubject を追加します。",
-  "dac3e3eb509de945": "hermes mcp login thesubject を実行します。",
+  "60b80e09621893dd": "Add subjectcode under mcp_servers in ~/.hermes/config.yaml, with the URL and auth: oauth.",
+  "2b7ba328d3ae8beb": "Run hermes mcp login subjectcode.",
   "147c7a52c9157e52": "リモートホストの場合は、求められたら最終的な URL を貼り付けます。",
   "8e8bd1433e27f411": "OAuth を使用するリモート MCP サーバーを追加します。",
   "3a986e1dea8c710f": "URL をコピーして {app} を開く",
@@ -9356,10 +9395,10 @@
   "74a80f881d59c64d": "このプロジェクトのチェックアウトまたはそのワークツリーで実行するコマンドです。ショートカットも設定できます。",
   "b021ef2874c6c24b": "チェックアウトごとにアクションが異なります",
   "1e0bbb3a6c4afd6c": "一覧を編集するには、上の選択を 1 つのチェックアウトに絞り込んでください。ここでアクションを追加すると、選択したすべてのチェックアウトに追加されます。",
-  "8fadca1175fbcbd8": "t3.json が無効です",
-  "917d2359f549794c": "このチェックアウトには t3.json がありますが解析に失敗したため、宣言されたアクションとアイコンはすべて無視されます。JSON の構文とアイコンの値を確認してください。",
+  "d38ad2219af451ae": "subject.json is invalid",
+  "1e7f15aff4135804": "A subject.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.",
   "df4cf566c6d08a4b": "スクリプトをインポート",
-  "2aaeffe4fe3d29d7": "t3.json からインポート",
+  "1baf5c53e19662dd": "Import from subject.json",
   "84f1752d64c3152e": "このチェックアウトで宣言されたアクションを、編集せずにそのまま追加します。",
   "3b893da0373ab50e": "アクションを追加",
   "5afea423d829496e": "このプロバイダーはこの環境では利用できません。",
@@ -9376,7 +9415,7 @@
   "2f65da0a2375c66a": "自動 (混在)",
   "369304844a14a649": "利用できるプロバイダーはありません",
   "846ba52561c0e6bb": "このプロジェクトの新しいスレッドを開始する場所です。",
-  "af64dbd4bfce12aa": "新しいスレッドを開始する場所です。プロジェクトとその t3.json で上書きできます。",
+  "67d44080981085f1": "Where new threads start. Projects and their subject.json can override it.",
   "8ab693ae67cd5e86": "デフォルトのワークスペースをデフォルトにリセット",
   "d1d1342ccb83a14b": "デフォルトのワークスペース",
   "a22721e847136f21": "利用不可",
@@ -9407,7 +9446,7 @@
   "9290d5de050e5302": "プルリクエストのデフォルトのマージ方法",
   "3619911bbdb05fc1": "前回の選択",
   "87717de46afcdaed": "このプロジェクトの新しいワークツリーで Git サブモジュールを取り込む方法です。",
-  "3212b4d0725a27c7": "新しいワークツリーで Git サブモジュールを取り込む方法です。プロジェクトとその t3.json で上書きできます。",
+  "de9839a34b125f81": "How new worktrees populate git submodules. Projects and their subject.json can override it.",
   "74a80f6d7962be21": "ワークツリーのサブモジュールをデフォルトにリセット",
   "1c97d5a78ca1fdb6": "ワークツリーのサブモジュール",
   "2c2b437431e4cd1d": "利用できるプロバイダーはありません",
@@ -9512,14 +9551,14 @@
   "a0c772d32a233da6": "承認を取り消せませんでした",
   "5ccd5614c65f8d1f": "{kind} コマンドの承認を取り消す",
   "80c3794a5fa12f3a": "{kind} コマンドを承認",
-  "f206891e124c77b0": [
-    "このプロジェクトの ",
+  "fedf553d069bc752": [
+    "This project's ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3.json"
+      "c": "subject.json"
     },
-    " は、独自のコマンドでワークツリースレッドを準備します。コマンドはこの環境のマシン上で、あなたの権限で、ここで承認された内容のとおりにのみ実行されます。内容が変わったコマンドは、もう一度承認が必要です。"
+    " sets up worktree threads with its own commands. They run on this environment's machine with your permissions, and only as approved here: a command whose text changes needs approval again."
   ],
   "8e73b883d41d4102": "オフ",
   "f6a91589456cca50": "承認済み",
@@ -10400,7 +10439,7 @@
   "dfd5b72fe7308d9e": "このデバイスに保存されています。変更するには「すべてのプロジェクト」を選択してください。",
   "091be13f50490708": "選択した環境間で混在",
   "06e9973f7537ed51": "このプロジェクトで上書きされています",
-  "b1d09e365249f87b": "リポジトリの t3.json から継承",
+  "9bfe80280216d2ad": "Inherited from the repository's subject.json",
   "539b097411fd1307": "環境から継承",
   "6340f81c024cfe12": "{environment} から継承",
   "49a60879f4348f46": "環境で設定",
@@ -10965,7 +11004,7 @@
   "00469926c7027e2d": "バランス パフォーマンス バッテリー節約 詳細 Git フェッチ プロバイダー ヘルス 更新 ホスト 電源 モニター アイドル ポリシー battery",
   "54e33e572cc71746": "デフォルト ワークスペース モード 下書き ローカル ワークツリー workspace",
   "b2ece956b72c4a48": "サブモジュール",
-  "579153f275a1636f": "Git サブモジュール 初期化 再帰 トップレベル なし ワークツリー t3.json submodule",
+  "a1c835814404a74f": "git submodule init recursive top-level none worktree subject.json",
   "88553740587a9beb": "リモートから開始",
   "4a172e139167badc": "新しいワークツリー 開始 リモート origin 最新 フェッチ済み ブランチ ローカル worktree remote",
   "30aac12099fcaf53": "プロジェクト追加の開始場所",
@@ -11054,7 +11093,7 @@
   "39e4c844a9d56a1d": "プルリクエスト PR ガイド付き レビュー ガイド 概要 メンテナー review guide",
   "92768257198ff840": "レビューガイドの指示",
   "f27f2e85e05f664c": "プルリクエスト PR ガイド付き レビュー ガイド 好み テイスト プロンプト カスタム review guide",
-  "01cff0c3cb858073": "コマンド スクリプト セットアップ 実行 開発サーバー チェックアウト ワークツリー t3.json インポート scripts",
+  "c76d458f7d8995e8": "commands scripts setup run dev server checkout worktree subject.json import",
   "756e41fd7e0b044c": "追跡フォルダー マルチリポジトリ ワークスペース code-workspace 再スキャン フォルダーを追加 tracked folders multi repo",
   "c349ea1db3f9e9f1": "環境のアイコン",
   "18bd7981d6c50994": "マシン グリフ サイドバー Mac mini Studio ノートパソコン デスクトップ サーバー クラウド VM machine",
@@ -12362,6 +12401,7 @@
   "5c2445f31bc55cc6": "The Subject ホーム",
   "73d97e77010a4321": "The Subject",
   "8e9626aa27cb188a": "Issue",
+  "3735cfe26a5c88f5": "Swarm",
   "9d2fc1003e82feb1": "使用量",
   "df05cc230b754ae4": "The Subject",
   "20283eb1dd6119f9": "{count, plural, other {{count} 個の添付ファイル}}",
@@ -12556,6 +12596,122 @@
   "ffaa75d2db1e7cc1": "更新は適用されませんでした",
   "1156d03a54f781a6": "The Subject はまだ {current} です。更新ボタンからもう一度 {version} をインストールしてください。",
   "49214c047fbb1606": "プロバイダーの更新が中断されました",
+  "65267f4a6abc3a25": "Offload Telemetry",
+  "9a0ac53e162c6e36": "Magpie Router: ",
+  "933fa7740fe8c681": {
+    "i": 1,
+    "k": "_gt_value_1",
+    "v": "v"
+  },
+  "7b1db1d59e322c2d": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "ms"
+  ],
+  "5feac72621983d0e": "group latency",
+  "7a73aef43c2037e9": "never-stuck",
+  "474761bd74017743": "local routers discovered",
+  "0d3482558791cc0a": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "%"
+  ],
+  "ca97c071ba227c8d": "offload ratio",
+  "44ef3b6dd59141e3": "tokens saved",
+  "94493230e3966179": "Updated",
+  "06c111b85477c15d": "Scope radar visualization showing worker file ownership and dependencies",
+  "94a466a2914f108e": "Worker:",
+  "2c4d8e832d78d05a": "Role:",
+  "b19fe62945358391": "Type:",
+  "30ab38bae2f1c651": "⚠ Scope Violation",
+  "1d804415f7fd9aa0": "Deps:",
+  "454480b63195e7d1": "No scope data available",
+  "470d869ffe05d26a": "Run a swarm to see ownerFiles scope radar",
+  "f8194bef822e0a16": "OwnerFiles Scope Radar",
+  "30328c8d855a8a73": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " violations"
+  ],
+  "db115b9f7fa986d4": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " files"
+  ],
+  "ddfe66e0a179bd63": "Scope Violation",
+  "0b34a78ddb1b0ba3": "Normal File",
+  "c54218985378eadc": "Dependency",
+  "e011a4b18d051089": "Violation Edge",
+  "4225edf91729fe99": "Select worker {agent}",
+  "61fe812295758329": "Close drawer",
+  "bb80720acd50c8e8": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " entries"
+  ],
+  "ea60574c5eacd41e": "No telegraphic entries yet",
+  "fe1c8f3cd7566c1a": "▸ Details",
+  "95074b0ea444f53b": [
+    "Entry #",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "c710ee112651e1dd": "Summary",
+  "31864d7e9703a88a": "Full Diff",
+  "47c15ed24a9dd223": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " lines"
+  ],
+  "eceb9af78a8db08b": "Test Output",
+  "f040efacf74122f8": "Attack Vectors",
+  "716ae60ae12a0acd": "Sequence",
+  "066217798e6896ad": "Agent",
+  "204167c06dc9fb6e": "Status",
+  "3f384defd2b1a761": "Timestamp",
+  "53941d79b305e8d0": "No Review",
+  "83570a9ff6d6afa8": [
+    "Round ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "f8e3aee25a001bc9": "r2 reached",
+  "f6624ba48db8b154": "Wave {wave} workers",
+  "03d06fb9c896357e": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " workers"
+  ],
+  "43627f4af3690180": "No workers in this wave",
+  "490a97736c93818f": "Assigned",
+  "6443e6a39b64d5de": "Owner Files:",
   "52adbc863aeb5e59": "コピーできませんでした",
   "0944728904d886d2": "{label} の彩度と明度",
   "dded2cb4e4d26338": "{label} の彩度",

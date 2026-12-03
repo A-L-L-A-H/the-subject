@@ -18,7 +18,7 @@ vi.mock("expo-constants", () => ({
   },
 }));
 
-const layerTracingTo = (fetchFn: typeof fetch) =>
+const layerTracingTo = (fetchFn: typeof globalThis.fetch) =>
   Tracing.layerFromConfig(
     {
       tracesUrl: "https://api.axiom.test/v1/traces",
@@ -34,7 +34,9 @@ const layerTracingTo = (fetchFn: typeof fetch) =>
 
 it.effect.each([false, true])("gates relay sends and preserves typed failures (%s)", (enabled) => {
   setConnectionTracesEnabled(enabled);
-  const fetchFn = vi.fn<typeof fetch>(async () => new Response(null, { status: 202 }));
+  const fetchFn = vi.fn<(input: URL | RequestInfo, init?: RequestInit) => Promise<Response>>(
+    async () => new Response(null, { status: 202 }),
+  );
   const layerTracing = layerTracingTo(fetchFn);
   const failure = { durationNanos: 1n };
   const layerTracedApplication = Layer.effectDiscard(

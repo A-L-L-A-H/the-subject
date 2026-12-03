@@ -44,6 +44,28 @@ describe("RPC authorization scopes", () => {
     expect(new Set(Object.keys(RPC_REQUIRED_SCOPES))).toEqual(new Set(WsRpcGroup.requests.keys()));
   });
 
+  it("keeps knowledge and provenance writes on operate and their queries on read", () => {
+    for (const method of [
+      WS_METHODS.knowledgeUpsertDocument,
+      WS_METHODS.knowledgeRemoveDocument,
+      WS_METHODS.provenanceRecordLineage,
+    ]) {
+      expect(requiredScopeForRpcMethod(method)).toBe(AuthOrchestrationOperateScope);
+    }
+    for (const method of [
+      WS_METHODS.knowledgeSearch,
+      WS_METHODS.knowledgeGetProvenance,
+      WS_METHODS.knowledgeStats,
+      WS_METHODS.provenanceQueryByCommitSha,
+      WS_METHODS.provenanceQueryByThread,
+      WS_METHODS.milestonesRead,
+      WS_METHODS.milestonesRecent,
+      WS_METHODS.milestonesSubscribe,
+    ]) {
+      expect(requiredScopeForRpcMethod(method)).toBe(AuthOrchestrationReadScope);
+    }
+  });
+
   it("keeps webhook delivery logs, which hold request bodies, behind operate scope", () => {
     for (const method of [
       WS_METHODS.scheduledTasksListWebhookDeliveries,

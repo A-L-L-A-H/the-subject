@@ -594,6 +594,6 @@ type AgentSessionImporterShape = Effect.Success<typeof make>;
 export class AgentSessionImporter extends Context.Service<
   AgentSessionImporter,
   AgentSessionImporterShape
->()("subject/project/AgentSessionImporter") {}
+>()("thesubject/project/AgentSessionImporter") {}
 
 export const layer = Layer.effect(AgentSessionImporter, make);

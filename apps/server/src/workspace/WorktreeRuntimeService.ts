@@ -77,7 +77,7 @@ export interface PortProber {
 }
 
 export class WorktreePortProber extends Context.Service<WorktreePortProber, PortProber>()(
-  "thesubject/workspace/WorktreePortProber",
+  "thesubject/workspace/WorktreeRuntimeService/WorktreePortProber",
 ) {}
 
 const probeSingleLoopbackPort = (port: number): Promise<boolean> =>
@@ -90,7 +90,7 @@ const probeSingleLoopbackPort = (port: number): Promise<boolean> =>
   });
 
 export const layerLivePortProber = Layer.succeed(WorktreePortProber, {
-  isBlockFree: (portBase, count) =>
+  isBlockFree: Effect.fn("WorktreePortProber.isBlockFree")((portBase, count) =>
     Effect.promise(async () => {
       for (let offset = 0; offset < count; offset++) {
         if (!(await probeSingleLoopbackPort(portBase + offset))) {
@@ -99,6 +99,7 @@ export const layerLivePortProber = Layer.succeed(WorktreePortProber, {
       }
       return true;
     }),
+  ),
 });
 
 const isEnvLocalIgnored = (gitignoreText: string): boolean =>

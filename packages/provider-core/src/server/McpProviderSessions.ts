@@ -7,7 +7,7 @@ import type {
 } from "@thesubject/contracts";
 import type { HtmlRenderReference } from "@thesubject/shared/htmlRender";
 import { stableStringify } from "@thesubject/shared/relaySigning";
-import { resolveT3McpToolId } from "@thesubject/shared/t3McpToolPresentation";
+import { resolveSubjectMcpToolId } from "@thesubject/shared/subjectMcpToolPresentation";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -386,7 +386,7 @@ const make = Effect.gen(function* () {
             return;
           }
         }
-        const canonicalTool = resolveT3McpToolId(toolName) ?? toolName;
+        const canonicalTool = resolveSubjectMcpToolId(toolName) ?? toolName;
         const entry: KeptToolResult = {
           toolName: canonicalTool,
           inputHash: hashToolInput(input),
@@ -412,7 +412,7 @@ const make = Effect.gen(function* () {
     ),
     takeToolResult: Effect.fn("McpProviderSessions.takeToolResult")(
       function (threadId, toolName, input, reported) {
-        const canonicalTool = resolveT3McpToolId(toolName) ?? toolName;
+        const canonicalTool = resolveSubjectMcpToolId(toolName) ?? toolName;
         return Ref.modify(toolResultState, (state) => {
           const kept = state.entries.get(threadId) ?? [];
           const index = matchingToolResultIndex(kept, canonicalTool, input, reported);

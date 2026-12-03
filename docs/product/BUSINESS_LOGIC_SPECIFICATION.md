@@ -20,7 +20,7 @@
 
 ### 1.3 Processing Rules
 
-1. Validate repository root is NOT `~/.t3/userdata` or host system root.
+1. Validate repository root is NOT `~/.subject/userdata` or host system root.
 2. If `workspaceMode === "isolated_worktree"`, allocate deterministic branch name (`subject/<shortId>`) + contiguous port block (`port_base`, `port_count = 4`) via `F1 WorktreeRuntimeService` verifying `socket.listen()` availability on loopback.
 3. Hydrate `.env.local` from template into worktree directory **only** after verifying `.gitignore` ignores it; inject `THESUBJECT_PORT_BASE` and `THESUBJECT_WORKTREE_ID`.
 4. Emit immutable `ThreadCreated` & `WorktreeProvisioned` events to `orchestration-v2` journal before starting turn fiber.
@@ -100,7 +100,7 @@ stateDiagram-v2
 ### 2.3 Processing Rules
 
 1. Canonicalize target paths (`fs.realpath` / normalized Windows casing).
-2. **Hard Boundary Guard:** Reject unconditionally if `fs_write` or `shell` targets `THESUBJECT_HOME/audit/`, `~/.t3/userdata`, or credential keychains.
+2. **Hard Boundary Guard:** Reject unconditionally if `fs_write` or `shell` targets `THESUBJECT_HOME/audit/`, `~/.subject/userdata`, or credential keychains.
 3. Evaluate rule stack in strict precedence order:
    - Tier 1: Server `ManagedPolicy` hard denies (`managedLimits.ts`, `managedSettings.ts`) — cannot be lowered.
    - Tier 2: Repository `.thesubject/policy.json` declarative rules.

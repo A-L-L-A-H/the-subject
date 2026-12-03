@@ -65,7 +65,7 @@ it.effect.each([3, SERVICE_LAUNCHER_PROTOCOL])(
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-trial-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".subject");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const installed = path.join(root, ".local/bin/t3");
       for (const file of [exe("1.0.0"), exe("1.1.0")]) {
@@ -248,7 +248,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
-        const baseDir = path.join(root, ".t3");
+        const baseDir = path.join(root, ".subject");
         const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
         const installed = path.join(root, "custom/bin/t3");
         const onPath = path.join(root, "bin/t3");
@@ -280,7 +280,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".subject");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const installed = path.join(root, ".local/bin/t3");
       const onPath = path.join(root, "bin/t3");
@@ -334,7 +334,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".subject");
       const installed = path.join(root, ".local/bin/t3");
       const onPath = path.join(root, "bin/t3");
       const foreign = path.join(root, "other-home/runtime/versions/1.0.0/t3");
@@ -372,7 +372,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".subject");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const cwd = path.join(root, "work");
       const inCwd = path.join(cwd, "t3");
@@ -405,7 +405,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-update-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".subject");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
       const cwd = path.join(root, "work");
       const onPath = path.join(root, "bin/t3");

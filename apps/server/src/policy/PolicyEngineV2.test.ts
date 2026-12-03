@@ -22,7 +22,7 @@ const makeTestLayer = (tempDir: string, worktreeLayoutCommands?: boolean) => {
       worktreeLayoutCommands === undefined
         ? undefined
         : {
-            version: 1,
+            schemaVersion: 1,
             organization: "TestOrg",
             limits: { worktreeLayoutCommands },
           },

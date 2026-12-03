@@ -41,7 +41,7 @@ export class LlmRouterLoopbackServerError extends Schema.TaggedError<
   }
 }
 
-export const isLlmRouterLoopbackServerError = Schema.is(LlmRouterLoopbackServerError);
+const _isLlmRouterLoopbackServerError = Schema.is(LlmRouterLoopbackServerError);
 
 export class LlmRouterLoopbackServer extends Context.Service<
   LlmRouterLoopbackServer,

@@ -147,6 +147,7 @@ import { UsageRouteScreen } from "./features/usage/UsageRouteScreen";
 import { WorkflowRunRouteScreen } from "./features/workflows/WorkflowRunRouteScreen";
 import { WorkflowStepSheet } from "./features/workflows/WorkflowStepSheet";
 import { SettingsAboutRouteScreen } from "./features/settings/SettingsAboutRouteScreen";
+import { SwarmDashboard } from "./screens/SwarmDashboard";
 import { SettingsNotificationsRouteScreen } from "./features/settings/SettingsNotificationsRouteScreen";
 import { SettingsRouteScreen } from "./features/settings/SettingsRouteScreen";
 import { SettingsLabsRouteScreen } from "./features/settings/ThreadSettingsSections";
@@ -225,6 +226,7 @@ const ROUTE_TITLES: Readonly<Record<string, string>> = {
   ConnectOnboarding: msg("Set up {product}", { product: "The Subject Connect" }),
   Connections: msg("Environments"),
   ConnectionsNew: msg("Add Environment"),
+  SwarmDashboard: msg("Swarm Dashboard"),
 };
 
 // Thread settings keep the Duo's vertical bar so cancel, search, filter and confirm sit in the
@@ -893,6 +895,11 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: ConnectionsNewRouteScreen,
       linking: "connections/new",
       options: sheetRoute({ detent: 0.55, maxDetent: 0.7 }),
+    }),
+    SwarmDashboard: createNativeStackScreen({
+      screen: SwarmDashboard,
+      linking: "swarm",
+      options: pageRoute({ duoMinimize: "never" }),
     }),
     NotFound: createNativeStackScreen({
       screen: NotFoundScreen,

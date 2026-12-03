@@ -1353,7 +1353,7 @@ function WorkflowBeatRow({
       }
       name={beat.childRun?.title ?? beat.name}
       note={beat.kind === "agent" && (under || said === null) ? model : null}
-      verb={verb}
+      verb={verb ?? null}
       verbTone={
         needsYou
           ? "input"
@@ -1361,7 +1361,7 @@ function WorkflowBeatRow({
             ? "quiet"
             : "working"
       }
-      aside={aside}
+      aside={aside ?? null}
       {...(failed ? { asideTone: "failed" as const } : {})}
       duration={workflowStepTime(elapsedOf(beat), m)}
       selected={selected}

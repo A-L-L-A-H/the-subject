@@ -74,7 +74,7 @@ Control long-running tasks away from your desk:
 
 ### 6. Automation, Diagnostics & Maintenance
 
-- **Durable Workflows & Schedules:** Run multi-stage automated workflows, scheduled prompts, and webhook triggers ([Workflows](./docs/user/workflows.md), [`t3.json`](./docs/user/t3-json.md)).
+- **Durable Workflows & Schedules:** Run multi-stage automated workflows, scheduled prompts, and webhook triggers ([Workflows](./docs/user/workflows.md), [`subject.json`](./docs/user/t3-json.md)).
 - **Health & Repairs:** Run `thesubject doctor` to inspect/repair SQLite WAL state or `thesubject trace` for diagnostics ([CLI reference](./docs/user/cli.md)).
 
 See the complete [User Guide Index](./docs/user/README.md) for feature-by-feature documentation.

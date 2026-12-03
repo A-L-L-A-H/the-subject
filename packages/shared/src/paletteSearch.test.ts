@@ -213,14 +213,18 @@ describe("scoreThreadSearch", () => {
         thread("Diagnose Connect provisioning failures", {
           ...busy,
           branch: "t3/diagnose-connect",
-          projectTitle: "t3code",
+          projectTitle: "subjectcode",
         }),
-        thread("T3 Connect Tunnel Lifecycle Review", { projectTitle: "t3code" }),
+        thread("T3 Connect Tunnel Lifecycle Review", { projectTitle: "subjectcode" }),
       ])[0],
     ).toBe("T3 Connect Tunnel Lifecycle Review");
     expect(
-      rankTitles("t3code", [
-        thread("Fix sidebar lag", { ...busy, projectTitle: "t3code", branch: "t3code/sidebar" }),
+      rankTitles("subjectcode", [
+        thread("Fix sidebar lag", {
+          ...busy,
+          projectTitle: "subjectcode",
+          branch: "subjectcode/sidebar",
+        }),
         thread("T3 Code vs Gemini Token Volume", { projectTitle: "slophouse" }),
       ])[0],
     ).toBe("T3 Code vs Gemini Token Volume");
@@ -229,10 +233,10 @@ describe("scoreThreadSearch", () => {
   it("matches pull request numbers, branches, and projects with every token somewhere", () => {
     const subject = thread("Trim model lists", {
       branch: "t3/trim-mcp-models",
-      projectTitle: "t3code",
+      projectTitle: "subjectcode",
       pullRequests: [{ number: 22889, title: "Smaller MCP payloads" }],
     });
-    for (const query of ["#22889", "22889", "trim mcp", "payloads t3code", "models trim"]) {
+    for (const query of ["#22889", "22889", "trim mcp", "payloads subjectcode", "models trim"]) {
       expect(scoreThreadSearch(foldSearchQuery(query), subject, NOW), query).not.toBeNull();
     }
     expect(scoreThreadSearch("trim lakebed", subject, NOW)).toBeNull();
@@ -249,8 +253,8 @@ describe("scoreThreadSearch", () => {
       [],
     );
     // Words with digits still forgive one.
-    expect(rankTitles("t3coed", [thread("t3code perf audit"), thread("Other")])).toEqual([
-      "t3code perf audit",
+    expect(rankTitles("t3coed", [thread("subjectcode perf audit"), thread("Other")])).toEqual([
+      "subjectcode perf audit",
     ]);
     expect(rankTitles("oath2", [thread("Fix oauth2 redirect")])).toEqual(["Fix oauth2 redirect"]);
     // A typo beats a mid-word accident: "ilde" is "idle", not the middle of "Builder".
@@ -513,14 +517,17 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
       pullRequests: [
         {
           number: 22889,
-          references: ["pingdotgg/t3code#22889", "https://github.com/pingdotgg/t3code/pull/22889"],
+          references: [
+            "pingdotgg/subjectcode#22889",
+            "https://github.com/pingdotgg/subjectcode/pull/22889",
+          ],
         },
       ],
     });
     for (const query of [
-      "t3code#22889",
-      "github.com/pingdotgg/t3code/pull/22889",
-      "https://github.com/pingdotgg/t3code/pull/22889/files",
+      "subjectcode#22889",
+      "github.com/pingdotgg/subjectcode/pull/22889",
+      "https://github.com/pingdotgg/subjectcode/pull/22889/files",
       "5fe6f59c",
       "beebox",
     ]) {
@@ -528,7 +535,7 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
     }
     expect(scoreThreadSearch("github.com", subject, NOW)).toBeNull();
     // A number is never cut short.
-    for (const query of ["github.com/pingdotgg/t3code/pull/2288", "t3code#2288"]) {
+    for (const query of ["github.com/pingdotgg/subjectcode/pull/2288", "subjectcode#2288"]) {
       expect(scoreThreadSearch(foldSearchQuery(query), subject, NOW), query).toBeNull();
     }
   });

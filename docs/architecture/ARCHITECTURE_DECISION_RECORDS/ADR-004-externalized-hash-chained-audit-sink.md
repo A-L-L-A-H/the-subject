@@ -30,7 +30,7 @@ Adopt an **Externalized Hash-Chained JSONL Audit Sink (`F4`) stored strictly und
 
 ## Consequences
 
-- `PolicyEngineV2` blocks any agent write/shell command targeting `THESUBJECT_HOME/audit/` or `~/.t3/userdata`.
+- `PolicyEngineV2` blocks any agent write/shell command targeting `THESUBJECT_HOME/audit/` or `~/.subject/userdata`.
 - `SecretCheck.ts` redaction MUST execute prior to serialization and SHA-256 hashing.
 
 ## Revisit Conditions

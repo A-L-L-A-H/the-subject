@@ -4,8 +4,8 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
+import { HttpClient } from "effect/http";
 
 export const WELL_KNOWN_LOCAL_ROUTERS = [
   { id: "magpie", name: "Magpie", baseUrl: "http://127.0.0.1:3425/v1" },
@@ -128,19 +128,27 @@ const make = Effect.gen(function* () {
     const modelsUrl = `${candidate.baseUrl.replace(/\/$/, "")}/models`;
     const startedAt = yield* Clock.currentTimeMillis;
 
-    const response = yield* httpClient
+    const result = yield* httpClient
       .get(modelsUrl, { headers: { accept: "application/json" } })
       .pipe(
         Effect.scoped,
+        Effect.map((response) => ({ ok: true as const, response })),
+        Effect.catch((_error: HttpClientError.HttpClientError) =>
+          Effect.succeed({ ok: false as const, response: null }),
+        ),
         Effect.timeoutOption(`${timeoutMs} millis`),
-        Effect.catch((_e: HttpClientError.HttpClientError) => Effect.succeed(Option.none())),
       );
 
-    if (Option.isNone(response)) {
+    if (Option.isNone(result)) {
       return unreachable(candidate, timeoutMs, "timeout");
     }
 
-    const httpResponse = response.value;
+    const attempt = result.value;
+    if (!attempt.ok) {
+      return unreachable(candidate, (yield* Clock.currentTimeMillis) - startedAt, "network");
+    }
+
+    const httpResponse = attempt.response;
     const statusCode = httpResponse.status;
     const latencyMs = (yield* Clock.currentTimeMillis) - startedAt;
 
@@ -171,15 +179,11 @@ const make = Effect.gen(function* () {
     discoverOptions?: LocalRouterProbeOptions,
   ) {
     const candidates = discoverOptions?.candidates ?? WELL_KNOWN_LOCAL_ROUTERS;
+    const probeTimeoutMs = discoverOptions?.timeoutMs;
     return yield* Effect.forEach(
       candidates,
       (candidate) =>
-        probe(
-          candidate,
-          discoverOptions?.timeoutMs === undefined
-            ? { timeoutMs: undefined }
-            : { timeoutMs: discoverOptions.timeoutMs },
-        ),
+        probe(candidate, probeTimeoutMs === undefined ? undefined : { timeoutMs: probeTimeoutMs }),
       { concurrency: "unbounded" },
     );
   });

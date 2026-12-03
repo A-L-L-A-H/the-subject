@@ -1,9 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
-import * as HttpClient from "effect/http/HttpClient";
+import * as Fiber from "effect/Fiber";
+import { HttpClient, HttpClientResponse } from "effect/http";
 import * as HttpClientError from "effect/http/HttpClientError";
-import * as HttpClientResponse from "effect/http/HttpClientResponse";
-import * as Layer from "effect/Layer";
+import * as TestClock from "effect/testing/TestClock";
 
 import * as LocalRouterDiscovery from "./LocalRouterDiscovery.ts";
 
@@ -13,17 +13,16 @@ const makeFakeClient = (handler: (url: string) => Response | null) =>
     const response = handler(url);
     if (response === null) {
       return Effect.fail(
-        new HttpClientError.RequestError({
-          reason: "Unknown",
-          request,
+        new HttpClientError.HttpClientError({
+          reason: new HttpClientError.TransportError({
+            request,
+            description: "Network unavailable",
+          }),
         }),
       );
     }
-    return Effect.succeed(HttpClientResponse.fromWeb(response));
+    return Effect.succeed(HttpClientResponse.fromWeb(request, response));
   });
-
-const fakeLayer = (handler: (url: string) => Response | null) =>
-  Layer.provide(LocalRouterDiscovery.layer, makeFakeClient(handler));
 
 describe("LocalRouterDiscovery", () => {
   it.effect(
@@ -53,8 +52,10 @@ describe("LocalRouterDiscovery", () => {
           errorCategory: "network",
         });
       }).pipe(
-        Effect.provide(
-          fakeLayer((url) => {
+        Effect.provide(LocalRouterDiscovery.layer),
+        Effect.provideService(
+          HttpClient.HttpClient,
+          makeFakeClient((url) => {
             if (url === "http://127.0.0.1:3425/v1/models") {
               return new Response(
                 JSON.stringify({
@@ -101,8 +102,10 @@ describe("LocalRouterDiscovery", () => {
         errorCategory: "invalid_payload",
       });
     }).pipe(
-      Effect.provide(
-        fakeLayer((url) => {
+      Effect.provide(LocalRouterDiscovery.layer),
+      Effect.provideService(
+        HttpClient.HttpClient,
+        makeFakeClient((url) => {
           if (url.includes("3425")) {
             return new Response("Unauthorized", { status: 401 });
           }
@@ -116,17 +119,27 @@ describe("LocalRouterDiscovery", () => {
   });
 
   it.effect("aborts slow endpoints when timeoutMs elapses and classifies as timeout", () => {
-    const hangingClient = HttpClient.make(() => Effect.never.pipe(Effect.disconnect));
+    const hangingClient = HttpClient.make(() =>
+      Effect.sleep("10 seconds").pipe(Effect.flatMap(() => Effect.die("unexpected"))),
+    );
 
     return Effect.gen(function* () {
       const discovery = yield* LocalRouterDiscovery.LocalRouterDiscovery;
-      const result = yield* discovery.probe(LocalRouterDiscovery.WELL_KNOWN_LOCAL_ROUTERS[0], {
-        timeoutMs: 50,
-      });
+      const fiber = yield* discovery
+        .probe(LocalRouterDiscovery.WELL_KNOWN_LOCAL_ROUTERS[0], {
+          timeoutMs: 50,
+        })
+        .pipe(Effect.forkChild);
+
+      yield* TestClock.adjust("50 millis");
+      const result = yield* Fiber.join(fiber);
 
       expect(result.reachable).toBe(false);
       expect(result.errorCategory).toBe("timeout");
       expect(result.models).toEqual([]);
-    }).pipe(Effect.provide(Layer.provide(LocalRouterDiscovery.layer, hangingClient)));
+    }).pipe(
+      Effect.provide(LocalRouterDiscovery.layer),
+      Effect.provideService(HttpClient.HttpClient, hangingClient),
+    );
   });
 });

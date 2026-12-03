@@ -173,6 +173,43 @@ export const MilestoneFilter = Schema.Struct({
 });
 export type MilestoneFilter = typeof MilestoneFilter.Type;
 
+/** A page of kept milestones, read from `cursor`. `null` starts from now. */
+export const MilestonesReadInput = Schema.Struct({
+  cursor: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  limit: Schema.optional(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 500 }))),
+  maxAgeMs: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),
+  filter: Schema.optional(MilestoneFilter),
+});
+export type MilestonesReadInput = typeof MilestonesReadInput.Type;
+
+/** `cursor` reads on from the last event; `hasMore` says another page waits after it. */
+export const MilestonesReadResult = Schema.Struct({
+  events: Schema.Array(MilestoneEvent),
+  cursor: TrimmedNonEmptyString,
+  truncated: Schema.Boolean,
+  hasMore: Schema.Boolean,
+});
+export type MilestonesReadResult = typeof MilestonesReadResult.Type;
+
+export const MilestonesRecentInput = Schema.Struct({
+  sinceId: Schema.optional(MilestoneId),
+  limit: Schema.optional(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 1_000 }))),
+  filter: Schema.optional(MilestoneFilter),
+});
+export type MilestonesRecentInput = typeof MilestonesRecentInput.Type;
+
+export const MilestonesRecentResult = Schema.Struct({
+  events: Schema.Array(MilestoneEvent),
+  truncated: Schema.Boolean,
+});
+export type MilestonesRecentResult = typeof MilestonesRecentResult.Type;
+
+/** A live milestone. Cursor-based catch-up after a reconnect is `milestones.read`. */
+export const MilestonesSubscribeInput = Schema.Struct({
+  filter: Schema.optional(MilestoneFilter),
+});
+export type MilestonesSubscribeInput = typeof MilestonesSubscribeInput.Type;
+
 /** Whether `event` is one `filter` asks for. Each given list must contain the event's value. */
 export const milestoneMatches = (event: MilestoneEvent, filter: MilestoneFilter = {}): boolean =>
   (filter.includeSubagentChildren === true || !event.isSubagentChild) &&

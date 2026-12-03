@@ -9,7 +9,7 @@ import {
 } from "./circuitBreaker.ts";
 import { createSessionAffinityStore, evaluateCacheEconomicCost } from "./cacheEconomic.ts";
 import { createTruthBandit } from "./truthBandit.ts";
-import { scoreAndRoute, type RouterCandidate } from "./scorer.ts";
+import { inferModelFamily, scoreAndRoute, type RouterCandidate } from "./scorer.ts";
 
 const FIXED_NOW = 1_700_000_000_000;
 
@@ -359,5 +359,186 @@ describe("cacheEconomic & truthBandit & scorer", () => {
       deps: { pricing, circuitBreaker },
     });
     expect(fastDecision?.selected.id).toBe("cand-flash");
+  });
+
+  it("tracks per-role truth bandit arms independently while preserving legacy un-roled keys", () => {
+    const bandit = createTruthBandit();
+    const baseKey = {
+      repoKey: "the-subject",
+      language: "typescript",
+      taskKind: "coding",
+      providerModelKey: "anthropic:claude-sonnet-4-5",
+    };
+
+    bandit.recordOutcome(baseKey, "compile_pass", { nowMs: FIXED_NOW });
+    bandit.recordOutcome({ ...baseKey, role: "audit" }, "test_fail", { nowMs: FIXED_NOW + 10 });
+    bandit.recordOutcome({ ...baseKey, role: "research" }, "test_pass", { nowMs: FIXED_NOW + 20 });
+
+    expect(bandit.getStats(baseKey).passes).toBe(1);
+    expect(bandit.getStats(baseKey).failures).toBe(0);
+    expect(bandit.getStats({ ...baseKey, role: "   " }).passes).toBe(1);
+    expect(bandit.getStats({ ...baseKey, role: "audit" }).failures).toBe(1);
+    expect(bandit.getStats({ ...baseKey, role: "research" }).passes).toBe(1);
+
+    expect(bandit.listStats({ role: "audit" })).toHaveLength(1);
+    expect(bandit.listStats({ role: "research" })).toHaveLength(1);
+
+    const restored = createTruthBandit();
+    restored.importState(bandit.exportState());
+    expect(restored.getStats(baseKey).passes).toBe(1);
+    expect(restored.getStats({ ...baseKey, role: "audit" }).failures).toBe(1);
+  });
+
+  it("applies role-relative tier offsets, cross-family exclusion, and offload-first local preference", () => {
+    const pricing = createPricingCatalog();
+    const circuitBreaker = createCircuitBreakerRegistry();
+    const truthBandit = createTruthBandit();
+
+    const candidates: RouterCandidate[] = [
+      {
+        id: "cand-local",
+        providerId: "ollama",
+        modelId: "qwen2.5-coder:7b",
+        runtime: {
+          id: "ollama-local",
+          provider: "ollama",
+          modelId: "qwen2.5-coder:7b",
+          endpointUrl: "http://127.0.0.1:11434",
+          supportsStreaming: true,
+          contextWindow: 32_768,
+        },
+        latencyMs: 120,
+        capabilities: { coding: true, tools: true },
+      },
+      {
+        id: "cand-fast",
+        providerId: "gemini",
+        modelId: "gemini-2.5-flash",
+        runtime: {
+          id: "gemini-flash",
+          provider: "gemini",
+          modelId: "gemini-2.5-flash",
+          endpointUrl: "https://generativelanguage.googleapis.com",
+          supportsStreaming: true,
+          contextWindow: 1_048_576,
+          locality: "remote",
+        },
+        latencyMs: 140,
+        capabilities: { coding: true, tools: true, reasoning: true },
+      },
+      {
+        id: "cand-balanced",
+        providerId: "anthropic",
+        modelId: "claude-sonnet-4-5",
+        runtime: {
+          id: "anthropic-sonnet",
+          provider: "anthropic",
+          modelId: "claude-sonnet-4-5",
+          endpointUrl: "https://api.anthropic.com/v1",
+          supportsStreaming: true,
+          contextWindow: 200_000,
+          locality: "remote",
+        },
+        latencyMs: 280,
+        capabilities: { coding: true, tools: true, reasoning: true },
+      },
+      {
+        id: "cand-frontier-anthropic",
+        providerId: "anthropic",
+        modelId: "claude-opus-4-6",
+        runtime: {
+          id: "anthropic-opus",
+          provider: "anthropic",
+          modelId: "claude-opus-4-6",
+          endpointUrl: "https://api.anthropic.com/v1",
+          supportsStreaming: true,
+          contextWindow: 200_000,
+          locality: "remote",
+        },
+        latencyMs: 320,
+        capabilities: { coding: true, tools: true, reasoning: true },
+      },
+      {
+        id: "cand-frontier-openai",
+        providerId: "openai",
+        modelId: "gpt-5",
+        runtime: {
+          id: "openai-gpt5",
+          provider: "openai",
+          modelId: "gpt-5",
+          endpointUrl: "https://api.openai.com/v1",
+          supportsStreaming: true,
+          contextWindow: 400_000,
+          locality: "remote",
+        },
+        latencyMs: 300,
+        capabilities: { coding: true, tools: true, reasoning: true },
+      },
+    ];
+
+    expect(inferModelFamily("anthropic", "claude-opus-4-6")).toBe("anthropic");
+    expect(inferModelFamily("openai", "gpt-5")).toBe("openai");
+    expect(inferModelFamily("google", "gemini-2.5-flash")).toBe("gemini");
+
+    // Cross-family audit: parentTier balanced + audit (+1 -> frontier) while excluding anthropic/claude
+    const auditDecision = scoreAndRoute({
+      targetModel: "auto/coding",
+      candidates,
+      policy: { routingMode: "remote-only" },
+      context: {
+        role: "audit",
+        parentTier: "balanced",
+        excludeFamilies: ["claude"],
+        nowMs: FIXED_NOW,
+      },
+      deps: { pricing, circuitBreaker, truthBandit },
+    });
+    expect(auditDecision?.selected.id).toBe("cand-frontier-openai");
+    expect(auditDecision?.ranked.some((entry) => entry.candidate.providerId === "anthropic")).toBe(
+      false,
+    );
+
+    // Fail closed when all candidate families are excluded
+    const excludedAll = scoreAndRoute({
+      targetModel: "auto/coding",
+      candidates: candidates.filter((c) => c.providerId === "anthropic"),
+      context: { excludeFamilies: ["anthropic"], nowMs: FIXED_NOW },
+      deps: { pricing, circuitBreaker },
+    });
+    expect(excludedAll).toBeNull();
+
+    // Role-relative downshift: parentTier balanced + research (-1 -> fast) favors fast tier
+    const researchDecision = scoreAndRoute({
+      targetModel: "auto/coding",
+      candidates,
+      policy: { routingMode: "remote-only", roleTierOffsets: { research: -1 } },
+      context: { role: "research", parentTier: "balanced", nowMs: FIXED_NOW },
+      deps: { pricing, circuitBreaker, truthBandit },
+    });
+    expect(researchDecision?.selected.id).toBe("cand-fast");
+
+    // Offload-first prefers healthy local candidate when available
+    const offloadDecision = scoreAndRoute({
+      targetModel: "auto/coding",
+      candidates,
+      policy: { routingMode: "hybrid", offloadFirst: true },
+      context: { role: "implementation", nowMs: FIXED_NOW },
+      deps: { pricing, circuitBreaker, truthBandit },
+    });
+    expect(offloadDecision?.selected.id).toBe("cand-local");
+    expect(offloadDecision?.reason).toContain("offload-first local");
+
+    // When local circuit is open, offload-first falls back cleanly to remote
+    circuitBreaker.recordFailure("cand-local", { statusCode: 503, message: "down" }, FIXED_NOW);
+    circuitBreaker.recordFailure("cand-local", { statusCode: 503, message: "down" }, FIXED_NOW + 1);
+    circuitBreaker.recordFailure("cand-local", { statusCode: 503, message: "down" }, FIXED_NOW + 2);
+    const offloadFallback = scoreAndRoute({
+      targetModel: "auto/coding",
+      candidates,
+      policy: { routingMode: "hybrid", offloadFirst: true },
+      context: { role: "implementation", nowMs: FIXED_NOW + 10 },
+      deps: { pricing, circuitBreaker, truthBandit },
+    });
+    expect(offloadFallback?.selected.id).not.toBe("cand-local");
   });
 });

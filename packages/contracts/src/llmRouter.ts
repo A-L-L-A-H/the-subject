@@ -10,6 +10,8 @@ import { SignInUrl } from "./providerSetup.ts";
 
 const NonNegativeNumber = Schema.Number.check(Schema.isGreaterThanOrEqualTo(0));
 const UnitIntervalNumber = Schema.Number.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
+const LlmRouterRoleKey = TrimmedNonEmptyString.check(Schema.isMaxLength(64));
+const LlmRouterRoleTierDelta = Schema.Number.check(Schema.isBetween({ minimum: -4, maximum: 4 }));
 const LlmRouterIdentifier = TrimmedNonEmptyString.check(Schema.isMaxLength(128));
 const LlmRouterModelId = TrimmedNonEmptyString.check(Schema.isMaxLength(256));
 const LlmRouterHeaderKey = TrimmedNonEmptyString.check(Schema.isMaxLength(128));
@@ -167,6 +169,8 @@ export const LlmRouterAutoPolicy = Schema.Struct({
   reliabilityWeight: NonNegativeNumber,
   routingMode: LlmRouterRoutingMode,
   maxLatencyMs: Schema.optionalKey(PositiveInt),
+  roleTierOffsets: Schema.optionalKey(Schema.Record(LlmRouterRoleKey, LlmRouterRoleTierDelta)),
+  offloadFirst: Schema.optionalKey(Schema.Boolean),
 });
 export type LlmRouterAutoPolicy = typeof LlmRouterAutoPolicy.Type;
 
@@ -257,6 +261,7 @@ export const LlmRouterTruthBanditStats = Schema.Struct({
   repoKey: TrimmedNonEmptyString,
   language: TrimmedNonEmptyString,
   taskKind: TrimmedNonEmptyString,
+  role: Schema.optionalKey(LlmRouterRoleKey),
   providerModelKey: TrimmedNonEmptyString,
   alpha: Schema.Number.check(Schema.isGreaterThan(0)),
   beta: Schema.Number.check(Schema.isGreaterThan(0)),

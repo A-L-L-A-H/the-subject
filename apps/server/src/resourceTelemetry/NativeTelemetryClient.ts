@@ -217,7 +217,7 @@ export class NativeTelemetryClient extends Context.Service<
       Scope.Scope
     >;
   }
->()("subject/resourceTelemetry/NativeTelemetryClient") {}
+>()("thesubject/resourceTelemetry/NativeTelemetryClient") {}
 
 interface ClientState {
   readonly status: ResourceTelemetrySourceStatus;

@@ -7,8 +7,13 @@ import {
 } from "@thesubject/intelligence";
 import { evaluateCacheEconomicCost, type SessionAffinityStore } from "./cacheEconomic.ts";
 import type { CircuitBreakerRegistry } from "./circuitBreaker.ts";
-import type { ModelPricingEntry, PricingCatalog } from "./pricing.ts";
+import type { ModelPricingEntry, ModelTier, PricingCatalog } from "./pricing.ts";
 import type { TruthBandit } from "./truthBandit.ts";
+import {
+  DEFAULT_ROLE_TIER_OFFSETS,
+  type AgentRoutingRole,
+  type RoleRoutingPolicy,
+} from "../types.ts";
 
 export type AutoRouteProfile =
   | "auto/coding"
@@ -30,10 +35,13 @@ export interface RouterCandidate {
   readonly providerId: string;
   readonly modelId: string;
   readonly accountId?: string | undefined;
+  readonly family?: string | undefined;
   readonly runtime: LocalAiRuntimeContract;
   readonly latencyMs?: number | undefined;
   readonly capabilities?: RouterCandidateCapabilities | undefined;
 }
+
+export interface RouterAutoPolicy extends Partial<AiRoutingPolicy>, RoleRoutingPolicy {}
 
 export interface RouterScoreWeights {
   readonly cacheAffinityWeight: number;
@@ -48,6 +56,9 @@ export interface ScoreRouteContext {
   readonly repoKey?: string | undefined;
   readonly language?: string | undefined;
   readonly taskKind?: string | undefined;
+  readonly role?: AgentRoutingRole | undefined;
+  readonly parentTier?: ModelTier | number | undefined;
+  readonly excludeFamilies?: ReadonlyArray<string> | undefined;
   readonly estimatedInputTokens?: number | undefined;
   readonly estimatedOutputTokens?: number | undefined;
   readonly cachedPrefixTokens?: number | undefined;
@@ -84,7 +95,7 @@ export interface ScoredRouteDecision {
 export interface ScoreAndRouteInput {
   readonly targetModel: string;
   readonly candidates: ReadonlyArray<RouterCandidate>;
-  readonly policy?: Partial<AiRoutingPolicy> | undefined;
+  readonly policy?: RouterAutoPolicy | undefined;
   readonly weights?: Partial<RouterScoreWeights> | undefined;
   readonly context?: ScoreRouteContext | undefined;
   readonly deps: {
@@ -172,6 +183,64 @@ function getProfileWeights(
   return { ...base, ...overrides };
 }
 
+const MODEL_FAMILY_ALIASES: Readonly<Record<string, string>> = {
+  claude: "anthropic",
+  anthropic: "anthropic",
+  google: "gemini",
+  gemini: "gemini",
+  gpt: "openai",
+  openai: "openai",
+  codex: "openai",
+  grok: "xai",
+  xai: "xai",
+};
+
+function normalizeFamilyName(family: string): string {
+  const normalized = family.trim().toLowerCase();
+  return MODEL_FAMILY_ALIASES[normalized] ?? normalized;
+}
+
+export function inferModelFamily(providerId: string, modelId: string): string {
+  const m = modelId.toLowerCase();
+  const p = providerId.toLowerCase();
+  if (m.includes("claude") || p.includes("anthropic")) return "anthropic";
+  if (m.includes("gemini") || p.includes("gemini") || p.includes("google")) return "gemini";
+  if (
+    m.startsWith("gpt-") ||
+    m.startsWith("o1") ||
+    m.startsWith("o3") ||
+    m.startsWith("o4") ||
+    m.includes("codex") ||
+    p.includes("openai")
+  ) {
+    return "openai";
+  }
+  if (m.includes("qwen")) return "qwen";
+  if (m.includes("llama")) return "llama";
+  if (m.includes("deepseek")) return "deepseek";
+  if (m.includes("mistral") || m.includes("codestral")) return "mistral";
+  if (m.includes("grok") || p.includes("xai")) return "xai";
+  return normalizeFamilyName(p);
+}
+
+function tierToRank(tier: ModelTier | number | undefined): number {
+  if (typeof tier === "number") {
+    return Math.max(0, Math.min(3, Math.round(tier)));
+  }
+  if (tier === "local") return 0;
+  if (tier === "fast") return 1;
+  if (tier === "balanced") return 2;
+  if (tier === "frontier") return 3;
+  return 2;
+}
+
+function profileBaseTierRank(profile: AutoRouteProfile | "explicit"): number {
+  if (profile === "auto/best" || profile === "auto/reasoning") return 3;
+  if (profile === "auto/fast") return 1;
+  if (profile === "auto/cheap" || profile === "auto/local") return 0;
+  return 2;
+}
+
 function fallbackPricing(candidate: RouterCandidate, isLocal: boolean): ModelPricingEntry {
   return {
     modelPattern: candidate.modelId,
@@ -198,6 +267,12 @@ export function scoreAndRoute(input: ScoreAndRouteInput): ScoredRouteDecision | 
   const estimatedOutputTokens = input.context?.estimatedOutputTokens ?? 512;
   const cachedPrefixTokens = input.context?.cachedPrefixTokens ?? 0;
 
+  const excludedFamilies = new Set(
+    (input.context?.excludeFamilies ?? [])
+      .map((f) => normalizeFamilyName(f))
+      .filter((f) => f.length > 0),
+  );
+
   const eligible: RouterCandidate[] = [];
   for (const candidate of input.candidates) {
     if (
@@ -206,6 +281,16 @@ export function scoreAndRoute(input: ScoreAndRouteInput): ScoredRouteDecision | 
       candidate.id !== input.targetModel
     ) {
       continue;
+    }
+
+    if (excludedFamilies.size > 0) {
+      const candidateFamily = candidate.family
+        ? normalizeFamilyName(candidate.family)
+        : inferModelFamily(candidate.providerId, candidate.modelId);
+      const providerFamily = normalizeFamilyName(candidate.providerId);
+      if (excludedFamilies.has(candidateFamily) || excludedFamilies.has(providerFamily)) {
+        continue;
+      }
     }
 
     const local = isLocalRuntime(candidate.runtime);
@@ -248,6 +333,30 @@ export function scoreAndRoute(input: ScoreAndRouteInput): ScoredRouteDecision | 
       ? input.deps.cacheAffinity.getPin(input.context.sessionId, nowMs)
       : undefined;
 
+  const role = input.context?.role?.trim();
+  const hasRoleTiering = Boolean(role) || input.context?.parentTier !== undefined;
+  const roleOffset = role
+    ? (policy?.roleTierOffsets?.[role] ?? DEFAULT_ROLE_TIER_OFFSETS[role] ?? 0)
+    : 0;
+  const baseTierRank =
+    input.context?.parentTier !== undefined
+      ? tierToRank(input.context.parentTier)
+      : profileBaseTierRank(profile);
+  const targetTierRank = Math.max(0, Math.min(3, Math.round(baseTierRank + roleOffset)));
+
+  const hasHealthyLocal = eligible.some((candidate) => {
+    if (!isLocalRuntime(candidate.runtime)) return false;
+    const accountKey = candidate.accountId ?? candidate.id;
+    const circuit = input.deps.circuitBreaker.getState(accountKey, nowMs);
+    return circuit.state !== "open" && circuit.ewmaSuccessRate >= 0.5;
+  });
+  const offloadFirstActive =
+    policy?.offloadFirst === true &&
+    hasHealthyLocal &&
+    profile !== "auto/best" &&
+    profile !== "auto/reasoning" &&
+    roleOffset <= 0;
+
   const evaluations = eligible.map((candidate) => {
     const local = isLocalRuntime(candidate.runtime);
     const accountKey = candidate.accountId ?? candidate.id;
@@ -272,6 +381,7 @@ export function scoreAndRoute(input: ScoreAndRouteInput): ScoredRouteDecision | 
             language: input.context?.language ?? "typescript",
             taskKind: input.context?.taskKind ?? "coding",
             providerModelKey: `${candidate.providerId}:${candidate.modelId}`,
+            ...(role ? { role } : {}),
           },
           {
             mode: input.context?.banditMode ?? "mean",
@@ -298,6 +408,17 @@ export function scoreAndRoute(input: ScoreAndRouteInput): ScoredRouteDecision | 
     }
     if (policy?.preferLocal && local && profile !== "auto/best" && profile !== "auto/reasoning") {
       tierBonus += 0.08;
+    }
+    if (hasRoleTiering) {
+      const candidateTierRank = tierToRank(pricing.tier ?? (local ? "local" : "balanced"));
+      const distance = Math.abs(candidateTierRank - targetTierRank);
+      if (distance === 0) tierBonus += 0.22;
+      else if (distance === 1) tierBonus += 0.08;
+      else if (distance === 2) tierBonus -= 0.08;
+      else tierBonus -= 0.18;
+    }
+    if (offloadFirstActive && local && circuit.state !== "open" && circuit.ewmaSuccessRate >= 0.5) {
+      tierBonus += 0.45;
     }
 
     return {
@@ -381,6 +502,8 @@ export function scoreAndRoute(input: ScoreAndRouteInput): ScoredRouteDecision | 
 
   if (airgapped) {
     reason = `${reason} (airgapped loopback enforced)`;
+  } else if (offloadFirstActive && selectedEntry.isLocal) {
+    reason = `${reason} (offload-first local)`;
   }
 
   return {

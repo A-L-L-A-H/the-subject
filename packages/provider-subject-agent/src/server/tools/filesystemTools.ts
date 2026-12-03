@@ -17,7 +17,7 @@ const DEFAULT_MAX_READ_LINES = 400;
 const MAX_READ_BYTES = 256 * 1024;
 const MAX_DIFF_PREVIEW_LINES = 120;
 
-const IGNORED_DIRS = new Set([".git", "node_modules", ".t3", ".thesubject", "dist"]);
+const IGNORED_DIRS = new Set([".git", "node_modules", ".subject", ".thesubject", "dist"]);
 
 function detectPreflightLanguage(filePath: string): "json" | "ts" | "tsx" | "js" | "jsx" | "text" {
   const lower = filePath.toLowerCase();

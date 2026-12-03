@@ -26,4 +26,4 @@ export interface ProviderInstanceRegistryMutatorShape {
 export class ProviderInstanceRegistryMutator extends Context.Service<
   ProviderInstanceRegistryMutator,
   ProviderInstanceRegistryMutatorShape
->()("subject/provider/ProviderInstanceRegistryMutator") {}
+>()("thesubject/provider/ProviderInstanceRegistryMutator") {}

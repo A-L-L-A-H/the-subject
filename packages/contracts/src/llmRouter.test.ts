@@ -41,6 +41,7 @@ const decodeAccount = Schema.decodeUnknownSync(LlmRouterAccountMetadata);
 const decodeAccountExit = Schema.decodeUnknownExit(LlmRouterAccountMetadata);
 const decodeCombo = Schema.decodeUnknownSync(LlmRouterCombo);
 const decodeAutoPolicy = Schema.decodeUnknownSync(LlmRouterAutoPolicy);
+const decodeAutoPolicyExit = Schema.decodeUnknownExit(LlmRouterAutoPolicy);
 const decodeGuardrails = Schema.decodeUnknownSync(LlmRouterGuardrailConfig);
 const decodeCache = Schema.decodeUnknownSync(LlmRouterCacheConfig);
 const decodeCompression = Schema.decodeUnknownSync(LlmRouterCompressionConfig);
@@ -152,6 +153,36 @@ describe("llmRouter contracts", () => {
       maxLatencyMs: 15_000,
     });
     expect(autoPolicy.routingMode).toBe("local-first");
+    expect(autoPolicy.offloadFirst).toBeUndefined();
+    expect(autoPolicy.roleTierOffsets).toBeUndefined();
+
+    const tieredAutoPolicy = decodeAutoPolicy({
+      cacheAffinityWeight: 0.25,
+      truthBanditWeight: 0.35,
+      latencyWeight: 0.15,
+      costWeight: 0.15,
+      reliabilityWeight: 0.1,
+      routingMode: "hybrid",
+      roleTierOffsets: {
+        research: -1,
+        implementation: 0,
+        review: 1,
+        audit: 2,
+        design: 1,
+        test: -1,
+      },
+      offloadFirst: true,
+    });
+    expect(tieredAutoPolicy.offloadFirst).toBe(true);
+    expect(tieredAutoPolicy.roleTierOffsets?.audit).toBe(2);
+    expect(
+      Exit.isFailure(
+        decodeAutoPolicyExit({
+          ...tieredAutoPolicy,
+          roleTierOffsets: { audit: 9 },
+        }),
+      ),
+    ).toBe(true);
 
     const guardrails = decodeGuardrails({
       secretMaskingMode: "redact",
@@ -253,6 +284,13 @@ describe("llmRouter contracts", () => {
       lastUpdatedAt: "2026-12-02T00:00:00.000Z",
     });
     expect(bandit.totalObservations).toBe(7);
+    expect(bandit.role).toBeUndefined();
+
+    const roleBandit = decodeTruthBanditStats({
+      ...bandit,
+      role: "audit",
+    });
+    expect(roleBandit.role).toBe("audit");
 
     const metrics = decodeMetricsSummary({
       windowStart: "2026-12-02T00:00:00.000Z",

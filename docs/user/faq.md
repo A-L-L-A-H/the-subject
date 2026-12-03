@@ -39,7 +39,7 @@ Your agents run wherever the The Subject server runs (desktop, server, or VPS). 
 
 ## How do I use The Subject on my phone?
 
-Install the [iOS](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Android](https://play.google.com/store/apps/details?id=com.thesubject.thesubject) app and connect it to your computer with The Subject Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
+Install the [iOS](https://apps.apple.com/us/app/subject-code-remote-claude-more/id6787819824) or [Android](https://play.google.com/store/apps/details?id=com.thesubject.thesubject) app and connect it to your computer with The Subject Connect or a pairing link. The phone is a remote control—your host computer runs the agents and must stay on. See [Mobile app](./install.md#mobile-app) and [Remote access](./remote-access.md).
 
 ## Why does The Subject Connect keep disconnecting?
 

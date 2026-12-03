@@ -2,9 +2,9 @@
 import type { LocalAiRuntimeContract, RuntimeHealthStatus } from "./contracts.ts";
 import { isLoopbackEndpoint } from "./router.ts";
 
-export const LOCAL_AI_MIN_TIMEOUT_MS = 100 as const;
-export const LOCAL_AI_MAX_TIMEOUT_MS = 120_000 as const;
-export const LOCAL_AI_DEFAULT_TIMEOUT_MS = 15_000 as const;
+const LOCAL_AI_MIN_TIMEOUT_MS = 100 as const;
+const LOCAL_AI_MAX_TIMEOUT_MS = 120_000 as const;
+const LOCAL_AI_DEFAULT_TIMEOUT_MS = 15_000 as const;
 
 export interface LoopbackLocalAiRuntimeConfig {
   readonly id: string;

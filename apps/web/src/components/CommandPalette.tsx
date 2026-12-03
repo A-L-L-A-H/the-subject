@@ -81,6 +81,7 @@ import {
   RouteIcon,
   SettingsIcon,
   MonitorIcon,
+  NetworkIcon,
   PinIcon,
   PinOffIcon,
   PlugIcon,
@@ -1866,6 +1867,26 @@ function OpenCommandPaletteDialog(props: {
 
   actionItems.push({
     kind: "action",
+    value: "action:swarm",
+    searchTerms: [
+      "swarm",
+      "swarms",
+      "agents",
+      "workers",
+      "waves",
+      "offload",
+      "telemetry",
+      "router",
+    ],
+    title: gt("Open swarm dashboard"),
+    icon: <NetworkIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/swarm" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
     value: "action:usage",
     searchTerms: ["usage", "use", "tokens", "cost", "spend", "limits", "stats", "analytics"],
     title: gt("Open usage"),
@@ -1983,7 +2004,7 @@ function OpenCommandPaletteDialog(props: {
         "grouping",
         "checkout",
         "remove",
-        "t3.json",
+        "subject.json",
       ],
       title: gt("Project settings"),
       description: contextualProjectGroup.displayName,

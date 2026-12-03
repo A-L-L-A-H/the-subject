@@ -3,7 +3,7 @@
 The Subject can add MCP servers to the agent sessions on an environment and hide skills from its
 agents. There's no settings page for this yet. Ask an agent to add a server: it asks you for any key
 in a private card, and The Subject keeps the key in its secret store, never in settings.json. You can also edit
-the environment's `<t3-home>/userdata/settings.json` (`~/.t3/userdata/settings.json` by default)
+the environment's `<t3-home>/userdata/settings.json` (`~/.subject/userdata/settings.json` by default)
 yourself. The Subject reads the file as soon as it's saved. Agent sessions get the change when they
 next start.
 
@@ -39,8 +39,8 @@ line as it is to keep the key. Keys are stored under the server's name, so after
 ask an agent to set its keys again. The Subject never changes a value you write: a key typed into the
 file stays there in plain text and reaches the server as written.
 
-Set `"enabled": false` on a server to switch it off without removing it. The names `t3-code` and
-`t3-code-direct` are taken by The Subject's own servers.
+Set `"enabled": false` on a server to switch it off without removing it. The names `subject-code` and
+`subject-code-direct` are taken by The Subject's own servers.
 
 These servers come on top of the ones each agent loads from its own config, which The Subject never
 edits. Claude, Codex, Cursor, OpenCode and the ACP agents (such as Grok, Kiro and Antigravity) get

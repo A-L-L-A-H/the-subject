@@ -15,6 +15,7 @@ export interface TruthBanditKey {
   readonly language: string;
   readonly taskKind: string;
   readonly providerModelKey: string;
+  readonly role?: string | undefined;
 }
 
 export interface TruthArmStats {
@@ -75,8 +76,41 @@ const SIGNAL_REWARD: Record<
   user_reject: { reward: 0, defaultWeight: 1.25 },
 };
 
+function normalizeKey(key: TruthBanditKey): TruthBanditKey {
+  const role = key.role?.trim();
+  return role
+    ? {
+        repoKey: key.repoKey,
+        language: key.language,
+        taskKind: key.taskKind,
+        providerModelKey: key.providerModelKey,
+        role,
+      }
+    : {
+        repoKey: key.repoKey,
+        language: key.language,
+        taskKind: key.taskKind,
+        providerModelKey: key.providerModelKey,
+      };
+}
+
 function serializeKey(key: TruthBanditKey): string {
-  return JSON.stringify([key.repoKey, key.language, key.taskKind, key.providerModelKey]);
+  const normalized = normalizeKey(key);
+  if (normalized.role !== undefined) {
+    return JSON.stringify([
+      normalized.repoKey,
+      normalized.language,
+      normalized.taskKind,
+      normalized.providerModelKey,
+      normalized.role,
+    ]);
+  }
+  return JSON.stringify([
+    normalized.repoKey,
+    normalized.language,
+    normalized.taskKind,
+    normalized.providerModelKey,
+  ]);
 }
 
 function sampleStandardNormal(random: () => number): number {
@@ -157,11 +191,13 @@ export function createTruthBandit(options?: TruthBanditOptions): TruthBandit {
         reverts: existing.reverts + (signal === "revert" ? 1 : 0),
         lastUpdatedAtMs: nowMs,
       };
-      arms.set(id, { key: { ...key }, stats: next });
+      const normalized = normalizeKey(key);
+      arms.set(id, { key: normalized, stats: next });
       return next;
     },
     getStats,
     listStats(filter) {
+      const normalizedFilterRole = filter?.role?.trim();
       const out: TruthArmEntry[] = [];
       for (const entry of arms.values()) {
         if (filter?.repoKey !== undefined && entry.key.repoKey !== filter.repoKey) continue;
@@ -171,6 +207,9 @@ export function createTruthBandit(options?: TruthBanditOptions): TruthBandit {
           filter?.providerModelKey !== undefined &&
           entry.key.providerModelKey !== filter.providerModelKey
         ) {
+          continue;
+        }
+        if (filter?.role !== undefined && entry.key.role !== (normalizedFilterRole || undefined)) {
           continue;
         }
         out.push({ key: { ...entry.key }, stats: { ...entry.stats } });
@@ -206,8 +245,9 @@ export function createTruthBandit(options?: TruthBanditOptions): TruthBandit {
     importState(entries) {
       arms.clear();
       for (const entry of entries) {
-        arms.set(serializeKey(entry.key), {
-          key: { ...entry.key },
+        const normalized = normalizeKey(entry.key);
+        arms.set(serializeKey(normalized), {
+          key: normalized,
           stats: { ...entry.stats },
         });
       }

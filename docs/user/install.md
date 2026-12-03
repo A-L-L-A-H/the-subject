@@ -50,7 +50,7 @@ Download from [GitHub Releases](https://github.com/A-L-L-A-H/the-subject/release
 
 | Platform                | Command                                                              |
 | ----------------------- | -------------------------------------------------------------------- |
-| macOS                   | `brew install --cask t3-code`                                        |
+| macOS                   | `brew install --cask subject-code`                                   |
 | Windows                 | `winget install T3Tools.T3Code` or `scoop install extras/thesubject` |
 | Debian / Ubuntu         | `sudo apt install ./T3-Code-*.deb`                                   |
 | Arch Linux              | `yay -S thesubject-bin` (or `yay -S thesubject-nightly-bin`)         |
@@ -71,7 +71,7 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Install from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.thesubject.thesubject) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
+Install from the [App Store](https://apps.apple.com/us/app/subject-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.thesubject.thesubject) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
 
 - Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/A-L-L-A-H/the-subject/releases?q=android-beta-).
 - If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.

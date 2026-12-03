@@ -238,7 +238,7 @@ export class McpOAuth extends Context.Service<
       readonly token: AuthMcpTokenRequest;
     }) => Effect.Effect<AuthMcpTokenResult, AuthMcpTokenError>;
   }
->()("subject/auth/McpOAuth") {}
+>()("thesubject/auth/McpOAuth") {}
 
 const redirectWith = (
   redirectUri: string,

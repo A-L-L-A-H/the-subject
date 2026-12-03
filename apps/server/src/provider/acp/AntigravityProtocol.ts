@@ -4,7 +4,7 @@ import type {
   UserInputQuestion,
 } from "@thesubject/contracts";
 import { isWorkspaceImagePreviewPath } from "@thesubject/shared/filePreview";
-import { resolveT3McpToolId } from "@thesubject/shared/t3McpToolPresentation";
+import { resolveSubjectMcpToolId } from "@thesubject/shared/subjectMcpToolPresentation";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
@@ -541,7 +541,7 @@ function withoutT3McpToolSummary(
     });
     if (
       identity === undefined ||
-      resolveT3McpToolId(`${identity.server}.${identity.tool}`) === null
+      resolveSubjectMcpToolId(`${identity.server}.${identity.tool}`) === null
     ) {
       return rawInput;
     }

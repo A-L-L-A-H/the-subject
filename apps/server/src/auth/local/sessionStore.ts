@@ -1,3 +1,4 @@
+// @effect-diagnostics nodeBuiltinImport:off -- Password scrypt and timingSafeEqual are Node crypto boundaries.
 import * as NodeCrypto from "node:crypto";
 import * as NodeUtil from "node:util";
 

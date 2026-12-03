@@ -169,6 +169,13 @@ export const OrchestratorMcpTerminalDelegatedTaskStatus = Schema.Literals([
 export type OrchestratorMcpTerminalDelegatedTaskStatus =
   typeof OrchestratorMcpTerminalDelegatedTaskStatus.Type;
 
+export const OrchestratorMcpReviewLoop = Schema.Struct({
+  maxRounds: Schema.optional(PositiveInt),
+  crossFamilyAudit: Schema.optional(Schema.Boolean),
+  blastRadiusTriage: Schema.optional(Schema.Boolean),
+});
+export type OrchestratorMcpReviewLoop = typeof OrchestratorMcpReviewLoop.Type;
+
 export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
   task: OrchestratorMcpPrompt,
   // Some providers send the whole target object as JSON text.
@@ -200,6 +207,41 @@ export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
     }),
   ),
   interactionMode: Schema.optional(OrchestratorMcpInteractionMode),
+  tierDelta: Schema.optional(
+    Schema.Finite.annotate({
+      description: "Relative model tier adjustment for the delegated task (e.g. -1, 0, +1).",
+    }),
+  ),
+  ownerFiles: Schema.optional(
+    Schema.Array(TrimmedNonEmptyString).annotate({
+      description: "Strict write-ownership file paths or globs allowed for this task.",
+    }),
+  ),
+  readOnly: Schema.optional(
+    Schema.Boolean.annotate({
+      description: "When true, the delegated task must not modify files.",
+    }),
+  ),
+  reviewLoop: Schema.optional(
+    OrchestratorMcpReviewLoop.annotate({
+      description: "Optional adversarial review loop configuration for the delegated task.",
+    }),
+  ),
+  wave: Schema.optional(
+    Schema.String.annotate({
+      description: "Optional swarm execution wave identifier for the delegated task (e.g. W1, W2).",
+    }),
+  ),
+  modelTier: Schema.optional(
+    Schema.String.annotate({
+      description: "Optional model tier label recorded for swarm assignment provenance.",
+    }),
+  ),
+  brief: Schema.optional(
+    Schema.String.annotate({
+      description: "Optional concise task brief persisted for swarm dashboard display.",
+    }),
+  ),
 });
 export type OrchestratorMcpDelegateTaskInput = typeof OrchestratorMcpDelegateTaskInput.Type;
 
@@ -555,6 +597,12 @@ export const OrchestratorMcpThreadSendInput = Schema.Struct({
   environmentId: OrchestratorMcpEnvironmentTarget,
   threadId: ThreadId,
   message: OrchestratorMcpPrompt,
+  // Some providers send the whole target object as JSON text.
+  target: Schema.optional(
+    Schema.Union([OrchestratorMcpTarget, Schema.fromJsonString(OrchestratorMcpTarget)]).annotate({
+      description: "Override the thread's provider/model target for mid-flight gear-shifting.",
+    }),
+  ),
   mode: Schema.optional(Schema.Literals(["auto", "queue", "steer", "restart"])),
   freshContext: Schema.optional(
     Schema.Boolean.annotate({
@@ -565,7 +613,7 @@ export const OrchestratorMcpThreadSendInput = Schema.Struct({
   outputSchema: Schema.optional(
     Schema.Record(Schema.String, Schema.Json).annotate({
       description:
-        "JSON Schema for a result the turn must return as data, read back as `output` from `t3_thread_wait`. Never steers.",
+        "JSON Schema for a result the turn must return as data, read back as `output` from `subject_thread_wait`. Never steers.",
     }),
   ),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
@@ -706,7 +754,7 @@ export const OrchestratorMcpThreadImportInput = Schema.Struct({
   worktreePath: Schema.optional(TrimmedNonEmptyString),
   branch: Schema.optional(TrimmedNonEmptyString),
   /**
-   * The thread's git work, uploaded with t3_attachment_prepare_upload: a
+   * The thread's git work, uploaded with subject_attachment_prepare_upload: a
    * bundle of its branch and working tree. It lands in a new worktree here,
    * which the thread then works in; worktreePath must then be omitted.
    */
@@ -1030,7 +1078,7 @@ export const OrchestratorMcpEnvironmentLinkResult = Schema.Union([
   Schema.Struct({
     status: Schema.Literal("linked"),
     environmentId: EnvironmentId.annotate({
-      description: "Pass it as environmentId to act there; t3_environment_links lists it.",
+      description: "Pass it as environmentId to act there; subject_environment_links lists it.",
     }),
     label: Schema.String,
     access: AuthMcpClientAccess.annotate({ description: "The access the user chose." }),
@@ -1052,7 +1100,7 @@ export type OrchestratorMcpEnvironmentLinkResult = typeof OrchestratorMcpEnviron
 
 export const OrchestratorMcpEnvironmentUnlinkInput = Schema.Struct({
   environmentId: EnvironmentId.annotate({
-    description: "The linked environment to forget, from t3_environment_links.",
+    description: "The linked environment to forget, from subject_environment_links.",
   }),
 });
 export type OrchestratorMcpEnvironmentUnlinkInput =

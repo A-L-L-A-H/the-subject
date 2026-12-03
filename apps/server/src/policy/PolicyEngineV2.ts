@@ -96,7 +96,10 @@ const make = Effect.gen(function* () {
         ? path.join(input.workspaceRoot, ".thesubject", "policy.json")
         : undefined);
 
-    if (repoPolicyPath !== undefined && (yield* fs.exists(repoPolicyPath))) {
+    const repoPolicyExists =
+      repoPolicyPath !== undefined &&
+      (yield* fs.exists(repoPolicyPath).pipe(Effect.orElseSucceed(() => false)));
+    if (repoPolicyPath !== undefined && repoPolicyExists) {
       const parsedRepo = yield* fs
         .readFileString(repoPolicyPath)
         .pipe(Effect.flatMap(decodeRepoPolicyJson), Effect.result);

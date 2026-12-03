@@ -43,6 +43,31 @@ import {
   ChatGptHandoffInput,
   ChatGptHandoffState,
 } from "./providerSetup.ts";
+import {
+  KnowledgeDocumentInput,
+  KnowledgeIndexRequestError,
+  KnowledgeIndexStats,
+  KnowledgeProvenanceQuery,
+  KnowledgeSearchQuery,
+  KnowledgeSearchResult,
+  KnowledgeUpsertResult,
+  ProvenanceRef,
+} from "./knowledgeIndex.ts";
+import {
+  MilestoneEvent,
+  MilestonesReadInput,
+  MilestonesReadResult,
+  MilestonesRecentInput,
+  MilestonesRecentResult,
+  MilestonesSubscribeInput,
+} from "./milestones.ts";
+import {
+  ProvenanceByThreadInput,
+  ProvenanceCommitQueryResult,
+  ProvenanceLineageEntry,
+  ProvenanceRecordInput,
+  ProvenanceRequestError,
+} from "./provenance.ts";
 import * as Schema from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
@@ -540,6 +565,12 @@ import {
   LlmRouterVirtualKeyCreateResult,
   LlmRouterVirtualKeyMetadata,
 } from "./llmRouter.ts";
+import {
+  SwarmGetStateInput,
+  SwarmGetStateResult,
+  SwarmReorderWorkerInput,
+  SwarmReorderWorkerResult,
+} from "./swarm.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -826,6 +857,23 @@ export const WS_METHODS = {
   llmRouterCreateVirtualKey: "llmRouter.createVirtualKey",
   llmRouterUpdateVirtualKey: "llmRouter.updateVirtualKey",
   llmRouterRevokeVirtualKey: "llmRouter.revokeVirtualKey",
+
+  swarmGetState: "swarm.getState",
+  swarmReorderWorker: "swarm.reorderWorker",
+
+  knowledgeUpsertDocument: "knowledge.upsertDocument",
+  knowledgeSearch: "knowledge.search",
+  knowledgeRemoveDocument: "knowledge.removeDocument",
+  knowledgeGetProvenance: "knowledge.getProvenance",
+  knowledgeStats: "knowledge.stats",
+
+  provenanceRecordLineage: "provenance.recordLineage",
+  provenanceQueryByCommitSha: "provenance.queryByCommitSha",
+  provenanceQueryByThread: "provenance.queryByThread",
+
+  milestonesRead: "milestones.read",
+  milestonesRecent: "milestones.recent",
+  milestonesSubscribe: "milestones.subscribe",
 } as const;
 
 const WsServerUpsertKeybindingRpc = Rpc.make(WS_METHODS.serverUpsertKeybinding, {
@@ -2752,6 +2800,85 @@ const WsLlmRouterRevokeVirtualKeyRpc = Rpc.make(WS_METHODS.llmRouterRevokeVirtua
   error: LlmRouterRpcError,
 });
 
+const WsSwarmGetStateRpc = Rpc.make(WS_METHODS.swarmGetState, {
+  payload: SwarmGetStateInput,
+  success: SwarmGetStateResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSwarmReorderWorkerRpc = Rpc.make(WS_METHODS.swarmReorderWorker, {
+  payload: SwarmReorderWorkerInput,
+  success: SwarmReorderWorkerResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsKnowledgeUpsertDocumentRpc = Rpc.make(WS_METHODS.knowledgeUpsertDocument, {
+  payload: KnowledgeDocumentInput,
+  success: KnowledgeUpsertResult,
+  error: KnowledgeIndexRequestError,
+});
+
+const WsKnowledgeSearchRpc = Rpc.make(WS_METHODS.knowledgeSearch, {
+  payload: KnowledgeSearchQuery,
+  success: KnowledgeSearchResult,
+  error: KnowledgeIndexRequestError,
+});
+
+const WsKnowledgeRemoveDocumentRpc = Rpc.make(WS_METHODS.knowledgeRemoveDocument, {
+  payload: KnowledgeProvenanceQuery,
+  success: Schema.Boolean,
+  error: KnowledgeIndexRequestError,
+});
+
+const WsKnowledgeGetProvenanceRpc = Rpc.make(WS_METHODS.knowledgeGetProvenance, {
+  payload: KnowledgeProvenanceQuery,
+  success: Schema.NullOr(ProvenanceRef),
+  error: KnowledgeIndexRequestError,
+});
+
+const WsKnowledgeStatsRpc = Rpc.make(WS_METHODS.knowledgeStats, {
+  payload: Schema.Struct({ projectId: ProjectId }),
+  success: KnowledgeIndexStats,
+  error: KnowledgeIndexRequestError,
+});
+
+const WsProvenanceRecordLineageRpc = Rpc.make(WS_METHODS.provenanceRecordLineage, {
+  payload: ProvenanceRecordInput,
+  success: ProvenanceLineageEntry,
+  error: ProvenanceRequestError,
+});
+
+const WsProvenanceQueryByCommitShaRpc = Rpc.make(WS_METHODS.provenanceQueryByCommitSha, {
+  payload: Schema.Struct({ commitSha: TrimmedNonEmptyString }),
+  success: ProvenanceCommitQueryResult,
+  error: ProvenanceRequestError,
+});
+
+const WsProvenanceQueryByThreadRpc = Rpc.make(WS_METHODS.provenanceQueryByThread, {
+  payload: ProvenanceByThreadInput,
+  success: Schema.Array(ProvenanceLineageEntry),
+  error: ProvenanceRequestError,
+});
+
+const WsMilestonesReadRpc = Rpc.make(WS_METHODS.milestonesRead, {
+  payload: MilestonesReadInput,
+  success: MilestonesReadResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsMilestonesRecentRpc = Rpc.make(WS_METHODS.milestonesRecent, {
+  payload: MilestonesRecentInput,
+  success: MilestonesRecentResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsMilestonesSubscribeRpc = Rpc.make(WS_METHODS.milestonesSubscribe, {
+  payload: MilestonesSubscribeInput,
+  success: MilestoneEvent,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
 export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthorization>()(
   "t3/contracts/RpcScopeAuthorization",
   { error: EnvironmentAuthorizationError },
@@ -3045,4 +3172,17 @@ export const WsRpcGroup = RpcGroup.make(
   WsLlmRouterCreateVirtualKeyRpc,
   WsLlmRouterUpdateVirtualKeyRpc,
   WsLlmRouterRevokeVirtualKeyRpc,
+  WsSwarmGetStateRpc,
+  WsSwarmReorderWorkerRpc,
+  WsMilestonesReadRpc,
+  WsMilestonesRecentRpc,
+  WsMilestonesSubscribeRpc,
+  WsKnowledgeUpsertDocumentRpc,
+  WsKnowledgeSearchRpc,
+  WsKnowledgeRemoveDocumentRpc,
+  WsKnowledgeGetProvenanceRpc,
+  WsKnowledgeStatsRpc,
+  WsProvenanceRecordLineageRpc,
+  WsProvenanceQueryByCommitShaRpc,
+  WsProvenanceQueryByThreadRpc,
 ).middleware(RpcScopeAuthorization);

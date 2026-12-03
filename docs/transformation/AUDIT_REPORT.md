@@ -49,9 +49,9 @@ The monorepo runs on **Bun `1.4.5` LTS** (`packageManager: "bun@1.4.5"` in [pack
 
 1. **31 Files with `TODO`/`FIXME`:** Distributed across `apps/` and `packages/` (requires triage per module during P2–P3).
 2. **Legacy Identifier Naming Left for Compatibility or Pending Rename:**
-   - `t3code:*` `localStorage` / IndexedDB keys across `apps/web/src/` (kept deliberately so existing sessions/drafts do not wipe, needs formal migration shim).
+   - `subjectcode:*` `localStorage` / IndexedDB keys across `apps/web/src/` (kept deliberately so existing sessions/drafts do not wipe, needs formal migration shim).
    - File asset names `assets/prod/t3-black-*.{ico,png}` referenced by [scripts/lib/brand-assets.ts](../../scripts/lib/brand-assets.ts) (content updated to Zine Riot, filenames still prefixed `t3-black-*`).
-   - Git internal branch config keys `t3-merge-base` and config filename `t3.json` / `.t3code/vcs.json` documented in [docs/user/t3-json.md](../user/t3-json.md).
+   - Git internal branch config keys `t3-merge-base` and config filename `subject.json` / `.subjectcode/vcs.json` documented in [docs/user/t3-json.md](../user/t3-json.md).
 3. **Server Typecheck Lint Debt:** `apps/server` passes runtime compilation and bundling (`vp pack`), while `effect-tsgo` flags pre-existing style suggestions (`TS377141` missing brands, `TS377049` legacy deterministic context keys) excluded from `check.yml`'s Core+Web typecheck gate.
 4. **Partial Surface Adoption of `@thesubject/design-ui`:** `packages/design-tokens` and `packages/design-ui` are built and tested, yet many legacy route views in `apps/web/src/components/` still rely on generic shadcn/Tailwind defaults rather than cohesive Zine Riot / Tactical HUD editorial primitives.
 5. **Pre-Existing Stale Tests in `scripts/build-desktop-artifact.test.ts`:** 4 tests still expect `.github/workflows/desktop-macos-preview-publish.yml` (removed in workflow consolidation `becc9fe5`) and `T3CODE_CLERK_*` macOS passkey env vars.
@@ -67,4 +67,4 @@ The monorepo runs on **Bun `1.4.5` LTS** (`packageManager: "bun@1.4.5"` in [pack
 | Multi-provider support (Codex, Claude, Cursor, OpenCode, Antigravity, Kiro, Pi, Grok, Muse, fx, ACP) | **Preserve**                       | Core moat — "bring your own subscription" across 10+ harnesses                            |
 | Parallel Git Worktrees + Turn Diffs + Built-in Preview Browser                                       | **Preserve & Elevate**             | Highest-value developer workflows; surface them with clearer hierarchy                    |
 | Inherited generic shadcn/dashboard chrome in `apps/web/src/components/`                              | **Refactor progressively (P2–P3)** | Replace generic SaaS cards with Zine Riot editorial framing & hairline grids              |
-| Legacy `t3code` desktop test expectations & macOS/Linux residual IDs                                 | **Fix (P0/P1)**                    | Complete cross-OS parity matching Windows isolation                                       |
+| Legacy `subjectcode` desktop test expectations & macOS/Linux residual IDs                            | **Fix (P0/P1)**                    | Complete cross-OS parity matching Windows isolation                                       |
