@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "subject-autonomous-phases",
+  "title": "TaskOS Brain, Ecosystem Absorb, Nine Worlds and Mobile Gaps",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "fast",
+    "escalation_chain": [
+      "fast",
+      "standard",
+      "deep",
+      "human"
+    ],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "subject-autonomous-phases",
+    "orm_project_code": "subject-autonomous-phases"
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "Wave 0",
+      "wave_file": ".plan/subject-autonomous-phases/waves/W0.json",
+      "depends_on": []
+    },
+    {
+      "id": "W1",
+      "title": "Wave 1: Core Absorb & Build",
+      "wave_file": ".plan/subject-autonomous-phases/waves/W1.json",
+      "spec_file": ".plan/subject-autonomous-phases/specs/W1.md",
+      "depends_on": []
+    },
+    {
+      "id": "W2",
+      "title": "Wave 2: Integration & Sync",
+      "wave_file": ".plan/subject-autonomous-phases/waves/W2.json",
+      "spec_file": ".plan/subject-autonomous-phases/specs/W2.md",
+      "depends_on": [
+        "W1"
+      ]
+    }
+  ],
+  "documents": []
+}

@@ -1,0 +1,424 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "subject-autonomous-phases",
+  "wave_id": "W1",
+  "title": "Wave 1: Core Absorb & Build",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Port MIT mw-taskos SQLite schema & TaskOS contracts",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/contracts/src/taskos.ts",
+          "apps/server/src/persistence/Migrations/129_TaskOsBrain.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/persistence/Migrations/129_TaskOsBrain.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T01 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "TaskBrainStore, TaskGraphEngine with tests",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/taskos/TaskBrainStore.ts",
+          "apps/server/src/taskos/TaskBrainStore.test.ts",
+          "apps/server/src/taskos/TaskGraphEngine.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/taskos/TaskGraphEngine.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T02 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "TaskLeaseService, TaskProofService with tests",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/taskos/TaskLeaseService.ts",
+          "apps/server/src/taskos/TaskLeaseService.test.ts",
+          "apps/server/src/taskos/TaskProofService.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/taskos/TaskProofService.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T03 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "EvidenceGraph, CapabilityGate with tests",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/knowledge/EvidenceGraph.ts",
+          "apps/server/src/knowledge/EvidenceGraph.test.ts",
+          "apps/server/src/mcp/CapabilityGate.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/mcp/CapabilityGate.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T04 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T04"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T05",
+      "code": "T05",
+      "kind": "task",
+      "title": "TrajectoryCompactor, cognitiveCore with tests",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/provenance/TrajectoryCompactor.ts",
+          "apps/server/src/provenance/TrajectoryCompactor.test.ts",
+          "packages/intelligence/src/cognitiveCore.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test packages/intelligence/src/cognitiveCore.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T05 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T05"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T06",
+      "code": "T06",
+      "kind": "task",
+      "title": "Worlds contracts & WorldGatewayService with tests",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/contracts/src/worlds.ts",
+          "packages/contracts/src/worlds.test.ts",
+          "apps/server/src/worlds/WorldGatewayService.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/worlds/WorldGatewayService.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T06 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T06"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T07",
+      "code": "T07",
+      "kind": "task",
+      "title": "Build Nine Worlds Gateway UI and CanonExplorerEngine",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/web/src/pages/WorldGatewayPage.tsx",
+          "apps/web/src/routes/_chat.worlds.tsx"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T06"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "echo ok",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T07 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T07"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T08",
+      "code": "T08",
+      "kind": "task",
+      "title": "Build mobile MCP Swarm and Triage screens",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/mobile/src/features/settings/SettingsMcpRouteScreen.tsx",
+          "apps/mobile/src/features/swarm/SwarmRouteScreen.tsx",
+          "apps/mobile/src/features/triage/TriageScreen.tsx"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/subject-autonomous-phases/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "echo ok",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T08 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T08"
+      }
+    }
+  ]
+}

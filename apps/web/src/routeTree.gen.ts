@@ -18,6 +18,7 @@ import { Route as ApproveAgentRouteImport } from './routes/approve-agent'
 import { Route as ChatRouteImport } from './routes/_chat'
 import { Route as ChatIndexRouteImport } from './routes/_chat.index'
 import { Route as ProjectsProjectKeyRouteImport } from './routes/projects.$projectKey'
+import { Route as ChatWorldsRouteImport } from './routes/_chat.worlds'
 import { Route as ChatWorkflowsRouteImport } from './routes/_chat.workflows'
 import { Route as ChatUsageRouteImport } from './routes/_chat.usage'
 import { Route as ChatSwarmRouteImport } from './routes/_chat.swarm'
@@ -101,6 +102,11 @@ const ProjectsProjectKeyRoute = ProjectsProjectKeyRouteImport.update({
   id: '/projects/$projectKey',
   path: '/projects/$projectKey',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ChatWorldsRoute = ChatWorldsRouteImport.update({
+  id: '/worlds',
+  path: '/worlds',
+  getParentRoute: () => ChatRoute,
 } as any)
 const ChatWorkflowsRoute = ChatWorkflowsRouteImport.update({
   id: '/workflows',
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/swarm': typeof ChatSwarmRoute
   '/usage': typeof ChatUsageRoute
   '/workflows': typeof ChatWorkflowsRoute
+  '/worlds': typeof ChatWorldsRoute
   '/projects/$projectKey': typeof ProjectsProjectKeyRoute
   '/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
   '/draft/$draftId': typeof ChatDraftDraftIdRoute
@@ -370,6 +377,7 @@ export interface FileRoutesByTo {
   '/swarm': typeof ChatSwarmRoute
   '/usage': typeof ChatUsageRoute
   '/workflows': typeof ChatWorkflowsRoute
+  '/worlds': typeof ChatWorldsRoute
   '/projects/$projectKey': typeof ProjectsProjectKeyRoute
   '/': typeof ChatIndexRoute
   '/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
@@ -421,6 +429,7 @@ export interface FileRoutesById {
   '/_chat/swarm': typeof ChatSwarmRoute
   '/_chat/usage': typeof ChatUsageRoute
   '/_chat/workflows': typeof ChatWorkflowsRoute
+  '/_chat/worlds': typeof ChatWorldsRoute
   '/projects/$projectKey': typeof ProjectsProjectKeyRoute
   '/_chat/': typeof ChatIndexRoute
   '/_chat/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
@@ -473,6 +482,7 @@ export interface FileRouteTypes {
     | '/swarm'
     | '/usage'
     | '/workflows'
+    | '/worlds'
     | '/projects/$projectKey'
     | '/$environmentId/$threadId'
     | '/draft/$draftId'
@@ -521,6 +531,7 @@ export interface FileRouteTypes {
     | '/swarm'
     | '/usage'
     | '/workflows'
+    | '/worlds'
     | '/projects/$projectKey'
     | '/'
     | '/$environmentId/$threadId'
@@ -571,6 +582,7 @@ export interface FileRouteTypes {
     | '/_chat/swarm'
     | '/_chat/usage'
     | '/_chat/workflows'
+    | '/_chat/worlds'
     | '/projects/$projectKey'
     | '/_chat/'
     | '/_chat/$environmentId/$threadId'
@@ -683,6 +695,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$projectKey'
       preLoaderRoute: typeof ProjectsProjectKeyRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_chat/worlds': {
+      id: '/_chat/worlds'
+      path: '/worlds'
+      fullPath: '/worlds'
+      preLoaderRoute: typeof ChatWorldsRouteImport
+      parentRoute: typeof ChatRoute
     }
     '/_chat/workflows': {
       id: '/_chat/workflows'
@@ -1034,6 +1053,7 @@ interface ChatRouteChildren {
   ChatSwarmRoute: typeof ChatSwarmRoute
   ChatUsageRoute: typeof ChatUsageRoute
   ChatWorkflowsRoute: typeof ChatWorkflowsRoute
+  ChatWorldsRoute: typeof ChatWorldsRoute
   ChatIndexRoute: typeof ChatIndexRoute
   ChatEnvironmentIdThreadIdRoute: typeof ChatEnvironmentIdThreadIdRoute
   ChatDraftDraftIdRoute: typeof ChatDraftDraftIdRoute
@@ -1048,6 +1068,7 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatSwarmRoute: ChatSwarmRoute,
   ChatUsageRoute: ChatUsageRoute,
   ChatWorkflowsRoute: ChatWorkflowsRoute,
+  ChatWorldsRoute: ChatWorldsRoute,
   ChatIndexRoute: ChatIndexRoute,
   ChatEnvironmentIdThreadIdRoute: ChatEnvironmentIdThreadIdRoute,
   ChatDraftDraftIdRoute: ChatDraftDraftIdRoute,
