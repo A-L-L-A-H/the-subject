@@ -23,7 +23,7 @@
 
 1. **"Server database is in use / `ServerOwnsDatabaseError` during CLI migration":**
    - _Cause:_ Running Desktop app or `thesubject serve` currently holds the `ServerOwnership` lock on `THESUBJECT_HOME`.
-   - _Action:_ Stop the running Desktop/server instance cleanly, rerun the CLI/compaction command (NEVER touch `~/.t3/userdata`), and restart.
+   - _Action:_ Stop the running Desktop/server instance cleanly, rerun the CLI/compaction command (NEVER touch `~/.subject/userdata`), and restart.
 2. **"Circuit Breaker is `TRIPPED_PAUSED` after repeated tool errors (`F6`)":**
    - _Cause:_ Agent repeated an identical failing command/tool call `maxIdenticalFailures` times or exhausted `maxTurns` / `maxEstimatedUsd`.
    - _Action:_ Inspect `GET /api/governance/circuit-breakers/thread/<id>` -> fix the underlying lint/env bug manually -> reset via `POST /api/governance/circuit-breakers/reset` (`actorType: "user"`, logged to `F4` audit sink). Agents cannot bypass or reset this lock themselves.

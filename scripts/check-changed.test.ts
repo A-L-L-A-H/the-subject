@@ -16,11 +16,13 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import * as TestClock from "effect/testing/TestClock";
 
 import {
+  chunkFileArguments,
   comparisonBase,
   defaultConcurrency,
   docReaderTests,
   gitLines,
   ignoredCheckInputs,
+  MAX_COMMAND_CHARS,
   runSteps,
   splitTests,
   type Step,
@@ -36,6 +38,29 @@ describe("check:changed", () => {
     assert.strictEqual(defaultConcurrency(4, 15 * GiB), 2);
     assert.strictEqual(defaultConcurrency(4, 2 * GiB), 1);
     assert.strictEqual(defaultConcurrency(1, 64 * GiB), 1);
+  });
+
+  it("splits file arguments so each batch fits a Windows command line", () => {
+    const files = Array.from({ length: 40 }, (_, index) => `apps/server/src/f${String(index)}.ts`);
+    assert.deepStrictEqual(chunkFileArguments(files, 100), [files]);
+
+    // 30,000 characters split across the same paths is at least two batches, and
+    // every file lands in exactly one of them.
+    const many = Array.from(
+      { length: 2000 },
+      (_, index) => `apps/web/src/deep/f${String(index)}.ts`,
+    );
+    const batches = chunkFileArguments(many, 0);
+    assert.isAbove(batches.length, 1);
+    assert.deepStrictEqual(batches.flat(), many);
+    for (const batch of batches) {
+      const chars = batch.reduce((total, file) => total + file.length + 3, 0);
+      assert.isAtMost(chars, MAX_COMMAND_CHARS);
+    }
+
+    // One file longer than the budget still gets its own batch instead of being dropped.
+    const long = `apps/${"x".repeat(MAX_COMMAND_CHARS)}.ts`;
+    assert.deepStrictEqual(chunkFileArguments([long], 0), [[long]]);
   });
 
   it("runs the server tests for the one guide they read and leaves other docs inert", () => {
@@ -413,6 +438,19 @@ function launcherFixture() {
     console.error('fixture stderr: ' + args[0]);
     process.exit(args[0] === process.env.FAIL_STEP ? 23 : 0);
   `,
+  );
+  // The patch check spawns bun itself, not through vp. Point it at the stub so
+  // the fixture records it and FAIL_STEP can fail it.
+  const stub = NodePath.join(root, "node_modules/vite-plus/cli.js");
+  write(
+    "scripts/check-changed-command.ts",
+    NodeFS.readFileSync(
+      NodePath.join(import.meta.dirname, "check-changed-command.ts"),
+      "utf8",
+    ).replace(
+      /return \["bun", \["install", "--lockfile-only", "--ignore-scripts"\]\];/,
+      `return [process.execPath, [${JSON.stringify(stub)}, "install", "--lockfile-only", "--ignore-scripts"]];`,
+    ),
   );
   // Select the Windows launcher without changing the Effect runtime's host platform.
   write(

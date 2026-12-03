@@ -25,19 +25,19 @@ $$\text{Score} = 0.20 I + 0.15 B + 0.15 D + 0.10 S + 0.15 C_{\text{inv}} + 0.10 
 
 ## 2. Scored Master Prioritization Table
 
-| Initiative / Track                                                         | `I` (20%) | `B` (15%) | `D` (15%) | `S` (10%) | `C_inv` (15%) | `R_inv` (10%) | `M_inv` (10%) | `P` (5%) | Weighted Score |  Tier  |
-| :------------------------------------------------------------------------- | :-------: | :-------: | :-------: | :-------: | :-----------: | :-----------: | :-----------: | :------: | :------------: | :----: |
-| **`F6` Cost, Token & Loop Circuit Breakers**                               |     5     |     5     |     4     |     5     |       4       |       4       |       5       |    5     |    **4.60**    | **P0** |
-| **`F4` Externalized Audit Sink & Policy-as-Code**                          |     4     |     5     |     5     |     5     |       3       |       4       |       4       |    5     |    **4.30**    | **P0** |
-| **`F1` Worktree Runtime Provisioner (`.env` + ports)**                     |     5     |     5     |     5     |     5     |       3       |       3       |       4       |    5     |    **4.35**    | **P0** |
-| **Legacy Bloat Removal (`cloud`, external `issue` glue, `t3code:*` keys)** |     3     |     4     |     3     |     4     |       4       |       4       |       5       |    5     |    **3.80**    | **P1** |
-| **`F7` Guided Doctor & Safe Auto-Heal (`doctor --heal`)**                  |     4     |     4     |     4     |     4     |       4       |       4       |       5       |    4     |    **4.15**    | **P1** |
-| **Settings IA Consolidation (28 -> 7 hubs + Zine Riot UI wiring)**         |     5     |     4     |     4     |     4     |       3       |       4       |       5       |    5     |    **4.20**    | **P1** |
-| **`F2` Moonwitness Hybrid Intelligence Router**                            |     4     |     4     |     5     |     4     |       3       |       4       |       4       |    4     |    **4.00**    | **P1** |
-| **`F3` Git-Native Provenance & Decision Lineage Ledger**                   |     4     |     4     |     5     |     4     |       3       |       3       |       4       |    4     |    **3.90**    | **P2** |
-| **`F5` Unified Durable Automation (`workflows` + `scheduledTasks`)**       |     4     |     4     |     4     |     4     |       2       |       3       |       5       |    3     |    **3.65**    | **P2** |
-| **`F8` Scoped Ephemeral Review Links & Async Handoff Packs**               |     3     |     4     |     4     |     4     |       3       |       4       |       4       |    3     |    **3.60**    | **P3** |
-| **`F9` Local Corpus & Cross-Repo Knowledge Index**                         |     4     |     3     |     5     |     3     |       2       |       3       |       3       |    2     |    **3.25**    | **P4** |
+| Initiative / Track                                                              | `I` (20%) | `B` (15%) | `D` (15%) | `S` (10%) | `C_inv` (15%) | `R_inv` (10%) | `M_inv` (10%) | `P` (5%) | Weighted Score |  Tier  |
+| :------------------------------------------------------------------------------ | :-------: | :-------: | :-------: | :-------: | :-----------: | :-----------: | :-----------: | :------: | :------------: | :----: |
+| **`F6` Cost, Token & Loop Circuit Breakers**                                    |     5     |     5     |     4     |     5     |       4       |       4       |       5       |    5     |    **4.60**    | **P0** |
+| **`F4` Externalized Audit Sink & Policy-as-Code**                               |     4     |     5     |     5     |     5     |       3       |       4       |       4       |    5     |    **4.30**    | **P0** |
+| **`F1` Worktree Runtime Provisioner (`.env` + ports)**                          |     5     |     5     |     5     |     5     |       3       |       3       |       4       |    5     |    **4.35**    | **P0** |
+| **Legacy Bloat Removal (`cloud`, external `issue` glue, `subjectcode:*` keys)** |     3     |     4     |     3     |     4     |       4       |       4       |       5       |    5     |    **3.80**    | **P1** |
+| **`F7` Guided Doctor & Safe Auto-Heal (`doctor --heal`)**                       |     4     |     4     |     4     |     4     |       4       |       4       |       5       |    4     |    **4.15**    | **P1** |
+| **Settings IA Consolidation (28 -> 7 hubs + Zine Riot UI wiring)**              |     5     |     4     |     4     |     4     |       3       |       4       |       5       |    5     |    **4.20**    | **P1** |
+| **`F2` Moonwitness Hybrid Intelligence Router**                                 |     4     |     4     |     5     |     4     |       3       |       4       |       4       |    4     |    **4.00**    | **P1** |
+| **`F3` Git-Native Provenance & Decision Lineage Ledger**                        |     4     |     4     |     5     |     4     |       3       |       3       |       4       |    4     |    **3.90**    | **P2** |
+| **`F5` Unified Durable Automation (`workflows` + `scheduledTasks`)**            |     4     |     4     |     4     |     4     |       2       |       3       |       5       |    3     |    **3.65**    | **P2** |
+| **`F8` Scoped Ephemeral Review Links & Async Handoff Packs**                    |     3     |     4     |     4     |     4     |       3       |       4       |       4       |    3     |    **3.60**    | **P3** |
+| **`F9` Local Corpus & Cross-Repo Knowledge Index**                              |     4     |     3     |     5     |     3     |       2       |       3       |       3       |    2     |    **3.25**    | **P4** |
 
 ---
 
@@ -56,7 +56,7 @@ $$\text{Score} = 0.20 I + 0.15 B + 0.15 D + 0.10 S + 0.15 C_{\text{inv}} + 0.10 
 1. **Settings IA Consolidation (28 -> 7 Hubs) & `packages/design-ui` Rollout:** Delivers Prompt 03 Zine Riot ergonomics across `apps/web`, `apps/desktop`, and `apps/mobile`.
 2. **`F7` Guided Doctor & Safe Auto-Heal (`thesubject doctor --heal`):** Slashes diagnostic friction across Windows/macOS/Linux hosts.
 3. **`F2` Moonwitness Hybrid Intelligence Router:** Upgrades `packages/intelligence` from volatile map to persisted local-first + BYOS cloud router (`LocalAiRuntimeContract` + `AiRoutingPolicy`).
-4. **Legacy `cloud` / External `issue` Bloat Removal:** Shrinks security & maintenance surface after clean storage key (`t3code:*` -> `thesubject:*`) migration.
+4. **Legacy `cloud` / External `issue` Bloat Removal:** Shrinks security & maintenance surface after clean storage key (`subjectcode:*` -> `thesubject:*`) migration.
 
 - **P1 Exit Gate:** Web & Mobile share 7-category Settings IA; `doctor --dry-run` finishes < 3s; auxiliary turns route locally when local runtime is healthy and enforce `airgapped` fail-closed isolation.
 

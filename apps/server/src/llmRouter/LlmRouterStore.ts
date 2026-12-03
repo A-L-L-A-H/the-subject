@@ -43,7 +43,7 @@ const PersistedRouterSettings = Schema.Struct({
 });
 export type PersistedRouterSettings = typeof PersistedRouterSettings.Type;
 
-export const DEFAULT_LLM_ROUTER_SETTINGS: PersistedRouterSettings = {
+const DEFAULT_LLM_ROUTER_SETTINGS: PersistedRouterSettings = {
   autoPolicy: {
     cacheAffinityWeight: 0.25,
     truthBanditWeight: 0.3,
@@ -120,7 +120,7 @@ export class LlmRouterStoreError extends Schema.TaggedError<
   }
 }
 
-export const isLlmRouterStoreError = Schema.is(LlmRouterStoreError);
+const _isLlmRouterStoreError = Schema.is(LlmRouterStoreError);
 
 export interface StoredAccountRow {
   readonly id: string;

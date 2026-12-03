@@ -188,7 +188,7 @@ export class ProjectService extends Context.Service<
       readonly projectIds?: ReadonlyArray<ProjectId>;
     }) => Effect.Effect<ReadonlyArray<OrchestrationProjectShell>, ProjectOperationError>;
   }
->()("subject/project/ProjectService") {}
+>()("thesubject/project/ProjectService") {}
 
 const FOLDER_SYNC_INTERVAL_MS = 30_000;
 

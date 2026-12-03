@@ -319,7 +319,7 @@ export class WorkflowForge extends Context.Service<
       ) => Effect.Effect<void, WorkflowForgeError>;
     };
   }
->()("subject/workflows/WorkflowForge") {}
+>()("thesubject/workflows/WorkflowForge") {}
 
 const failed =
   (what: string) =>

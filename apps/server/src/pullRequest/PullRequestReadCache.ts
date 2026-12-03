@@ -80,7 +80,7 @@ export class PullRequestReadCache extends Context.Service<
     ) => Effect.Effect<string, ReadError>;
     readonly invalidate: (scope: string) => Effect.Effect<void>;
   }
->()("subject/pullRequest/PullRequestReadCache") {}
+>()("thesubject/pullRequest/PullRequestReadCache") {}
 
 export const make = Effect.gen(function* () {
   const backing = yield* KeyValueStore.KeyValueStore;

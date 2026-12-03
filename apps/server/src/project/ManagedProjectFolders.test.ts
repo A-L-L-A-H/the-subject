@@ -133,7 +133,7 @@ it.effect("offers nothing, and says why once, when the data dir sits inside a Gi
       prefix: "thesubject-scratch-repo-",
     });
     yield* git(checkout, ["init", "--quiet"]);
-    const baseDir = path.join(checkout, ".t3");
+    const baseDir = path.join(checkout, ".subject");
     yield* fileSystem.makeDirectory(baseDir);
     const repositoryRoot = (yield* git(baseDir, ["rev-parse", "--show-toplevel"])).stdout.trim();
     yield* Effect.gen(function* () {

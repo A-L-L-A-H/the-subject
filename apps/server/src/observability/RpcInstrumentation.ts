@@ -299,6 +299,19 @@ const RPC_AGGREGATES = {
   [WS_METHODS.llmRouterCreateVirtualKey]: "llmRouter",
   [WS_METHODS.llmRouterUpdateVirtualKey]: "llmRouter",
   [WS_METHODS.llmRouterRevokeVirtualKey]: "llmRouter",
+  [WS_METHODS.knowledgeUpsertDocument]: "knowledge",
+  [WS_METHODS.knowledgeSearch]: "knowledge",
+  [WS_METHODS.knowledgeRemoveDocument]: "knowledge",
+  [WS_METHODS.knowledgeGetProvenance]: "knowledge",
+  [WS_METHODS.knowledgeStats]: "knowledge",
+  [WS_METHODS.provenanceRecordLineage]: "provenance",
+  [WS_METHODS.provenanceQueryByCommitSha]: "provenance",
+  [WS_METHODS.provenanceQueryByThread]: "provenance",
+  [WS_METHODS.milestonesRead]: "milestones",
+  [WS_METHODS.milestonesRecent]: "milestones",
+  [WS_METHODS.milestonesSubscribe]: "milestones",
+  [WS_METHODS.swarmGetState]: "swarm",
+  [WS_METHODS.swarmReorderWorker]: "swarm",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 const RPC_SPAN_PREFIX = "ws.rpc";

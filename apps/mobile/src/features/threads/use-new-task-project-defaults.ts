@@ -7,7 +7,7 @@ import {
   resolveNewThreadEnvMode,
   resolveProjectSettings,
 } from "@thesubject/shared/projectSettings";
-import { parseT3ProjectFile } from "@thesubject/shared/t3ProjectFile";
+import { parseSubjectProjectFile } from "@thesubject/shared/subjectProjectFile";
 
 import { m } from "../../i18n/messages";
 import { useEnvironmentServerConfig } from "../../state/entities";
@@ -58,7 +58,7 @@ export function useNewTaskProjectDefaults(project: EnvironmentProject | null) {
   const t3ProjectFile =
     t3ProjectFileData === null || t3ProjectFileData.exists === false || t3ProjectFileData.truncated
       ? null
-      : parseT3ProjectFile(t3ProjectFileData.contents);
+      : parseSubjectProjectFile(t3ProjectFileData.contents);
   const projectSettings = resolveProjectSettings(
     serverConfig?.settings ?? DEFAULT_SERVER_SETTINGS,
     project?.id ?? null,

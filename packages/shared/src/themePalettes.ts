@@ -19,7 +19,7 @@ export const RESERVED_THEME_IDS: ReadonlySet<string> = new Set([
   "light",
   "dark",
   "thesubject",
-  "t3-code",
+  "subject-code",
   ...BUILT_IN_THEME_IDS,
   "t3-chat-dark",
   "t3-grove",

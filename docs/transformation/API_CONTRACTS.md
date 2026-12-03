@@ -11,7 +11,7 @@
 | Health & Readiness   | `GET /health`                                                          | Returns `200 OK` once SQLite migrations & Effect runtime finish booting (returns `503` during migration startup)                 |
 | Local Authentication | `/api/auth/*` (`sessionStore.ts`)                                      | Local password accounts hashed via `Bun.password` (`argon2id`) with `scrypt` verification fallback + HMAC signed session cookies |
 | Guarded RPC & WS     | `/ws` (`rpc.ts`, `clientRpcPermissions.ts`)                            | Protected mutations declared in `CLIENT_GUARDED_RPC_SCOPES`; server enforces authorization independently of client UI gates      |
-| Desktop CORS         | `httpCors.ts`                                                          | Permits `thesubject://app`, `thesubject-dev://app` (plus legacy `t3code://app` transition entries)                               |
+| Desktop CORS         | `httpCors.ts`                                                          | Permits `thesubject://app`, `thesubject-dev://app` (plus legacy `subjectcode://app` transition entries)                          |
 | Deep-Link Protocol   | `thesubject://` (`promptLinks.ts`, `remote.ts`, `codexAuthHandoff.ts`) | Handles `thesubject://new`, `thesubject://threads/...`, `thesubject://pair?pairingUrl=...`, `thesubject://auth/codex`            |
 
 ---

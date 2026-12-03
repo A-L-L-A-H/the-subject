@@ -11,11 +11,11 @@ import {
 } from "@thesubject/contracts";
 import type { ToolCallVisibility } from "@thesubject/contracts/settings";
 import {
-  resolveT3McpSummaryAction,
-  resolveT3McpToolDefinition,
-  type T3McpToolDefinition,
-  type T3McpToolSummaryAction,
-} from "@thesubject/shared/t3McpToolPresentation";
+  resolveSubjectMcpSummaryAction,
+  resolveSubjectMcpToolDefinition,
+  type SubjectMcpToolDefinition,
+  type SubjectMcpToolSummaryAction,
+} from "@thesubject/shared/subjectMcpToolPresentation";
 import { classifyMarkdownImageSource } from "@thesubject/client-runtime/markdown-images";
 import { resolveMediaSource } from "@thesubject/client-runtime/media-source";
 import { sourceControlClients } from "@thesubject/client-runtime/source-control-clients";
@@ -25,11 +25,11 @@ import { classifyToolActivity, collectToolFilePaths } from "@thesubject/shared/t
 import { toolOutputIndicatesFailure } from "@thesubject/shared/toolOutput";
 
 import {
-  summarizeT3ToolCalls,
-  t3ToolOutcomeLabel,
-  t3ToolResultIndicatesFailure,
-  type T3ToolSummaryCall,
-} from "@thesubject/client-runtime/t3ToolSummary";
+  summarizeSubjectToolCalls,
+  subjectToolOutcomeLabel,
+  subjectToolResultIndicatesFailure,
+  type SubjectToolSummaryCall,
+} from "@thesubject/client-runtime/subjectToolSummary";
 import { mFallback, msg } from "gt-i18n";
 import { t3ToolSentence } from "./t3ToolSentences.ts";
 import type { MFunctionType } from "gt-i18n/types";
@@ -149,7 +149,7 @@ function workEntryToolName(
     return `${data.server}.${data.tool}`;
   }
   if (typeof data?.toolName === "string") return data.toolName;
-  return resolveT3McpToolDefinition(entry.toolTitle) ? entry.toolTitle : entry.label;
+  return resolveSubjectMcpToolDefinition(entry.toolTitle) ? entry.toolTitle : entry.label;
 }
 
 function workEntryToolInput(
@@ -182,8 +182,8 @@ function t3ToolStatusKey(status: string | undefined) {
     : "other";
 }
 
-function resolveT3McpToolPresentation(
-  definition: T3McpToolDefinition | null,
+function resolveSubjectMcpToolPresentation(
+  definition: SubjectMcpToolDefinition | null,
   status: string | undefined,
   data: unknown,
   resolve: MFunctionType,
@@ -301,14 +301,14 @@ export function resolveWorkEntryToolPresentation(
   fallbackStatus?: "inProgress" | "completed",
   resolve: MFunctionType = mFallback,
 ) {
-  const definition = resolveT3McpToolDefinition(
+  const definition = resolveSubjectMcpToolDefinition(
     workEntryToolName(entry),
     workEntryToolInput(entry),
   );
   const output = workEntryToolOutput(entry);
-  const failed = definition !== null && t3ToolResultIndicatesFailure(output);
+  const failed = definition !== null && subjectToolResultIndicatesFailure(output);
   const status = entry.toolLifecycleStatus ?? fallbackStatus;
-  const presentation = resolveT3McpToolPresentation(
+  const presentation = resolveSubjectMcpToolPresentation(
     definition,
     failed ? "failed" : status,
     entry.toolData,
@@ -317,7 +317,7 @@ export function resolveWorkEntryToolPresentation(
   if (definition === null || presentation === null || failed || status !== "completed") {
     return presentation;
   }
-  const outcomeLabel = t3ToolOutcomeLabel(
+  const outcomeLabel = subjectToolOutcomeLabel(
     definition.summaryAction,
     { input: workEntryToolInput(entry), output, outcome: "completed" },
     resolve,
@@ -354,8 +354,8 @@ function workEntryIndicatesToolFailureFromOutput(
   // "that exit code 2 is expected" as a failed tool.
   if (!workLogEntryIsToolLike(entry) || entry.itemType === "reasoning") return false;
   if (
-    resolveT3McpToolDefinition(workEntryToolName(entry)) &&
-    t3ToolResultIndicatesFailure(workEntryToolOutput(entry))
+    resolveSubjectMcpToolDefinition(workEntryToolName(entry)) &&
+    subjectToolResultIndicatesFailure(workEntryToolOutput(entry))
   ) {
     return true;
   }
@@ -709,7 +709,7 @@ function joinClauses(items: ReadonlyArray<string>, resolve: MFunctionType): stri
   );
 }
 
-function t3ToolSummaryCall(entry: WorkLogPresentationEntry): T3ToolSummaryCall {
+function t3ToolSummaryCall(entry: WorkLogPresentationEntry): SubjectToolSummaryCall {
   return {
     input: workEntryToolInput(entry),
     output: workEntryToolOutput(entry),
@@ -724,7 +724,7 @@ function t3ToolSummaryCall(entry: WorkLogPresentationEntry): T3ToolSummaryCall {
   };
 }
 
-function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction): number {
+function summaryActionPriority(action: ToolGroupAction | SubjectMcpToolSummaryAction): number {
   switch (action) {
     case "command":
     case "edit":
@@ -795,16 +795,16 @@ export function summarizeToolGroup(
   }
   entries = summarizedSteps(toolEntries);
   const groups = new Map<
-    ToolGroupAction | T3McpToolSummaryAction,
+    ToolGroupAction | SubjectMcpToolSummaryAction,
     {
       action: ToolGroupAction;
-      t3Action: T3McpToolSummaryAction | null;
+      t3Action: SubjectMcpToolSummaryAction | null;
       entries: WorkLogPresentationEntry[];
     }
   >();
   const sources = new Map<string, ToolActivitySource>();
   for (const entry of entries) {
-    const t3Action = resolveT3McpSummaryAction(
+    const t3Action = resolveSubjectMcpSummaryAction(
       workEntryToolName(entry),
       t3ToolSummaryCall(entry).input,
     );
@@ -823,7 +823,7 @@ export function summarizeToolGroup(
     count: group.entries.length,
     priority: summaryActionPriority(action),
     ...(group.t3Action
-      ? summarizeT3ToolCalls(group.t3Action, group.entries.map(t3ToolSummaryCall), resolve)
+      ? summarizeSubjectToolCalls(group.t3Action, group.entries.map(t3ToolSummaryCall), resolve)
       : {
           label: toolGroupActionLabel(
             group.action,
@@ -857,7 +857,7 @@ export function summarizeToolGroup(
   const sourcedCount = entries.filter(
     (entry) =>
       entry.toolSource !== undefined &&
-      resolveT3McpToolDefinition(workEntryToolName(entry)) === null,
+      resolveSubjectMcpToolDefinition(workEntryToolName(entry)) === null,
   ).length;
   const remainingCount =
     entries.length - sourcedCount - selected.reduce((count, group) => count + group.count, 0);

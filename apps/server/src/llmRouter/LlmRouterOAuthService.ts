@@ -124,7 +124,7 @@ export class LlmRouterOAuthError extends Schema.TaggedError<
   }
 }
 
-export const isLlmRouterOAuthError = Schema.is(LlmRouterOAuthError);
+const _isLlmRouterOAuthError = Schema.is(LlmRouterOAuthError);
 
 export function isOAuthProtocol(protocol: string): protocol is LlmRouterOAuthProtocol {
   return (

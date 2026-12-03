@@ -9,9 +9,9 @@ Running rebuilt The Subject desktop binaries alongside an active upstream `T3 Co
 
 ## Options Considered
 
-1. **Share `%APPDATA%` / Default Paths:** Breaks side-by-side coexistence and risks corrupting live `~/.t3/userdata`.
+1. **Share `%APPDATA%` / Default Paths:** Breaks side-by-side coexistence and risks corrupting live `~/.subject/userdata`.
 2. **Full In-Band Thread Snapshots:** Simpler client sync, blows memory/CPU budgets on multi-thousand-line command output or multi-device mobile reconnects.
-3. **Strict Host Isolation + Enforced Bounded Wire Budgets:** Isolate all state (`THESUBJECT_HOME`, `~/.thesubject`, `%APPDATA%\thesubject`, `thesubject://`, `\\.\pipe\thesubject-app-*`), never touch `~/.t3/userdata`, route raw stdout through `CommandOutputHub.ts` bypassing SQLite events, and gate wire contracts with `transferBudgetV2.integration.test.ts`.
+3. **Strict Host Isolation + Enforced Bounded Wire Budgets:** Isolate all state (`THESUBJECT_HOME`, `~/.thesubject`, `%APPDATA%\thesubject`, `thesubject://`, `\\.\pipe\thesubject-app-*`), never touch `~/.subject/userdata`, route raw stdout through `CommandOutputHub.ts` bypassing SQLite events, and gate wire contracts with `transferBudgetV2.integration.test.ts`.
 
 ## Decision
 

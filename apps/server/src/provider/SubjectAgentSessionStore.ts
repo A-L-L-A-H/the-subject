@@ -32,6 +32,8 @@ export class SubjectAgentThreadNotFoundError extends Schema.TaggedError<SubjectA
   }
 }
 
+const isSubjectAgentThreadNotFoundError = Schema.is(SubjectAgentThreadNotFoundError);
+
 export type SubjectAgentSessionStoreError =
   | PersistenceSqlError
   | PersistenceDecodeError
@@ -138,7 +140,7 @@ function toStoredMessage(raw: unknown): SubjectAgentStoredMessage {
 
 function toStoreError(sqlOperation: string, decodeOperation: string) {
   return (cause: unknown): SubjectAgentSessionStoreError =>
-    cause instanceof SubjectAgentThreadNotFoundError
+    isSubjectAgentThreadNotFoundError(cause)
       ? cause
       : Schema.isSchemaError(cause)
         ? PersistenceDecodeError.fromSchemaError(decodeOperation, cause)
@@ -186,7 +188,7 @@ export class SubjectAgentSessionStore extends Context.Service<
       readonly summary: string;
     }) => Effect.Effect<void, SubjectAgentSessionStoreError>;
   }
->()("subject/provider/SubjectAgentSessionStore") {}
+>()("thesubject/provider/SubjectAgentSessionStore") {}
 
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;

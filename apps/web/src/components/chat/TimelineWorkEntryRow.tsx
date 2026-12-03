@@ -20,7 +20,7 @@ import {
   toolGroupAction,
   workEntryViewedImagePath,
 } from "@thesubject/client-runtime/work-log/presentation";
-import { t3ToolResultIndicatesFailure } from "@thesubject/client-runtime/t3ToolSummary";
+import { subjectToolResultIndicatesFailure } from "@thesubject/client-runtime/subjectToolSummary";
 import { turnItemNeedsDetailFetch } from "@thesubject/client-runtime/work-log/item-detail";
 import { claudeSkillInvocation } from "@thesubject/shared/toolActivity";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -100,7 +100,7 @@ function threadReadStatus(
 ): ThreadReadStatus | null {
   const payload = entry.structuredPayload;
   if (payload?.type !== "dynamic_tool") return null;
-  if (t3ToolResultIndicatesFailure(payload.output)) return "failed";
+  if (subjectToolResultIndicatesFailure(payload.output)) return "failed";
   for (const resolver of [resolve, undefined]) {
     for (const status of THREAD_READ_STATUSES) {
       const presentation = resolveWorkEntryToolPresentation(

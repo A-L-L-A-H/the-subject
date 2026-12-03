@@ -22,7 +22,7 @@ Every host environment owns an isolated SQLite database at `${THESUBJECT_HOME}/s
 | **`sqlite_stat1` Purge**            | Deleted + `ANALYZE sqlite_schema` on boot | Prevents stale query-planner stats from triggering full scans after table growth (`Sqlite.ts:91-97`).                             |
 | **Multi-Process Lock**              | `ServerOwnership.holdServerOwnershipLock` | Blocks CLI processes from mutating schema behind an active server (`ServerOwnsDatabaseError`).                                    |
 
-**Observed Cleanup Item:** `Sqlite.ts:23` (`Use the \`t3\`...`) and `Sqlite.ts:118` (`"service.name": "t3code-server"`) retain minor legacy naming and should be renamed to `thesubject` during Wave 1 maintenance.
+**Observed Cleanup Item:** `Sqlite.ts:23` (`Use the \`t3\`...`) and `Sqlite.ts:118` (`"service.name": "subjectcode-server"`) retain minor legacy naming and should be renamed to `thesubject` during Wave 1 maintenance.
 
 ---
 
@@ -60,7 +60,7 @@ Every host environment owns an isolated SQLite database at `${THESUBJECT_HOME}/s
 
 ## 5. Multi-Environment Isolation Model
 
-- **Zero Multi-Tenant Shared SaaS DB:** Each The Subject host instance runs a dedicated single-owner database under its own `THESUBJECT_HOME` (never shared across unrelated tenants, and never touching `~/.t3/userdata`).
+- **Zero Multi-Tenant Shared SaaS DB:** Each The Subject host instance runs a dedicated single-owner database under its own `THESUBJECT_HOME` (never shared across unrelated tenants, and never touching `~/.subject/userdata`).
 - **Remote Peer & Guest Scoping:**
   - Linked remote servers (`peer_environment_links`) persist distinct `link_origin` metadata so remote requests cannot silently elevate local authority.
   - Ephemeral guest sharing (`guest_handoff_packs` `F8`) binds HMAC capability digests strictly to `(thread_id, commit_sha, scopes_json)`.

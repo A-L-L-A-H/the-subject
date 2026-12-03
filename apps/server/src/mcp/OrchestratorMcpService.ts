@@ -61,6 +61,7 @@ import {
   scheduledTaskThreadMode,
   type ServerProvider,
   type ServerProviderModel,
+  type SwarmWorkerState,
   ThreadId,
   isOrchestrationV2WorkActive,
   latestProviderTurnForAttempt,
@@ -145,6 +146,7 @@ import { WITHHELD, withoutWebhookUrlToken } from "../scheduledTasks/webhookUrlTo
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as PeerForwarding from "../peer/PeerForwarding.ts";
 import * as RemoteDelegation from "../peer/RemoteDelegation.ts";
+import * as SwarmAssignmentStore from "../persistence/SwarmAssignmentStore.ts";
 
 // Return recoverable handles before common MCP client timeouts expire.
 const DEFAULT_WAIT_TIMEOUT_MS = 30_000;
@@ -246,7 +248,7 @@ export interface OrchestratorMcpServiceShape {
 export class OrchestratorMcpService extends Context.Service<
   OrchestratorMcpService,
   OrchestratorMcpServiceShape
->()("subject/mcp/OrchestratorMcpService") {}
+>()("thesubject/mcp/OrchestratorMcpService") {}
 
 export const isThreadManagementError = Schema.is(ThreadManagementService.ThreadManagementError);
 
@@ -1405,6 +1407,63 @@ const make = Effect.gen(function* () {
   const gitDriver = yield* GitVcsDriver.GitVcsDriver;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const remoteDelegation = yield* RemoteDelegation.RemoteDelegation;
+  const swarmAssignments = yield* Effect.serviceOption(SwarmAssignmentStore.SwarmAssignmentStore);
+
+  const persistSwarmAssignment = Effect.fn("OrchestratorMcpService.persistSwarmAssignment")(
+    function* (input: {
+      readonly swarmSessionId: ThreadId;
+      readonly workerId: NodeId;
+      readonly commandId?: CommandId;
+      readonly delegation: OrchestratorMcpDelegateTaskInput;
+      readonly state?: SwarmWorkerState;
+      readonly remoteChild?: {
+        readonly environmentId: OrchestratorMcpDelegateTaskResult["remoteChild"] extends infer R
+          ? R extends { readonly environmentId: infer E }
+            ? E
+            : never
+          : never;
+        readonly threadId: ThreadId;
+      };
+    }) {
+      if (Option.isNone(swarmAssignments)) return;
+      const nowIso = DateTime.formatIso(yield* DateTime.now);
+      const delegationTitle = firstLineTitle(input.delegation.title);
+      yield* swarmAssignments.value
+        .upsert({
+          swarmSessionId: input.swarmSessionId,
+          workerId: input.workerId,
+          ...(input.commandId === undefined ? {} : { commandId: input.commandId }),
+          ...(delegationTitle === undefined ? {} : { name: delegationTitle }),
+          ...(input.delegation.role === undefined ? {} : { role: input.delegation.role }),
+          ...(input.delegation.wave === undefined ? {} : { wave: input.delegation.wave }),
+          ...(input.delegation.modelTier === undefined
+            ? {}
+            : { modelTier: input.delegation.modelTier }),
+          ...(input.delegation.brief === undefined ? {} : { brief: input.delegation.brief }),
+          ...(input.delegation.ownerFiles === undefined
+            ? {}
+            : { ownerFiles: [...input.delegation.ownerFiles] }),
+          ...(input.state === undefined ? {} : { state: input.state }),
+          ...(input.remoteChild === undefined
+            ? {}
+            : {
+                remoteEnvironmentId: input.remoteChild.environmentId,
+                remoteThreadId: input.remoteChild.threadId,
+              }),
+          assignedAt: nowIso,
+          updatedAt: nowIso,
+        })
+        .pipe(
+          Effect.tapError((cause) =>
+            Effect.logWarning("OrchestratorMcpService.persistSwarmAssignment failed", {
+              workerId: input.workerId,
+              cause,
+            }),
+          ),
+          Effect.ignore,
+        );
+    },
+  );
 
   const requireProject = (projectId: ProjectId) =>
     projects.getById(projectId).pipe(
@@ -2982,9 +3041,31 @@ const make = Effect.gen(function* () {
           ...(title === undefined ? {} : { title }),
           target: { ...input.target, environmentId },
         });
+        const remoteSnapshot = yield* readTask(scope, taskId, false, true);
+        const remoteCommandId =
+          input.clientRequestId === undefined
+            ? undefined
+            : CommandId.make(
+                `command:mcp:${encodeURIComponent(scope.requestNamespace)}:remote-delegate:${encodeURIComponent(input.clientRequestId)}`,
+              );
+        yield* persistSwarmAssignment({
+          swarmSessionId: scope.thread.threadId,
+          workerId: taskId,
+          ...(remoteCommandId === undefined ? {} : { commandId: remoteCommandId }),
+          delegation: input,
+          state: remoteSnapshot.status,
+          ...(remoteSnapshot.remoteChild === undefined
+            ? {}
+            : {
+                remoteChild: {
+                  environmentId: remoteSnapshot.remoteChild.environmentId,
+                  threadId: remoteSnapshot.remoteChild.threadId,
+                },
+              }),
+        });
         return yield* input.mode === "wait"
           ? awaitTask(scope, taskId, taskId, input.timeoutMs)
-          : readTask(scope, taskId, false, true);
+          : Effect.succeed(remoteSnapshot);
       }
       const { scope, parent } = yield* loadThreadCaller(callerScope, "delegate_task");
       if (
@@ -3152,6 +3233,16 @@ const make = Effect.gen(function* () {
               runId: childRunEvent.event.payload.id,
             });
           }
+          yield* persistSwarmAssignment({
+            swarmSessionId: scope.thread.threadId,
+            workerId: taskId,
+            commandId,
+            delegation: input,
+            state:
+              taskEvent.event.payload.status === "pending"
+                ? "queued"
+                : taskEvent.event.payload.status,
+          });
           return yield* input.mode === "wait"
             ? awaitTask(scope, taskId, key, input.timeoutMs, restore)
             : restore(readTask(scope, taskId, false, true));

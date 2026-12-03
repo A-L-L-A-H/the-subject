@@ -48,6 +48,6 @@
 
 Inside an authenticated `orchestration:operate` turn, agent tool calls obey secondary boundary enforcement in [PolicyEngineV2.ts](../../apps/server/src/policy/PolicyEngineV2.ts):
 
-1. **Protected Path Guard (Tier 0 — Always `deny`):** Blocks shell/filesystem tools referencing `${stateDir}/audit` or `.t3/userdata`.
+1. **Protected Path Guard (Tier 0 — Always `deny`):** Blocks shell/filesystem tools referencing `${stateDir}/audit` or `.subject/userdata`.
 2. **ManagedPolicy (Tier 1 — Machine Admin):** Hard denials (`worktreeLayoutCommands: false`) override repo rules.
 3. **Repo `.thesubject/policy.json` (Tier 2 — Safe Fallback):** Unparseable config fails safe to `escalate` (never silently allows).

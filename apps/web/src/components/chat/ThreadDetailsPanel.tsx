@@ -11,7 +11,7 @@ import { scopeProjectRef } from "@thesubject/client-runtime/environment";
 import { isScratchProject } from "@thesubject/client-runtime/state/projects";
 
 import type { ComposerThreadTarget, DraftId } from "../../stores/composerDraftStore";
-import { useT3ProjectFileState } from "../../hooks/useT3ProjectFileScripts";
+import { useSubjectProjectFileState } from "../../hooks/useSubjectProjectFileScripts";
 import { type EnvMode, type EnvironmentOption } from "../BranchToolbar.logic";
 import { BranchToolbar } from "../BranchToolbar";
 import GitActionsControl from "../GitActionsControl";
@@ -104,7 +104,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
-  const t3File = useT3ProjectFileState(
+  const t3File = useSubjectProjectFileState(
     props.environmentId,
     props.activeProjectScripts && visible.scripts ? props.gitCwd : null,
   );

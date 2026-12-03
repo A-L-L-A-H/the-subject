@@ -64,3 +64,15 @@ export const ProvenanceCommitQueryResult = Schema.Struct({
   queryElapsedMs: Schema.Number.check(Schema.isGreaterThanOrEqualTo(0)),
 });
 export type ProvenanceCommitQueryResult = typeof ProvenanceCommitQueryResult.Type;
+
+export const ProvenanceByThreadInput = Schema.Struct({
+  threadId: TrimmedNonEmptyString,
+  limit: Schema.optional(ProvenanceQueryLimit),
+});
+export type ProvenanceByThreadInput = typeof ProvenanceByThreadInput.Type;
+
+/** The service's own message names the operation that refused the call. */
+export class ProvenanceRequestError extends Schema.TaggedError<ProvenanceRequestError>()(
+  "ProvenanceRequestError",
+  { message: Schema.String },
+) {}

@@ -44,4 +44,4 @@
 
 - **Entry Points Never Fork Logic:** Chat view, command palette (`Ctrl/Cmd+K`), keybindings, and mobile actions all invoke the same server service methods via `createEnvironmentRpcCommand` & `@thesubject/contracts`.
 - **Reverse States Are Mandatory:** Every stateful mutation has a symmetric exit/inspection path (pin/unpin, snooze/unsnooze, archive/unarchive, settle/reopen, mute/unmute).
-- **Isolation Guarantee:** Desktop (`codes.thesubject.desktop`) and CLI (`~/.thesubject`, `THESUBJECT_HOME`) never share lock files, pipes (`\\.\pipe\thesubject-app-*`), or Chromium `userData` with upstream T3 Code (`~/.t3`, `t3code-v2`).
+- **Isolation Guarantee:** Desktop (`codes.thesubject.desktop`) and CLI (`~/.thesubject`, `THESUBJECT_HOME`) never share lock files, pipes (`\\.\pipe\thesubject-app-*`), or Chromium `userData` with upstream T3 Code (`~/.t3`, `subjectcode-v2`).

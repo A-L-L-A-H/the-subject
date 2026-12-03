@@ -10,6 +10,31 @@ export type CanonicalErrorCategory =
 
 export type CanonicalRole = "system" | "developer" | "user" | "assistant" | "tool";
 
+export type AgentRoutingRole =
+  | "research"
+  | "implementation"
+  | "review"
+  | "audit"
+  | "design"
+  | "test"
+  | (string & {});
+
+export type RoleTierOffsets = Readonly<Record<string, number>>;
+
+export interface RoleRoutingPolicy {
+  readonly roleTierOffsets?: RoleTierOffsets | undefined;
+  readonly offloadFirst?: boolean | undefined;
+}
+
+export const DEFAULT_ROLE_TIER_OFFSETS: Readonly<Record<string, number>> = {
+  research: -1,
+  test: -1,
+  implementation: 0,
+  review: 1,
+  design: 1,
+  audit: 1,
+};
+
 export interface CanonicalCacheControl {
   readonly type: "ephemeral";
   readonly ttl?: "5m" | "1h" | undefined;

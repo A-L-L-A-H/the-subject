@@ -130,3 +130,9 @@ export const KnowledgeIndexOperation = Schema.Literals([
 export type KnowledgeIndexOperation = typeof KnowledgeIndexOperation.Type;
 
 export const KNOWLEDGE_INDEX_MAX_DOCUMENT_BYTES = 1_048_576 as const;
+
+/** The service's own message names the operation and limit that refused the call. */
+export class KnowledgeIndexRequestError extends Schema.TaggedError<KnowledgeIndexRequestError>()(
+  "KnowledgeIndexRequestError",
+  { message: Schema.String },
+) {}

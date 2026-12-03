@@ -15,7 +15,7 @@ export class PendingSettleScripts extends Context.Service<
       threadId: ThreadId,
     ) => <A, E, R>(effect: Effect.Effect<A, E, R>) => Effect.Effect<A, E, R>;
   }
->()("subject/orchestration-v2/PendingSettleScripts") {}
+>()("thesubject/orchestration-v2/PendingSettleScripts") {}
 
 export const layer = Layer.sync(PendingSettleScripts, () => {
   const counts = new Map<ThreadId, number>();

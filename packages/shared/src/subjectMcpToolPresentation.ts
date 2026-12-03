@@ -1,11 +1,11 @@
-export type T3McpToolLogo = "t3-code";
+export type SubjectMcpToolLogo = "subject-code";
 
-export interface T3McpToolPresentation {
+export interface SubjectMcpToolPresentation {
   readonly displayName: string;
-  readonly logo: T3McpToolLogo;
+  readonly logo: SubjectMcpToolLogo;
 }
 
-export type T3McpToolSummaryAction =
+export type SubjectMcpToolSummaryAction =
   | "capabilities"
   | "delegate"
   | "task-status"
@@ -90,24 +90,30 @@ export type T3McpToolSummaryAction =
   | "html-render"
   | "send-to-user";
 
-export interface T3McpToolDefinition {
+export interface SubjectMcpToolDefinition {
   readonly displayName: string;
   readonly labels: readonly [action: string, running: string, completed: string, detail: string];
-  readonly icon: "t3-code" | "browser" | "device" | "pull-request";
-  readonly summaryAction: T3McpToolSummaryAction;
+  readonly icon: "subject-code" | "browser" | "device" | "pull-request";
+  readonly summaryAction: SubjectMcpToolSummaryAction;
 }
 
 function tool(
-  labels: T3McpToolDefinition["labels"],
-  summaryAction: T3McpToolSummaryAction,
-  icon: T3McpToolDefinition["icon"] = "t3-code",
+  labels: SubjectMcpToolDefinition["labels"],
+  summaryAction: SubjectMcpToolSummaryAction,
+  icon: SubjectMcpToolDefinition["icon"] = "subject-code",
   displayName = `${labels[0]} ${labels[3]}`,
-): T3McpToolDefinition {
+): SubjectMcpToolDefinition {
   return { displayName, labels, icon, summaryAction };
 }
 
-// Codex registers "t3-code-direct" for T3 tools kept out of Code Mode.
-const T3_MCP_SERVER_ALIASES = new Set([
+// Codex registers "subject-code-direct" for Subject tools kept out of Code Mode.
+const SUBJECT_MCP_SERVER_ALIASES = new Set([
+  "subject-code",
+  "subject_code",
+  "subjectcode",
+  "subject-code-direct",
+  "subject_code_direct",
+  // Legacy aliases for backward compatibility
   "t3-code",
   "t3_code",
   "t3code",
@@ -115,7 +121,7 @@ const T3_MCP_SERVER_ALIASES = new Set([
   "t3_code_direct",
 ]);
 
-const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
+const SUBJECT_MCP_TOOLS: Readonly<Record<string, SubjectMcpToolDefinition>> = {
   link_pull_request: tool(
     ["Link", "Linking", "Linked", "a pull request"],
     "link-pr",
@@ -227,28 +233,31 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   ),
   request_secret: tool(["Ask for", "Asking for", "Asked for", "a secret"], "secret-request"),
   create_threads: tool(["Create", "Creating", "Created", "T3 threads"], "thread-create"),
-  t3_thread_start: tool(["Start", "Starting", "Started", "a T3 thread"], "thread-create"),
-  t3_thread_list: tool(["List", "Listing", "Listed", "T3 threads"], "thread-list"),
-  t3_thread_read: tool(["Read", "Reading", "Read", "a T3 thread"], "thread-read"),
-  t3_thread_send: tool(["Send", "Sending", "Sent", "to a T3 thread"], "thread-send"),
-  t3_thread_wait: tool(["Wait", "Waiting", "Waited", "for a T3 thread"], "thread-wait"),
-  t3_workflow_stop: tool(
+  subject_thread_start: tool(["Start", "Starting", "Started", "a T3 thread"], "thread-create"),
+  subject_thread_list: tool(["List", "Listing", "Listed", "T3 threads"], "thread-list"),
+  subject_thread_read: tool(["Read", "Reading", "Read", "a T3 thread"], "thread-read"),
+  subject_thread_send: tool(["Send", "Sending", "Sent", "to a T3 thread"], "thread-send"),
+  subject_thread_wait: tool(["Wait", "Waiting", "Waited", "for a T3 thread"], "thread-wait"),
+  subject_workflow_stop: tool(
     ["Stop", "Stopping", "Requested a stop for", "a workflow"],
     "workflow-stop",
   ),
-  t3_background_wait: tool(
+  subject_background_wait: tool(
     ["Update", "Updating", "Updated", "background waits"],
     "background-wait",
   ),
-  t3_thread_interrupt: tool(
+  subject_thread_interrupt: tool(
     ["Interrupt", "Interrupting", "Requested an interrupt of", "a T3 thread"],
     "thread-interrupt",
   ),
-  t3_worktree_handoff: tool(
+  subject_worktree_handoff: tool(
     ["Hand off", "Handing off", "Handed off", "thread to a git worktree"],
     "worktree-handoff",
   ),
-  t3_worktree_status: tool(["Get", "Getting", "Got", "thread worktree status"], "worktree-status"),
+  subject_worktree_status: tool(
+    ["Get", "Getting", "Got", "thread worktree status"],
+    "worktree-status",
+  ),
   preview_status: tool(["Get", "Getting", "Got", "preview browser status"], "browser", "browser"),
   preview_open: tool(
     ["Open", "Opening", "Opened", "a page in the preview browser"],
@@ -361,99 +370,199 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   ),
   t3_workflow: tool(["Use", "Using", "Used", "workflow runs"], "thread-send"),
   t3_submit_output: tool(["Submit", "Submitting", "Submitted", "the result"], "thread-send"),
-  t3_queue_list: tool(["List", "Listing", "Listed", "queued messages"], "queue-list"),
-  t3_queue_read: tool(["Read", "Reading", "Read", "a queued message"], "queue-read"),
-  t3_queue_edit: tool(["Edit", "Editing", "Edited", "a queued message"], "queue-edit"),
-  t3_queue_cancel: tool(
+  subject_queue_list: tool(["List", "Listing", "Listed", "queued messages"], "queue-list"),
+  subject_queue_read: tool(["Read", "Reading", "Read", "a queued message"], "queue-read"),
+  subject_queue_edit: tool(["Edit", "Editing", "Edited", "a queued message"], "queue-edit"),
+  subject_queue_cancel: tool(
     ["Cancel", "Canceling", "Requested cancellation of", "a queued run"],
     "queue-cancel",
   ),
-  t3_queue_reorder: tool(["Reorder", "Reordering", "Reordered", "a queued run"], "queue-reorder"),
-  t3_queue_promote_to_steer: tool(
+  subject_queue_reorder: tool(
+    ["Reorder", "Reordering", "Reordered", "a queued run"],
+    "queue-reorder",
+  ),
+  subject_queue_promote_to_steer: tool(
     ["Steer with", "Steering with", "Requested steering with", "a queued message"],
     "queue-steer",
   ),
-  t3_pending_request_list: tool(
+  subject_pending_request_list: tool(
     ["List", "Listing", "Listed", "pending questions"],
     "question-list",
   ),
-  t3_pending_request_read: tool(["Read", "Reading", "Read", "pending questions"], "question-read"),
-  t3_pending_request_respond: tool(
+  subject_pending_request_read: tool(
+    ["Read", "Reading", "Read", "pending questions"],
+    "question-read",
+  ),
+  subject_pending_request_respond: tool(
     ["Answer", "Answering", "Answered", "pending questions"],
     "question-respond",
   ),
-  t3_thread_configuration: tool(
+  subject_thread_configuration: tool(
     ["Read", "Reading", "Read", "thread configuration"],
     "thread-configuration",
   ),
-  t3_thread_configure: tool(["Use", "Using", "Used", "thread model settings"], "thread-configure"),
-  t3_thread_transfer: tool(["Use", "Using", "Used", "thread transfers"], "thread-fork"),
-  t3_thread_fork: tool(["Fork", "Forking", "Requested a fork of", "this thread"], "thread-fork"),
-  t3_thread_merge_back: tool(
+  subject_thread_configure: tool(
+    ["Use", "Using", "Used", "thread model settings"],
+    "thread-configure",
+  ),
+  subject_thread_transfer: tool(["Use", "Using", "Used", "thread transfers"], "thread-fork"),
+  subject_thread_fork: tool(
+    ["Fork", "Forking", "Requested a fork of", "this thread"],
+    "thread-fork",
+  ),
+  subject_thread_merge_back: tool(
     ["Merge", "Merging", "Requested a merge of", "thread context"],
     "thread-merge",
   ),
-  t3_thread_search: tool(["Search", "Searching", "Searched", "thread content"], "thread-search"),
-  t3_thread_transfers: tool(["Read", "Reading", "Read", "thread transfers"], "thread-transfers"),
-  t3_thread_organize: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
-  t3_thread_update: tool(["Update", "Updating", "Updated", "T3 thread metadata"], "thread-update"),
-  t3_worktree_list: tool(["List", "Listing", "Listed", "workspace branches"], "worktree-list"),
-  t3_preview_list: tool(["List", "Listing", "Listed", "preview tabs"], "browser", "browser"),
-  t3_preview_close: tool(["Close", "Closing", "Closed", "a preview tab"], "browser", "browser"),
-  t3_environment_read: tool(
+  subject_thread_search: tool(
+    ["Search", "Searching", "Searched", "thread content"],
+    "thread-search",
+  ),
+  subject_thread_transfers: tool(
+    ["Read", "Reading", "Read", "thread transfers"],
+    "thread-transfers",
+  ),
+  subject_thread_organize: tool(
+    ["Organize", "Organizing", "Organized", "a thread"],
+    "thread-organize",
+  ),
+  subject_thread_update: tool(
+    ["Update", "Updating", "Updated", "T3 thread metadata"],
+    "thread-update",
+  ),
+  subject_worktree_list: tool(["List", "Listing", "Listed", "workspace branches"], "worktree-list"),
+  subject_preview_list: tool(["List", "Listing", "Listed", "preview tabs"], "browser", "browser"),
+  subject_preview_close: tool(
+    ["Close", "Closing", "Closed", "a preview tab"],
+    "browser",
+    "browser",
+  ),
+  subject_environment_read: tool(
     ["Read", "Reading", "Read", "environment preferences"],
     "environment-read",
   ),
-  t3_thread_handoff: tool(
+  subject_thread_handoff: tool(
     ["Ask", "Asking", "Asked", "to move this thread to another environment"],
     "thread-update",
   ),
-  t3_environment_links: tool(
+  subject_environment_links: tool(
     ["List", "Listing", "Listed", "linked environments"],
     "environment-links",
   ),
-  t3_environment_link: tool(
+  subject_environment_link: tool(
     ["Ask to link", "Asking to link", "Asked to link", "an environment"],
     "environment-link",
   ),
-  t3_environment_unlink: tool(
+  subject_environment_unlink: tool(
     ["Forget", "Forgetting", "Forgot", "a linked environment"],
     "environment-unlink",
   ),
-  t3_environment_preferences_update: tool(
+  subject_environment_preferences_update: tool(
     ["Update", "Updating", "Updated", "environment preferences"],
     "environment-update",
   ),
-  t3_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
-  t3_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
-  t3_thread_launch: tool(["Launch", "Launching", "Launched", "a project thread"], "thread-create"),
-  t3_thread_import: tool(
+  subject_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
+  subject_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
+  subject_thread_launch: tool(
+    ["Launch", "Launching", "Launched", "a project thread"],
+    "thread-create",
+  ),
+  subject_thread_import: tool(
     ["Import", "Importing", "Imported", "a thread from another environment"],
     "thread-create",
   ),
-  t3_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
-  t3_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
-  t3_project_create: tool(["Register", "Registering", "Registered", "a project"], "project-create"),
-  t3_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),
-  t3_project_delete: tool(["Delete", "Deleting", "Deleted", "a project"], "project-delete"),
-  t3_project_clone: tool(["Clone", "Cloning", "Cloned", "a repository"], "project-clone"),
-  t3_attachment_prepare_upload: tool(
+  subject_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
+  subject_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
+  subject_project_create: tool(
+    ["Register", "Registering", "Registered", "a project"],
+    "project-create",
+  ),
+  subject_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),
+  subject_project_delete: tool(["Delete", "Deleting", "Deleted", "a project"], "project-delete"),
+  subject_project_clone: tool(["Clone", "Cloning", "Cloned", "a repository"], "project-clone"),
+  subject_attachment_prepare_upload: tool(
     ["Prepare", "Preparing", "Prepared", "an attachment upload"],
     "attachment-prepare",
   ),
-  t3_attachment_discard: tool(
+  subject_attachment_discard: tool(
     ["Discard", "Discarding", "Discarded", "a pending attachment"],
     "attachment-discard",
   ),
-  t3_thread_send_attachments: tool(["Send", "Sending", "Sent", "attachments"], "attachment-send"),
+  subject_thread_send_attachments: tool(
+    ["Send", "Sending", "Sent", "attachments"],
+    "attachment-send",
+  ),
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
 };
 
-export const T3_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(T3_MCP_TOOLS));
+export const SUBJECT_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(SUBJECT_MCP_TOOLS));
 
-function normalizeT3McpToolLabel(value: string): string {
+// Backward compatibility: legacy t3_* tool names map to canonical subject_* names
+const LEGACY_TO_CANONICAL_TOOL_NAMES: ReadonlyMap<string, string> = new Map([
+  ["t3_thread_start", "subject_thread_start"],
+  ["t3_thread_list", "subject_thread_list"],
+  ["t3_thread_read", "subject_thread_read"],
+  ["t3_thread_send", "subject_thread_send"],
+  ["t3_thread_wait", "subject_thread_wait"],
+  ["t3_workflow_stop", "subject_workflow_stop"],
+  ["t3_background_wait", "subject_background_wait"],
+  ["t3_thread_interrupt", "subject_thread_interrupt"],
+  ["t3_worktree_handoff", "subject_worktree_handoff"],
+  ["t3_worktree_status", "subject_worktree_status"],
+  ["t3_preview_list", "subject_preview_list"],
+  ["t3_preview_close", "subject_preview_close"],
+  ["t3_environment_read", "subject_environment_read"],
+  ["t3_thread_handoff", "subject_thread_handoff"],
+  ["t3_environment_links", "subject_environment_links"],
+  ["t3_environment_link", "subject_environment_link"],
+  ["t3_environment_unlink", "subject_environment_unlink"],
+  ["t3_environment_preferences_update", "subject_environment_preferences_update"],
+  ["t3_theme_read", "subject_theme_read"],
+  ["t3_theme_set", "subject_theme_set"],
+  ["t3_thread_launch", "subject_thread_launch"],
+  ["t3_thread_import", "subject_thread_import"],
+  ["t3_project_list", "subject_project_list"],
+  ["t3_project_read", "subject_project_read"],
+  ["t3_project_create", "subject_project_create"],
+  ["t3_project_update", "subject_project_update"],
+  ["t3_project_delete", "subject_project_delete"],
+  ["t3_project_clone", "subject_project_clone"],
+  ["t3_attachment_prepare_upload", "subject_attachment_prepare_upload"],
+  ["t3_attachment_discard", "subject_attachment_discard"],
+  ["t3_thread_send_attachments", "subject_thread_send_attachments"],
+  ["t3_queue", "subject_queue"],
+  ["t3_pending_request", "subject_pending_request"],
+  ["t3_workflow", "subject_workflow"],
+  ["t3_queue", "subject_queue"],
+  ["t3_submit_output", "subject_submit_output"],
+  ["t3_queue_list", "subject_queue_list"],
+  ["t3_queue_read", "subject_queue_read"],
+  ["t3_queue_edit", "subject_queue_edit"],
+  ["t3_queue_cancel", "subject_queue_cancel"],
+  ["t3_queue_reorder", "subject_queue_reorder"],
+  ["t3_queue_promote_to_steer", "subject_queue_promote_to_steer"],
+  ["t3_pending_request_list", "subject_pending_request_list"],
+  ["t3_pending_request_read", "subject_pending_request_read"],
+  ["t3_pending_request_respond", "subject_pending_request_respond"],
+  ["t3_thread_configuration", "subject_thread_configuration"],
+  ["t3_thread_configure", "subject_thread_configure"],
+  ["t3_thread_transfer", "subject_thread_transfer"],
+  ["t3_thread_fork", "subject_thread_fork"],
+  ["t3_thread_merge_back", "subject_thread_merge_back"],
+  ["t3_thread_search", "subject_thread_search"],
+  ["t3_thread_transfers", "subject_thread_transfers"],
+  ["t3_thread_organize", "subject_thread_organize"],
+  ["t3_thread_update", "subject_thread_update"],
+  ["t3_worktree_list", "subject_worktree_list"],
+]);
+
+function resolveCanonicalToolName(name: string): string {
+  return LEGACY_TO_CANONICAL_TOOL_NAMES.get(name) ?? name;
+}
+
+function normalizeSubjectMcpToolLabel(value: string): string {
   return value.replace(/\s+(?:complete|completed)\s*$/i, "").trim();
 }
 
@@ -463,52 +572,70 @@ const toolNameCache = new Map<string, string | null>();
 const TOOL_NAME_CACHE_LIMIT = 10_000;
 const TOOL_NAME_CACHE_MAX_KEY_LENGTH = 256;
 
-function resolveT3McpToolName(value: string): string | null {
-  if (value.length > TOOL_NAME_CACHE_MAX_KEY_LENGTH) return parseT3McpToolName(value);
+function resolveSubjectMcpToolName(value: string): string | null {
+  if (value.length > TOOL_NAME_CACHE_MAX_KEY_LENGTH) return parseSubjectMcpToolName(value);
   const cached = toolNameCache.get(value);
   if (cached !== undefined) return cached;
-  const name = parseT3McpToolName(value);
+  const name = parseSubjectMcpToolName(value);
   if (toolNameCache.size >= TOOL_NAME_CACHE_LIMIT) toolNameCache.clear();
   toolNameCache.set(value, name);
   return name;
 }
 
 // ACP tool prefixes vary; match loosely but require a known display-name entry.
-function parseT3McpToolName(value: string): string | null {
-  const label = normalizeT3McpToolLabel(value);
+function canonicalizeNamespaceTool(tool: string): string {
+  const canonical = resolveCanonicalToolName(tool);
+  return Object.hasOwn(SUBJECT_MCP_TOOLS, canonical) ? canonical : tool;
+}
+
+function parseSubjectMcpToolName(value: string): string | null {
+  const label = normalizeSubjectMcpToolLabel(value);
   const mcpMatch = /^mcp__(?<server>.+?)__(?<tool>.+)$/i.exec(label);
   if (mcpMatch?.groups) {
     const { server, tool } = mcpMatch.groups;
     return server !== undefined &&
       tool !== undefined &&
-      T3_MCP_SERVER_ALIASES.has(server.toLowerCase())
-      ? tool
+      (SUBJECT_MCP_SERVER_ALIASES.has(server.toLowerCase()) ||
+        /^(?:t3|subject)[-_]?code(?:[-_]direct)?$/i.test(server))
+      ? canonicalizeNamespaceTool(tool)
       : null;
   }
 
   const namespaceMatch =
-    /^(?<server>t3[-_]code[-_]direct|t3-code|t3_code|t3code)(?:[.:/]|\s*·\s*)(?<tool>.+)$/i.exec(
+    /^(?<server>subject[-_]code[-_]direct|t3[-_]code[-_]direct|subject-code|subject_code|subjectcode|t3-code|t3_code|t3code)(?:[.:/]|__|\s*·\s*)(?<tool>.+)$/i.exec(
       label,
     );
   if (namespaceMatch?.groups) {
-    return namespaceMatch.groups.tool ?? null;
+    return namespaceMatch.groups.tool === undefined
+      ? null
+      : canonicalizeNamespaceTool(namespaceMatch.groups.tool);
   }
 
-  const prefixed = /^(?:mcp[-_]{1,2})?t3[-_ ]?code(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(label);
+  const legacySubjectNamespaceMatch =
+    /^(?:mcp[-_]{1,2})?t3[-_ ]?code(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(label);
+  const canonicalSubjectNamespaceMatch =
+    /^(?:mcp[-_]{1,2})?subject[-_ ]?code(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(label);
+  const prefixed = legacySubjectNamespaceMatch ?? canonicalSubjectNamespaceMatch;
   const candidate = prefixed?.groups?.tool ?? label;
-  if (Object.hasOwn(T3_MCP_TOOLS, candidate)) return candidate;
+  const canonical = resolveCanonicalToolName(candidate);
+  const resolved = Object.hasOwn(SUBJECT_MCP_TOOLS, canonical)
+    ? canonical
+    : Object.hasOwn(SUBJECT_MCP_TOOLS, candidate)
+      ? candidate
+      : null;
+  if (resolved !== null) return resolved;
   // OpenCode 2 thread prefixes can contain underscores; choose the longest known tool-name suffix.
-  if (!/^t3-code-/i.test(label)) return null;
+  if (!/^(?:t3|subject)-code-/i.test(label)) return null;
   let longest: string | null = null;
-  for (const tool of Object.keys(T3_MCP_TOOLS)) {
+  for (const tool of Object.keys(SUBJECT_MCP_TOOLS)) {
     if (label.endsWith(`_${tool}`) && tool.length > (longest?.length ?? 0)) longest = tool;
   }
   return longest;
 }
 
-export function resolveT3McpToolId(toolName: string | null | undefined): string | null {
-  const name = toolName == null ? null : resolveT3McpToolName(toolName);
-  return name !== null && Object.hasOwn(T3_MCP_TOOLS, name) ? name : null;
+export function resolveSubjectMcpToolId(toolName: string | null | undefined): string | null {
+  const name = toolName == null ? null : resolveSubjectMcpToolName(toolName);
+  return name !== null && Object.hasOwn(SUBJECT_MCP_TOOLS, name) ? name : null;
 }
 
 type SummaryInput = Readonly<Record<string, unknown>>;
@@ -519,53 +646,57 @@ const asSummaryInput = (input: unknown): SummaryInput | undefined =>
 /** Action tools present each call as the single-purpose tool its action replaced. */
 const ACTION_TOOLS: Readonly<Record<string, (action: string) => string | undefined>> = {
   preview_act: (action) => `preview_${action}`,
-  t3_queue: (action) => `t3_queue_${action}`,
-  t3_pending_request: (action) => `t3_pending_request_${action}`,
-  t3_thread_transfer: (action) =>
-    ({ fork: "t3_thread_fork", merge_back: "t3_thread_merge_back", status: "t3_thread_transfers" })[
-      action
-    ],
+  t3_queue: (action) => `subject_queue_${action}`,
+  subject_queue: (action) => `subject_queue_${action}`,
+  t3_pending_request: (action) => `subject_pending_request_${action}`,
+  subject_pending_request: (action) => `subject_pending_request_${action}`,
+  subject_thread_transfer: (action) =>
+    ({
+      fork: "subject_thread_fork",
+      merge_back: "subject_thread_merge_back",
+      status: "subject_thread_transfers",
+    })[action],
 };
 
 /** Pass the call's input so an action tool resolves to the labels and summary of its action. */
-export function resolveT3McpToolDefinition(
+export function resolveSubjectMcpToolDefinition(
   toolName: string | null | undefined,
   input?: unknown,
-): T3McpToolDefinition | null {
-  const name = toolName == null ? null : resolveT3McpToolName(toolName);
-  if (name === null || !Object.hasOwn(T3_MCP_TOOLS, name)) return null;
+): SubjectMcpToolDefinition | null {
+  const name = toolName == null ? null : resolveSubjectMcpToolName(toolName);
+  if (name === null || !Object.hasOwn(SUBJECT_MCP_TOOLS, name)) return null;
   const action = asSummaryInput(input)?.action;
   const actionTool = typeof action === "string" ? ACTION_TOOLS[name]?.(action) : undefined;
-  return actionTool !== undefined && Object.hasOwn(T3_MCP_TOOLS, actionTool)
-    ? T3_MCP_TOOLS[actionTool]!
-    : T3_MCP_TOOLS[name]!;
+  return actionTool !== undefined && Object.hasOwn(SUBJECT_MCP_TOOLS, actionTool)
+    ? SUBJECT_MCP_TOOLS[actionTool]!
+    : SUBJECT_MCP_TOOLS[name]!;
 }
 
 /** Tools whose summary depends on which fields a call sets. */
 const ACTION_SUMMARIES: Readonly<
-  Record<string, (input: SummaryInput) => T3McpToolSummaryAction | undefined>
+  Record<string, (input: SummaryInput) => SubjectMcpToolSummaryAction | undefined>
 > = {
-  t3_thread_configure: ({ modelSelection }) =>
+  subject_thread_configure: ({ modelSelection }) =>
     modelSelection === undefined ? "thread-configuration" : "thread-configure",
   schedule_task: ({ scheduledTaskId }) =>
     scheduledTaskId === undefined ? "schedule-create" : "schedule-update",
 };
 
-export function resolveT3McpSummaryAction(
+export function resolveSubjectMcpSummaryAction(
   toolName: string | null | undefined,
   input: unknown,
-): T3McpToolSummaryAction | null {
-  const definition = resolveT3McpToolDefinition(toolName, input);
+): SubjectMcpToolSummaryAction | null {
+  const definition = resolveSubjectMcpToolDefinition(toolName, input);
   if (definition === null) return null;
-  const summarize = ACTION_SUMMARIES[resolveT3McpToolName(toolName!) ?? ""];
+  const summarize = ACTION_SUMMARIES[resolveSubjectMcpToolName(toolName!) ?? ""];
   const fields = asSummaryInput(input);
   return (fields && summarize?.(fields)) ?? definition.summaryAction;
 }
 
-export function resolveT3McpToolPresentation(
+export function resolveSubjectMcpToolPresentation(
   toolName: string | null | undefined,
   input?: unknown,
-): T3McpToolPresentation | null {
-  const definition = resolveT3McpToolDefinition(toolName, input);
-  return definition === null ? null : { displayName: definition.displayName, logo: "t3-code" };
+): SubjectMcpToolPresentation | null {
+  const definition = resolveSubjectMcpToolDefinition(toolName, input);
+  return definition === null ? null : { displayName: definition.displayName, logo: "subject-code" };
 }

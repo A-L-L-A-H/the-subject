@@ -18,7 +18,7 @@ flowchart TD
     GATE --> ENG["Pure Orchestrator + Execution Workers"]
     ENG -->|"Workspace Root Write Containment"| REPO["Authorized Project / Worktree Paths"]
     GATE -->|"Fail-Closed Pre-Exec SHA-256 Chain"| AUD["Isolated THESUBJECT_HOME/audit/*.jsonl (No Agent Write Access)"]
-    ENG -.->|"HARD BLOCKED"| PROTECTED["~/.t3/userdata + THESUBJECT_HOME/audit + Keychains"]
+    ENG -.->|"HARD BLOCKED"| PROTECTED["~/.subject/userdata + THESUBJECT_HOME/audit + Keychains"]
 ```
 
 An **environment** runs as its OS user intentionally (not a container sandbox for the primary developer account). Security enforces **who obtains a session, strict privilege narrowing, mode/policy ceilings, credential hygiene, and tamper-resistant accountability**.
@@ -54,7 +54,7 @@ An **environment** runs as its OS user intentionally (not a container sandbox fo
 
 - **Configuration Placeholders Only:** Runtime configuration consumes placeholders via isolated local OS stores / env config (`${THESUBJECT_HOME}`, `${THESUBJECT_DEV_AUTH_TOKEN}` dev-only admin, `${PROVIDER_API_KEY}`, `${GIT_FORGE_TOKEN}`, `${WEBHOOK_SIGNING_SECRET}`)—never hardcoded in bundles or committed to `.thesubject/policy.json`.
 - **Secret Ref Access (`providers:manage`):** Resolving named secret-provider references requires `providers:manage` on top of the RPC's base scope (`04_environment-auth.md`).
-- **Workspace Write Containment (`WorkspaceFileSystem.ts`):** `filesystem:read` intentionally follows OS user read scope; all writes remain strictly contained inside canonical project/worktree roots (symlinks resolved) and block `~/.t3/userdata` and `THESUBJECT_HOME/audit/`.
+- **Workspace Write Containment (`WorkspaceFileSystem.ts`):** `filesystem:read` intentionally follows OS user read scope; all writes remain strictly contained inside canonical project/worktree roots (symlinks resolved) and block `~/.subject/userdata` and `THESUBJECT_HOME/audit/`.
 - **Client XSS / IPC Sandbox:** Untrusted rendered markdown, HTML previews, and agent output render isolated from Electron preload/Node/IPC.
 - **Data Minimization & Opt-Out Privacy:** Local telemetry stays local by default; optional product analytics (`AnalyticsService.ts`) strictly omit code, prompts, paths, and credentials and obey opt-out switches.
 

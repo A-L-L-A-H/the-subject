@@ -578,7 +578,7 @@ const handleAnthropicMessages = Effect.gen(function* () {
   });
 });
 
-export const routes = [
+const routes = [
   HttpRouter.route("GET", "/v1/models", handleListModels),
   HttpRouter.route("GET", "/v1/models/:id", handleGetModel),
   HttpRouter.route("POST", "/v1/chat/completions", handleChatCompletions),

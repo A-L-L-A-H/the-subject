@@ -67,7 +67,7 @@ flowchart LR
 | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------ |
 | **Git & Worktrees**     | Prune git worktree admin metadata when folder was already deleted by user; clean stale `.git/worktrees/*/locked` older than threshold with dead tracked PID                     | Deleting a worktree containing uncommitted changes, untracked user files, or unpushed commits; running `git reset --hard` |
 | **Processes & Ports**   | Send `SIGTERM` (then `SIGKILL` after grace period) ONLY to PIDs spawned and tracked by Subject's own `process` registry + matching CWD/socket; release dead port leases in `F1` | `pkill -f`, `pgrep \| kill`, or killing any process by name/path substring (`AGENTS.md` Safety Invariant #1)              |
-| **Database & Storage**  | Run `PRAGMA wal_checkpoint`; purge expired pairing/guest tokens; trim ring-buffered trace tables older than retention window after metadata backup                              | Touching `~/.t3/userdata` (`AGENTS.md` Safety Invariant #2); dropping event journal tables; deleting secrets              |
+| **Database & Storage**  | Run `PRAGMA wal_checkpoint`; purge expired pairing/guest tokens; trim ring-buffered trace tables older than retention window after metadata backup                              | Touching `~/.subject/userdata` (`AGENTS.md` Safety Invariant #2); dropping event journal tables; deleting secrets         |
 | **AI Routing & Quotas** | Auto-failover between healthy runtimes along `AiRoutingPolicy.fallbackOrder`; trip Circuit Breaker (`TRIPPED_PAUSED`) after 3 identical tool failures                           | Auto-recharging paid APIs, bypassing `airgapped` locality lock, or lowering `ManagedPolicy` hard denials                  |
 
 ---
@@ -78,4 +78,4 @@ flowchart LR
 - **Externalized Append-Only Audit Trail (`F4`):** Every automated heal, cron slot run, circuit-breaker trip, and policy override writes `{ timestampIso, ruleId, actor: "system_reconciler" | "doctor" | "user", beforeState, afterState, entrySha256 }` to `THESUBJECT_HOME/audit/YYYY-MM.jsonl`.
 - **Developer & CI Guardrails (`vp run check:changed`):**
   - Keep `Check` and `Security` GitHub Actions green on every PR.
-  - Enforce `shadcn/no-restyle`, `thesubject/no-low-value-comments`, `i18n:check`, and side-by-side desktop/state isolation tests so refactors never silently reintroduce `t3code` collisions or boot regressions (protecting O(1) Bun `HeapAttribution` boot).
+  - Enforce `shadcn/no-restyle`, `thesubject/no-low-value-comments`, `i18n:check`, and side-by-side desktop/state isolation tests so refactors never silently reintroduce `subjectcode` collisions or boot regressions (protecting O(1) Bun `HeapAttribution` boot).

@@ -1847,6 +1847,7 @@
   "57e875b79b98ab82": "Ouvrir les tickets",
   "369fa04829d44f9e": "Utiliser The Subject dans une autre app (MCP)",
   "6050f22f63e2bcb5": "Ouvrir les workflows",
+  "1fb9e1cc4af35596": "Open swarm dashboard",
   "a0cc19e60dd99851": "Ouvrir l’utilisation",
   "46694969044eee98": "Activer la zone de travail suivante",
   "0a1011328ba42eef": "Activer la zone de travail précédente",
@@ -2402,7 +2403,7 @@
   "e075244ca816ebf6": "Enregistrer l’action",
   "f16b6d8ef68bab61": "Échec de l’import de « {name} ».",
   "924d4b8e011c9127": "Échec de l’import de l’action.",
-  "0421f870f82997bc": "Importer",
+  "fdbac541d28cc70d": "Import",
   "06690d4ce0d19c30": "Modifier {name}",
   "ecb748ae62a9a0b8": "Ajouter un script de projet",
   "56cbda4e9747cfb0": "Ajouter une action",
@@ -2846,19 +2847,19 @@
   "49eda70cfd56e621": "S’exécute au démarrage d’un fil dans un worktree et à la restauration de son dossier",
   "188ccaa1199f5611": "S’exécute à la suppression du worktree d’un fil",
   "7e8476e7306acabe": "Autoriser ce projet à exécuter ses commandes de worktree ?",
-  "8e11914556fd8b13": [
+  "2f3ab14fc03cd1c0": [
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " prépare les fils en worktree avec ses propres commandes issues de ",
+    " sets up worktree threads with its own commands from ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3.json"
+      "c": "subject.json"
     },
-    ". Elles s’exécutent sur la machine de cet environnement avec vos autorisations, hors de tout bac à sable d’agent. La question vous sera reposée chaque fois que leur texte changera."
+    ". They run on this environment's machine with your permissions, outside any agent sandbox. You are asked again whenever their text changes."
   ],
   "46807acd02a4ff72": "Approuver et continuer",
   "2ac142f34e5dabc2": "Dépôts dans le nouveau worktree : {selection}",
@@ -2975,6 +2976,7 @@
   "31c0e82df652d28e": "The Subject n’a pas pu ouvrir de nouveau fil.",
   "eb9ecb0cb72121a0": "Cette machine ne peut pas démarrer de fils sans projet.",
   "32e2dbf6abe8c748": "Lancement du tri…",
+  "89962052909a78d2": "Failed to load swarm data",
   "ce5c66ae967fd7c8": "Actions sur le fil indisponibles",
   "d4f0043ab9348e2c": "Ce fil n’est pas encore chargé.",
   "de2cfd4a757c656a": "Impossible d’archiver tant que le fournisseur est actif.",
@@ -3063,6 +3065,45 @@
   "5e4a0e56a0788d86": "Contenu enregistré après",
   "6d5a8b471a561b9d": "Explorateur de fichiers",
   "83a174f9e78fe2f1": "Fichiers",
+  "71ee67399606e2f9": "Close detail panel",
+  "719d2dba7a6f5576": "Loading swarm data...",
+  "e1c02755cff82381": "Error loading swarm: ",
+  "9bbecec926c3b695": "Réessayer",
+  "25fa8e0dc5e13b8b": "Swarm Dashboard",
+  "f518464d1f0a4685": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " workers across ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " waves"
+  ],
+  "893bb44a7b9c9094": "Actualiser",
+  "a4e182b688d07055": "Swimlanes",
+  "e3ae14e26cbe3cb8": "Scope Radar",
+  "a8628c5533709e41": "Telegraphic Feed",
+  "41cac52683b24940": "Wave",
+  "882899ce03a4baa3": "Role",
+  "871de2ff694bcbaa": "Model Tier",
+  "d3e8bb7d23e4f51a": "State",
+  "7c106373c3304141": "Review Status:",
+  "892d55e422b110f7": [
+    "Owner Files (",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ")"
+  ],
+  "f6301afbd01b69a9": "Assigned:",
+  "33966e5c5c52b561": "Updated:",
   "9fee8d9244661fdf": "Accueil",
   "a1c2e064ead9e88d": "Impossible de démarrer un nouveau fil",
   "c9f0735ef91f895b": "Le projet est toujours disponible. Essayez de rouvrir le brouillon.",
@@ -4028,7 +4069,6 @@
       "v": "v"
     }
   ],
-  "9bbecec926c3b695": "Réessayer",
   "4fd8927b7afc2a92": "Copier le message",
   "6f8651e48261911a": "Réflexion",
   "ac511f991a3c1fab": "Recherche web",
@@ -4133,7 +4173,6 @@
   "4740c38b2edd194d": "Lecture seule. Ces sous-agents ne peuvent pas recevoir de messages.",
   "5a0125dd9241cdec": "Chargement…",
   "292cccd1075abd6e": "Le fournisseur n’a aucune trace des sous-agents lancés par cet appel.",
-  "893bb44a7b9c9094": "Actualiser",
   "9c1ae7fa9c9b2d0d": "Les étapes précédentes ne sont pas affichées.",
   "19074843c7d134dc": "Pas encore de transcription.",
   "e1ae6781c12a346b": "Ouvrir",
@@ -6115,8 +6154,8 @@
   "9432b465cb835588": "Ouvrez la Control UI, puis + et Plugins, et choisissez Add MCP server.",
   "3191819eb8f1e73e": "Collez l’URL, puis choisissez Streamable HTTP et OAuth.",
   "afd8b403adb19284": "Sélectionnez Sign in pour ce serveur dans Settings → MCP.",
-  "772cd5ffe0f006d8": "Ajoutez thesubject sous mcp_servers dans ~/.hermes/config.yaml, avec l’URL et auth: oauth.",
-  "dac3e3eb509de945": "Exécutez hermes mcp login thesubject.",
+  "60b80e09621893dd": "Add subjectcode under mcp_servers in ~/.hermes/config.yaml, with the URL and auth: oauth.",
+  "2b7ba328d3ae8beb": "Run hermes mcp login subjectcode.",
   "147c7a52c9157e52": "Sur un hôte distant, recollez l’URL finale quand elle vous est demandée.",
   "8e8bd1433e27f411": "Ajoutez un serveur MCP distant avec OAuth.",
   "3a986e1dea8c710f": "Copier l’URL et ouvrir {app}",
@@ -9398,10 +9437,10 @@
   "74a80f881d59c64d": "Commandes exécutées dans le checkout de ce projet ou dans son worktree, avec des raccourcis facultatifs.",
   "b021ef2874c6c24b": "Actions différentes selon les checkouts",
   "1e0bbb3a6c4afd6c": "Réduisez la sélection ci-dessus à un seul checkout pour modifier sa liste. Ajouter une action ici l’ajoute à chaque checkout sélectionné.",
-  "8fadca1175fbcbd8": "t3.json n’est pas valide",
-  "917d2359f549794c": "Un fichier t3.json existe dans ce checkout mais son analyse échoue, donc toutes les actions et icônes qu’il déclare sont ignorées. Vérifiez la syntaxe JSON et les valeurs des icônes.",
+  "d38ad2219af451ae": "subject.json is invalid",
+  "1e7f15aff4135804": "A subject.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.",
   "df4cf566c6d08a4b": "Importer des scripts",
-  "2aaeffe4fe3d29d7": "Importer depuis t3.json",
+  "1baf5c53e19662dd": "Import from subject.json",
   "84f1752d64c3152e": "Ajoute les actions déclarées par ce checkout sans les modifier d’abord.",
   "3b893da0373ab50e": "Ajouter une action",
   "5afea423d829496e": "Ce fournisseur n’est pas disponible dans cet environnement.",
@@ -9418,7 +9457,7 @@
   "2f65da0a2375c66a": "Automatique (mixte)",
   "369304844a14a649": "Aucun fournisseur disponible",
   "846ba52561c0e6bb": "Où démarrent les nouveaux fils de ce projet.",
-  "af64dbd4bfce12aa": "Où démarrent les nouveaux fils. Les projets et leur t3.json peuvent le remplacer.",
+  "67d44080981085f1": "Where new threads start. Projects and their subject.json can override it.",
   "8ab693ae67cd5e86": "Réinitialiser l’espace de travail par défaut à la valeur par défaut",
   "d1d1342ccb83a14b": "Espace de travail par défaut",
   "a22721e847136f21": "Indisponible",
@@ -9449,7 +9488,7 @@
   "9290d5de050e5302": "Méthode de fusion par défaut des pull requests",
   "3619911bbdb05fc1": "Dernière sélection",
   "87717de46afcdaed": "Comment les nouveaux worktrees de ce projet remplissent les sous-modules git.",
-  "3212b4d0725a27c7": "Comment les nouveaux worktrees remplissent les sous-modules git. Les projets et leur t3.json peuvent le remplacer.",
+  "de9839a34b125f81": "How new worktrees populate git submodules. Projects and their subject.json can override it.",
   "74a80f6d7962be21": "Réinitialiser les sous-modules des worktrees à la valeur par défaut",
   "1c97d5a78ca1fdb6": "Sous-modules des worktrees",
   "2c2b437431e4cd1d": "Aucun fournisseur disponible",
@@ -9553,14 +9592,14 @@
   "a0c772d32a233da6": "Impossible de révoquer l’approbation",
   "5ccd5614c65f8d1f": "Révoquer l’approbation de la commande {kind}",
   "80c3794a5fa12f3a": "Approuver la commande {kind}",
-  "f206891e124c77b0": [
-    "Le ",
+  "fedf553d069bc752": [
+    "This project's ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3.json"
+      "c": "subject.json"
     },
-    " de ce projet prépare les fils en worktree avec ses propres commandes. Elles s’exécutent sur la machine de cet environnement avec vos autorisations, et uniquement telles qu’approuvées ici : une commande dont le texte change doit être approuvée de nouveau."
+    " sets up worktree threads with its own commands. They run on this environment's machine with your permissions, and only as approved here: a command whose text changes needs approval again."
   ],
   "8e73b883d41d4102": "Désactivé",
   "f6a91589456cca50": "Approuvée",
@@ -10445,7 +10484,7 @@
   "dfd5b72fe7308d9e": "Enregistré sur cet appareil. Sélectionnez Tous les projets pour le modifier.",
   "091be13f50490708": "Varie selon les environnements sélectionnés",
   "06e9973f7537ed51": "Remplacé pour ce projet",
-  "b1d09e365249f87b": "Hérité du t3.json du dépôt",
+  "9bfe80280216d2ad": "Inherited from the repository's subject.json",
   "539b097411fd1307": "Hérité de l’environnement",
   "6340f81c024cfe12": "Hérité de {environment}",
   "49a60879f4348f46": "Défini sur l’environnement",
@@ -11010,7 +11049,7 @@
   "00469926c7027e2d": "équilibré performances économie batterie avancé git fetch fournisseur état actualisation hôte énergie surveillance inactif politique",
   "54e33e572cc71746": "espace de travail par défaut mode brouillon local worktree",
   "b2ece956b72c4a48": "Sous-modules",
-  "579153f275a1636f": "git sous-module init récursif premier niveau aucun worktree t3.json",
+  "a1c835814404a74f": "git submodule init recursive top-level none worktree subject.json",
   "88553740587a9beb": "Partir du remote",
   "4a172e139167badc": "nouveaux worktrees démarrer remote origin dernière branche récupérée locale",
   "30aac12099fcaf53": "Dossier de départ d’Ajouter un projet",
@@ -11099,7 +11138,7 @@
   "39e4c844a9d56a1d": "pull request pr revue guidée guide résumé mainteneur",
   "92768257198ff840": "Instructions des guides de revue",
   "f27f2e85e05f664c": "pull request pr revue guidée guide préférences goût prompt personnalisé",
-  "01cff0c3cb858073": "commandes scripts configuration exécuter serveur de dev extraction worktree t3.json importer",
+  "c76d458f7d8995e8": "commands scripts setup run dev server checkout worktree subject.json import",
   "756e41fd7e0b044c": "dossiers suivis multi dépôt espace de travail code-workspace réanalyser ajouter dossier",
   "c349ea1db3f9e9f1": "Icône de l’environnement",
   "18bd7981d6c50994": "machine glyphe barre latérale mac mini studio portable bureau serveur cloud vm",
@@ -12409,6 +12448,7 @@
   "5c2445f31bc55cc6": "Accueil The Subject",
   "73d97e77010a4321": "The Subject",
   "8e9626aa27cb188a": "Tickets",
+  "3735cfe26a5c88f5": "Swarm",
   "9d2fc1003e82feb1": "Utilisation",
   "df05cc230b754ae4": "The Subject",
   "20283eb1dd6119f9": "{count, plural, one {{count} pièce jointe} other {{count} pièces jointes}}",
@@ -12603,6 +12643,122 @@
   "ffaa75d2db1e7cc1": "La mise à jour ne s’est pas appliquée",
   "1156d03a54f781a6": "The Subject est toujours en {current}. Installez à nouveau {version} depuis le bouton de mise à jour.",
   "49214c047fbb1606": "Mise à jour du fournisseur interrompue",
+  "65267f4a6abc3a25": "Offload Telemetry",
+  "9a0ac53e162c6e36": "Magpie Router: ",
+  "933fa7740fe8c681": {
+    "i": 1,
+    "k": "_gt_value_1",
+    "v": "v"
+  },
+  "7b1db1d59e322c2d": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "ms"
+  ],
+  "5feac72621983d0e": "group latency",
+  "7a73aef43c2037e9": "never-stuck",
+  "474761bd74017743": "local routers discovered",
+  "0d3482558791cc0a": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "%"
+  ],
+  "ca97c071ba227c8d": "offload ratio",
+  "44ef3b6dd59141e3": "tokens saved",
+  "94493230e3966179": "Updated",
+  "06c111b85477c15d": "Scope radar visualization showing worker file ownership and dependencies",
+  "94a466a2914f108e": "Worker:",
+  "2c4d8e832d78d05a": "Role:",
+  "b19fe62945358391": "Type:",
+  "30ab38bae2f1c651": "⚠ Scope Violation",
+  "1d804415f7fd9aa0": "Deps:",
+  "454480b63195e7d1": "No scope data available",
+  "470d869ffe05d26a": "Run a swarm to see ownerFiles scope radar",
+  "f8194bef822e0a16": "OwnerFiles Scope Radar",
+  "30328c8d855a8a73": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " violations"
+  ],
+  "db115b9f7fa986d4": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " files"
+  ],
+  "ddfe66e0a179bd63": "Scope Violation",
+  "0b34a78ddb1b0ba3": "Normal File",
+  "c54218985378eadc": "Dependency",
+  "e011a4b18d051089": "Violation Edge",
+  "4225edf91729fe99": "Select worker {agent}",
+  "61fe812295758329": "Close drawer",
+  "bb80720acd50c8e8": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " entries"
+  ],
+  "ea60574c5eacd41e": "No telegraphic entries yet",
+  "fe1c8f3cd7566c1a": "▸ Details",
+  "95074b0ea444f53b": [
+    "Entry #",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "c710ee112651e1dd": "Summary",
+  "31864d7e9703a88a": "Full Diff",
+  "47c15ed24a9dd223": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " lines"
+  ],
+  "eceb9af78a8db08b": "Test Output",
+  "f040efacf74122f8": "Attack Vectors",
+  "716ae60ae12a0acd": "Sequence",
+  "066217798e6896ad": "Agent",
+  "204167c06dc9fb6e": "Status",
+  "3f384defd2b1a761": "Timestamp",
+  "53941d79b305e8d0": "No Review",
+  "83570a9ff6d6afa8": [
+    "Round ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "f8e3aee25a001bc9": "r2 reached",
+  "f6624ba48db8b154": "Wave {wave} workers",
+  "03d06fb9c896357e": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " workers"
+  ],
+  "43627f4af3690180": "No workers in this wave",
+  "490a97736c93818f": "Assigned",
+  "6443e6a39b64d5de": "Owner Files:",
   "52adbc863aeb5e59": "Échec de la copie",
   "0944728904d886d2": "Saturation et luminosité de {label}",
   "dded2cb4e4d26338": "Saturation de {label}",

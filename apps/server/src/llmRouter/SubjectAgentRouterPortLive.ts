@@ -76,7 +76,7 @@ const toSessionPortError =
       cause,
     });
 
-export const layerRouterPort = Layer.effect(
+const layerRouterPort = Layer.effect(
   SubjectAgentRouterPort,
   Effect.gen(function* () {
     const router = yield* LlmRouterService.LlmRouterService;
@@ -125,7 +125,7 @@ export const layerRouterPort = Layer.effect(
   }),
 );
 
-export const layerSessionPort = Layer.effect(
+const layerSessionPort = Layer.effect(
   SubjectAgentSessionPort,
   Effect.gen(function* () {
     const store = yield* SubjectAgentSessionStore.SubjectAgentSessionStore;
@@ -214,4 +214,3 @@ export const layerSessionPort = Layer.effect(
 );
 
 export const layer = Layer.mergeAll(layerRouterPort, layerSessionPort);
-export const SubjectAgentRouterPortLive = layer;

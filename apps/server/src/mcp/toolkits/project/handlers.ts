@@ -39,7 +39,7 @@ import {
   resolveProjectSettings,
 } from "@thesubject/shared/projectSettings";
 import { resolveProjectScripts } from "@thesubject/shared/projectScripts";
-import { parseT3ProjectFile } from "@thesubject/shared/t3ProjectFile";
+import { parseSubjectProjectFile } from "@thesubject/shared/subjectProjectFile";
 import {
   providerOptionDescriptors,
   refuseAgentModePick,
@@ -120,7 +120,7 @@ const projectWorktreePath = Effect.fn("mcp.assertProjectWorktree")(function* (
   });
 });
 
-/** The composer falls back to the project's t3.json when no setting picks the mode. */
+/** The composer falls back to the project's subject.json when no setting picks the mode. */
 const projectFileThreadEnvMode = Effect.fn("mcp.projectFileThreadEnvMode")(function* (
   workspaceRoot: string,
 ) {
@@ -131,7 +131,7 @@ const projectFileThreadEnvMode = Effect.fn("mcp.projectFileThreadEnvMode")(funct
   return resolveProjectFileBackedSetting(
     "defaultThreadEnvMode",
     null,
-    contents === null ? null : parseT3ProjectFile(contents),
+    contents === null ? null : parseSubjectProjectFile(contents),
   ).value;
 });
 

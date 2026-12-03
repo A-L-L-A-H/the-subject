@@ -1416,6 +1416,7 @@
   "2e684630750efb96": "Execução",
   "6a48fd0a37e725a1": "Jurídico",
   "60894ad472e4cdee": "Configurar {product}",
+  "f7c2e4f6fb1f8c88": "Swarm Dashboard",
   "300a948f90c4d75c": "Voltar",
   "90896a7348c4e7ce": "Abrir configurações",
   "6df89a3609273ddf": "Voltar ao início",
@@ -1539,6 +1540,7 @@
   "8bdedbf15473479f": "A sessão do {product} não está disponível.",
   "23b1dfa942028e49": "Não foi possível carregar a identidade do dispositivo móvel: {cause}",
   "9e3ddc12ab6f7982": "Ambientes {feature} só estão disponíveis no app desktop.",
+  "89962052909a78d2": "Failed to load swarm data",
   "648d9c9d195935df": "Reconecte-se a este ambiente e tente novamente.",
   "58338c75c462f236": "Não foi possível ler este arquivo.",
   "7b85b60b86db3870": "O arquivo local não está disponível.",
@@ -1697,6 +1699,56 @@
   "e29263a611de039f": "A transcrição de voz exige um dispositivo compatível com {platform} ou posterior.",
   "111ee7a49fa0717c": "A transcrição de voz não conseguiu preparar este idioma.",
   "69a56aab78773a39": "A transcrição de voz não suporta nenhum dos seus idiomas.",
+  "b4013dbb802089b2": "Close details",
+  "a4e182b688d07055": "Swimlanes",
+  "e3ae14e26cbe3cb8": "Scope Radar",
+  "a768de5830c8227e": "Telegraphic",
+  "719d2dba7a6f5576": "Loading swarm data...",
+  "933fa7740fe8c681": {
+    "i": 1,
+    "k": "_gt_value_1",
+    "v": "v"
+  },
+  "5ed9270bc6814424": "No persisted swarm workers yet",
+  "583d13232b056869": "Workers, review verdicts, and scope violations will appear once persisted.",
+  "164fcf2bfb98ab06": "Loading scope radar...",
+  "f0e00c78e33cf40d": "No scope data persisted",
+  "dc8ada7e529466ef": "Worker Details",
+  "4f1b564bd6ac813a": "✕",
+  "ab42ad6066249589": "Unassigned Workers",
+  "791774d9317c6faa": "No brief provided",
+  "6d366e1f110dad3c": "Unassigned wave",
+  "ebdd4b23a8d79ac2": "No model tier",
+  "db115b9f7fa986d4": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " files"
+  ],
+  "e473d046eaf32c59": [
+    "Scope Violations (",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ")"
+  ],
+  "83570a9ff6d6afa8": [
+    "Round ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "1cef5e4cdbef9412": "r1/r2 counter from reviewer verdicts",
+  "41e760e1bc3d1da2": "Owner Files",
+  "77bcb478ff7be6e1": "No files assigned",
+  "490a97736c93818f": "Assigned",
+  "94493230e3966179": "Updated",
   "698777de597615cd": "Esta conexão não pode alterar anexos.",
   "cfb0490470fb3ed4": "Remova os anexos do editor de mensagens antes de editar esta mensagem.",
   "c62461e347b50dcf": "Thread",
@@ -1828,6 +1880,52 @@
   "9a3550cf75561a43": "Próxima redefinição {time}",
   "a4b4e5eb6d313af9": "Redefinição {time}",
   "22b4900ff385eebe": "Horário de redefinição indisponível",
+  "cf713f4b08fa0e5e": "Router Health",
+  "01ca8d89ab46f13d": "Magpie Local Router",
+  "91c35f4e60240d13": "Group Latency",
+  "923a078651a814ba": "Never-Stuck",
+  "b7561da6c3736006": "Local Routers",
+  "ed8283e8a28b60bf": "Offload Ratio",
+  "fd605885281ffb71": "Local First",
+  "21773cd34ee9256c": "Cloud Offload",
+  "cbd1f672086b2536": "Token Savings",
+  "4d24b119d9e6a3ff": "Estimated vs baseline",
+  "f52675279b584efe": "tokens",
+  "c99da25993407765": "Last Updated",
+  "e9ddacf5496b38a4": "Pull to refresh",
+  "8c32e9085e525c19": "Aumentar zoom",
+  "419719298a7acaea": "Diminuir zoom",
+  "164dcb32e690fb3b": "Reset view",
+  "dd2eb02ae16c4889": "Violation",
+  "73a7d09dd6961ef3": "Contract",
+  "e011a4b18d051089": "Violation Edge",
+  "f66476f49174e8ce": "+",
+  "b22bca1cf0436cb6": "−",
+  "6e2640f5342b43b3": "↻",
+  "95074b0ea444f53b": [
+    "Entry #",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
+  "c710ee112651e1dd": "Summary",
+  "3f384defd2b1a761": "Timestamp",
+  "31864d7e9703a88a": "Full Diff",
+  "eceb9af78a8db08b": "Test Output",
+  "af7bcea792ee5c6f": "Attack Vectors Probed",
+  "a838224ff0699cf9": "No telegraphic entries",
+  "03d06fb9c896357e": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " workers"
+  ],
+  "43627f4af3690180": "No workers in this wave",
+  "6443e6a39b64d5de": "Owner Files:",
   "2e3c5b8d59dc8455": "Navegar para cima",
   "d54cd153f6e13f09": "Mais ações",
   "701964090d7b3438": "Limpar pesquisa",
@@ -1947,8 +2045,6 @@
   "40269a025cb98db7": "Liberar o controle",
   "61fb04cd857a1a22": "Recarregamento forçado",
   "863f86bb80c0ea6a": "Zoom ({percent}%)",
-  "8c32e9085e525c19": "Aumentar zoom",
-  "419719298a7acaea": "Diminuir zoom",
   "10ead3798109659b": "Tamanho real",
   "18a7b95d996e82ed": "Viewport",
   "2177b9daf16f3d45": "Dados do site",

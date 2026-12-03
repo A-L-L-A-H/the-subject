@@ -7,7 +7,13 @@ import {
   validateEditPreflight,
 } from "./hashline.ts";
 import { createContextKernel } from "./contextKernel.ts";
-import { buildPdrFailureDigest, createGreenAnchorLatch, evaluateEarlyStop } from "./greenAnchor.ts";
+import {
+  buildCiTriageDigest,
+  buildPdrFailureDigest,
+  createGreenAnchorLatch,
+  evaluateEarlyStop,
+  evaluateTierEscalation,
+} from "./greenAnchor.ts";
 
 const FIXED_NOW = 1_700_000_000_000;
 
@@ -93,6 +99,47 @@ describe("3-zone contextKernel", () => {
       "<volatile_context>",
     );
   });
+
+  it("records mid-flight swapModel gear shifts while preserving frozen Zone 0 and Zone 1 hashes", () => {
+    const kernel = createContextKernel({
+      zone0: {
+        system: "You are a coding agent.",
+        tools: [{ name: "edit", inputSchema: { type: "object" } }],
+      },
+      initialRepoSkeleton: "packages/llm-router/src/agent/contextKernel.ts",
+      initialModel: "claude-sonnet-4-5",
+    });
+
+    const before = kernel.compileRequest({ model: "claude-sonnet-4-5" });
+    kernel.appendTurn({ role: "user", content: "Fix failing test" });
+    kernel.setVolatileTail({ cwd: "/repo", turnNumber: 2 });
+
+    const shift = kernel.swapModel({
+      toModel: "claude-opus-4-6",
+      reason: "2 consecutive red turns",
+      tierDelta: 1,
+      nowMs: FIXED_NOW,
+    });
+
+    expect(shift).toEqual({
+      fromModel: "claude-sonnet-4-5",
+      toModel: "claude-opus-4-6",
+      reason: "2 consecutive red turns",
+      tierDelta: 1,
+      turnNumber: 1,
+      timestampMs: FIXED_NOW,
+    });
+    expect(kernel.getActiveModel()).toBe("claude-opus-4-6");
+    expect(kernel.listGearShifts()).toHaveLength(1);
+
+    const after = kernel.compileRequest({ model: "claude-opus-4-6" });
+    expect(after.zone0Hash).toBe(before.zone0Hash);
+    expect(after.zone1Hash).toBe(before.zone1Hash);
+    expect(after.prefixHash).toBe(before.prefixHash);
+    expect(after.request.messages[after.request.messages.length - 1]?.content).toContain(
+      "active_model: claude-opus-4-6",
+    );
+  });
 });
 
 describe("greenAnchor latch, early-stop oracle & PDR digest", () => {
@@ -173,5 +220,112 @@ describe("greenAnchor latch, early-stop oracle & PDR digest", () => {
     expect(digest.formatted).toContain("## Diagnostics");
     expect(digest.formatted).toContain("## Remediation");
     expect(digest.formatted).toContain("turn 2");
+  });
+
+  it("evaluates tiered upshift after >=2 consecutive red turns up to maxEscalations and downshifts on green", () => {
+    const latch = createGreenAnchorLatch();
+
+    // 1 red turn: hold
+    latch.recordCheckResult({ turn: 1, label: "test", passed: false, nowMs: FIXED_NOW });
+    expect(
+      latch.evaluateTierEscalation({ currentEscalations: 0, maxEscalations: 2 }),
+    ).toMatchObject({
+      direction: "hold",
+      tierDelta: 0,
+      shouldShift: false,
+    });
+
+    // 2 red turns: +1 upshift
+    latch.recordCheckResult({ turn: 2, label: "test", passed: false, nowMs: FIXED_NOW + 100 });
+    expect(
+      latch.evaluateTierEscalation({ currentEscalations: 0, maxEscalations: 2 }),
+    ).toMatchObject({
+      direction: "upshift",
+      tierDelta: 1,
+      nextEscalations: 1,
+      shouldShift: true,
+    });
+
+    // 3 red turns: +2 total from baseline (or +1 from currentEscalations=1), capped at maxEscalations
+    latch.recordCheckResult({ turn: 3, label: "test", passed: false, nowMs: FIXED_NOW + 200 });
+    expect(
+      latch.evaluateTierEscalation({ currentEscalations: 0, maxEscalations: 2 }),
+    ).toMatchObject({
+      direction: "upshift",
+      tierDelta: 2,
+      nextEscalations: 2,
+      shouldShift: true,
+    });
+    expect(
+      latch.evaluateTierEscalation({ currentEscalations: 1, maxEscalations: 2 }),
+    ).toMatchObject({
+      direction: "upshift",
+      tierDelta: 1,
+      nextEscalations: 2,
+      shouldShift: true,
+    });
+    expect(
+      latch.evaluateTierEscalation({ currentEscalations: 2, maxEscalations: 2 }),
+    ).toMatchObject({
+      direction: "hold",
+      tierDelta: 0,
+      nextEscalations: 2,
+      shouldShift: false,
+    });
+
+    // Green turn after escalation: downshift back to baseline
+    const greenState = latch.recordCheckResult({
+      turn: 4,
+      label: "test",
+      passed: true,
+      nowMs: FIXED_NOW + 300,
+    });
+    expect(
+      evaluateTierEscalation(greenState, { currentEscalations: 2, maxEscalations: 2 }),
+    ).toMatchObject({
+      direction: "downshift",
+      tierDelta: -2,
+      nextEscalations: 0,
+      shouldShift: true,
+    });
+    expect(
+      evaluateTierEscalation(greenState, { currentEscalations: 0, maxEscalations: 2 }),
+    ).toMatchObject({
+      direction: "hold",
+      tierDelta: 0,
+      nextEscalations: 0,
+      shouldShift: false,
+    });
+  });
+
+  it("builds structured CI triage digest for failed, passed, and unknown runs", () => {
+    const failed = buildCiTriageDigest({
+      exitCode: 1,
+      rawOutput: [
+        "2026-12-02T11:33:20.1234567Z ##[group]Run vp run typecheck",
+        "2026-12-02T11:33:21.0000000Z \u001b[31mpackages/llm-router/src/routing/scorer.ts(42,7): error TS2322: Type 'string' is not assignable to type 'number'.\u001b[0m",
+        "2026-12-02T11:33:21.0000001Z ##[error]Process completed with exit code 1.",
+      ].join("\n"),
+    });
+    expect(failed.status).toBe("failed");
+    expect(failed.failingStep).toBe("Run vp run typecheck");
+    expect(failed.locations).toEqual([
+      { file: "packages/llm-router/src/routing/scorer.ts", line: 42, code: "TS2322" },
+    ]);
+    expect(failed.rootCause).toContain("TS2322");
+    expect(failed.remediationHint).toContain("TypeScript");
+
+    const passed = buildCiTriageDigest({
+      exitCode: 0,
+      rawOutput: "Test Files  3 passed (3)",
+    });
+    expect(passed.status).toBe("passed");
+    expect(passed.failingStep).toBeNull();
+    expect(passed.locations).toEqual([]);
+
+    const unknown = buildCiTriageDigest({
+      rawOutput: "starting runner...",
+    });
+    expect(unknown.status).toBe("unknown");
   });
 });

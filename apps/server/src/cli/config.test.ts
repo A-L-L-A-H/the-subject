@@ -316,7 +316,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         const home = yield* fs.makeTempDirectoryScoped({
           prefix: "thesubject-cli-preflight-pair-",
         });
-        const baseDir = source === "default" ? path.join(home, ".t3") : home;
+        const baseDir = source === "default" ? path.join(home, ".subject") : home;
         const stateDir = path.join(baseDir, "userdata");
         yield* fs.makeDirectory(stateDir, { recursive: true });
         yield* fs.writeFileString(

@@ -112,6 +112,8 @@ import {
   PersistChatAttachmentsError,
   RpcClientId,
   EnvironmentAuthorizationError,
+  KnowledgeIndexRequestError,
+  ProvenanceRequestError,
   ThreadId,
   type TerminalMetadataStreamEvent,
   type PullRequestRef,
@@ -144,6 +146,10 @@ import * as DocumentText from "./provider/DocumentText.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
 import * as Workflows from "./workflows/Workflows.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
+import * as LocalKnowledgeIndexService from "./knowledge/LocalKnowledgeIndexService.ts";
+import * as MilestoneHub from "./milestones/MilestoneHub.ts";
+import * as SwarmService from "./swarm/SwarmService.ts";
+import * as ProvenanceLedgerService from "./provenance/ProvenanceLedgerService.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
 import * as FeedbackStore from "./feedback/FeedbackStore.ts";
 import * as GuestShareService from "./guest/GuestShareService.ts";
@@ -1524,6 +1530,18 @@ export const layerWsRpc = (
       // The service's messages are built from its own attributes, so they are safe to send.
       const toWorkflowRequestError = (error: Workflows.WorkflowError) =>
         new WorkflowRequestError({ message: error.message });
+      const knowledgeIndex = yield* LocalKnowledgeIndexService.LocalKnowledgeIndexService;
+      const provenanceLedger = yield* ProvenanceLedgerService.ProvenanceLedgerService;
+      const milestoneHub = yield* MilestoneHub.MilestoneHub;
+      // SqlError messages carry statement text, so only the service's own errors keep their copy.
+      const toKnowledgeIndexRequestError = (
+        error: LocalKnowledgeIndexService.KnowledgeIndexError,
+      ) =>
+        new KnowledgeIndexRequestError({
+          message: error._tag === "SqlError" ? "Knowledge index request failed." : error.message,
+        });
+      const toProvenanceRequestError = (error: ProvenanceLedgerService.ProvenanceLedgerError) =>
+        new ProvenanceRequestError({ message: error.message });
       const secretRequests = yield* SecretRequests.SecretRequests;
       const feedbackStore = yield* FeedbackStore.FeedbackStore;
       const guestShares = yield* GuestShareService.GuestShareService;
@@ -1650,6 +1668,7 @@ export const layerWsRpc = (
       const resourceTelemetry = yield* ResourceTelemetry.ResourceTelemetry;
       const relayClient = yield* RelayClient.RelayClient;
       const llmRouter = yield* LlmRouterService.LlmRouterService;
+      const swarm = yield* SwarmService.SwarmService;
       const llmRouterLoopback = yield* Effect.serviceOption(
         LlmRouterLoopbackServer.LlmRouterLoopbackServer,
       );
@@ -2073,6 +2092,8 @@ export const layerWsRpc = (
         [WS_METHODS.llmRouterListModels]: (input) => llmRouter.listModels(input),
         [WS_METHODS.llmRouterListLogs]: (input) => llmRouter.listLogs(input),
         [WS_METHODS.llmRouterGetMetrics]: (input) => llmRouter.getMetrics(input),
+        [WS_METHODS.swarmGetState]: () => swarm.getState(),
+        [WS_METHODS.swarmReorderWorker]: (input) => swarm.reorderWorker(input),
         [WS_METHODS.llmRouterTestConnection]: (input) => llmRouter.testConnection(input),
         [WS_METHODS.llmRouterUpdateSettings]: (input) =>
           llmRouter.updateSettings(input).pipe(
@@ -2492,6 +2513,40 @@ export const layerWsRpc = (
           ),
         [WS_METHODS.workflowsResume]: (input) =>
           workflows.resume(input.runId).pipe(Effect.mapError(toWorkflowRequestError)),
+        [WS_METHODS.knowledgeUpsertDocument]: (input) =>
+          knowledgeIndex.upsertDocument(input).pipe(Effect.mapError(toKnowledgeIndexRequestError)),
+        [WS_METHODS.knowledgeSearch]: (input) =>
+          knowledgeIndex.search(input).pipe(Effect.mapError(toKnowledgeIndexRequestError)),
+        [WS_METHODS.knowledgeRemoveDocument]: (input) =>
+          knowledgeIndex
+            .removeDocument(input.projectId, input.documentId)
+            .pipe(Effect.mapError(toKnowledgeIndexRequestError)),
+        [WS_METHODS.knowledgeGetProvenance]: (input) =>
+          knowledgeIndex.getProvenance(input).pipe(Effect.mapError(toKnowledgeIndexRequestError)),
+        [WS_METHODS.knowledgeStats]: (input) =>
+          knowledgeIndex.stats(input.projectId).pipe(Effect.mapError(toKnowledgeIndexRequestError)),
+        [WS_METHODS.provenanceRecordLineage]: (input) =>
+          provenanceLedger.recordLineage(input).pipe(Effect.mapError(toProvenanceRequestError)),
+        [WS_METHODS.provenanceQueryByCommitSha]: (input) =>
+          provenanceLedger
+            .queryByCommitSha(input.commitSha)
+            .pipe(Effect.mapError(toProvenanceRequestError)),
+        [WS_METHODS.provenanceQueryByThread]: (input) =>
+          provenanceLedger
+            .queryByThread(input.threadId, input.limit)
+            .pipe(Effect.mapError(toProvenanceRequestError)),
+        [WS_METHODS.milestonesRead]: (input) =>
+          milestoneHub
+            .read({
+              cursor: input.cursor ?? null,
+              ...(input.maxAgeMs === undefined ? {} : { maxAgeMs: input.maxAgeMs }),
+              ...(input.filter === undefined ? {} : { filter: input.filter }),
+              limit: input.limit ?? 200,
+            })
+            .pipe(Effect.map((page) => ({ ...page, events: page.events.map((one) => one.event) }))),
+        [WS_METHODS.milestonesRecent]: (input) => milestoneHub.recent(input),
+        [WS_METHODS.milestonesSubscribe]: (input) =>
+          Stream.unwrap(milestoneHub.subscribe(input.filter)),
         [WS_METHODS.workflowsCancel]: (input) =>
           workflows.cancel(input.runId, input.reason).pipe(Effect.mapError(toWorkflowRequestError)),
         [WS_METHODS.workflowsGetDefinition]: (_input) => workflowDefinitions.read,

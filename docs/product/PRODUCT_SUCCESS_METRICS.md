@@ -39,7 +39,7 @@
 | **WebSocket Snapshot Frame Budget**  | Strictly bounded per `boundedSnapshotTransport.ts` | `orchestration-v2`                                 | Wire-budget assertions (`16_performance-regressions.md`) |
 | **Worktree Teardown Completion**     | `<= 5.0s` for tracked PIDs + port lease free       | `F1`, `process`                                    | Integration test & teardown duration metric              |
 | **Automation Slot Accuracy**         | `< 0.1%` duplicate or silently dropped runs        | `F5`                                               | `automation_runs` idempotency audit                      |
-| **Side-by-Side Isolation Integrity** | `100%` zero writes to `~/.t3/userdata`             | `apps/desktop`, `F7`                               | Static guard test + Windows side-by-side boot test       |
+| **Side-by-Side Isolation Integrity** | `100%` zero writes to `~/.subject/userdata`        | `apps/desktop`, `F7`                               | Static guard test + Windows side-by-side boot test       |
 
 ---
 

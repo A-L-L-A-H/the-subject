@@ -21,7 +21,7 @@
 ## 2. Unresolved Decisions & Honest Risks
 
 1. **Full Web Component Surface Migration (`P2–P3`):** While tokens, brand assets, `BrandMark`, `InkPanel`, and `RiotBadge` are live and verified, broad restyling of secondary routes in `apps/web/src/components/` remains queued in P2–P3 (`mw-design` integration).
-2. **`t3code:*` Storage Key Migration Timing:** Renaming browser `localStorage` keys blindly would reset user drafts/themes; requires read-fallback migration in P4-02.
+2. **`subjectcode:*` Storage Key Migration Timing:** Renaming browser `localStorage` keys blindly would reset user drafts/themes; requires read-fallback migration in P4-02.
 3. **`v1.0.0-rc.1` Tag Preceded Windows CI Job:** `v1.0.0-rc.1` published server tarball + `SHA256SUMS.txt` prior to `f1397826`; next tag (`v1.0.0-rc.2`) will attach the Windows `.exe` automatically.
 4. **Mobile Device Verification:** Mobile changes require live device/simulator verification (`test-subject-mobile`), not run in headless Windows CI.
 

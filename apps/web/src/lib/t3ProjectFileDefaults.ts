@@ -1,10 +1,10 @@
 import {
-  T3_PROJECT_FILE_NAME,
+  SUBJECT_PROJECT_FILE_NAME,
   type EnvironmentId,
   type ProjectReadFileResult,
-  type T3ProjectFile,
+  type SubjectProjectFile,
 } from "@thesubject/contracts";
-import { parseT3ProjectFile } from "@thesubject/shared/t3ProjectFile";
+import { parseSubjectProjectFile } from "@thesubject/shared/subjectProjectFile";
 import { executeAtomQuery } from "@thesubject/client-runtime/state/runtime";
 import { AsyncResult } from "effect/reactivity";
 
@@ -14,47 +14,47 @@ import {
 } from "~/components/files/projectFilesQueryState";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 
-function toT3ProjectFile(
+function toSubjectProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
   result: ProjectReadFileResult | null,
-): T3ProjectFile | null {
+): SubjectProjectFile | null {
   const data = resolveProjectFileQueryData(
     environmentId,
     workspaceRoot,
-    T3_PROJECT_FILE_NAME,
+    SUBJECT_PROJECT_FILE_NAME,
     result,
   );
   if (data === null || data.exists === false || data.truncated) return null;
-  return parseT3ProjectFile(data.contents);
+  return parseSubjectProjectFile(data.contents);
 }
 
-export async function readT3ProjectFile(
+export async function readSubjectProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
   signal?: AbortSignal,
-): Promise<T3ProjectFile | null> {
+): Promise<SubjectProjectFile | null> {
   const result = await executeAtomQuery(
     appAtomRegistry,
-    getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
+    getProjectFileQueryAtom(environmentId, workspaceRoot, SUBJECT_PROJECT_FILE_NAME),
     { reportDefect: false, reportFailure: false, signal },
   );
-  return toT3ProjectFile(
+  return toSubjectProjectFile(
     environmentId,
     workspaceRoot,
     result._tag === "Success" ? result.value : null,
   );
 }
 
-/** The project's t3.json from an earlier read, or `undefined` when none has loaded yet. */
-export function peekT3ProjectFile(
+/** The project's subject.json from an earlier read, or `undefined` when none has loaded yet. */
+export function peekSubjectProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
-): T3ProjectFile | null | undefined {
+): SubjectProjectFile | null | undefined {
   const result = appAtomRegistry.get(
-    getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
+    getProjectFileQueryAtom(environmentId, workspaceRoot, SUBJECT_PROJECT_FILE_NAME),
   );
   return AsyncResult.isSuccess(result)
-    ? toT3ProjectFile(environmentId, workspaceRoot, result.value)
+    ? toSubjectProjectFile(environmentId, workspaceRoot, result.value)
     : undefined;
 }

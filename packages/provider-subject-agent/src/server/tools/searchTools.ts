@@ -9,7 +9,7 @@ import { resolveBoundedPath } from "./workspacePath.ts";
 const IGNORED_DIRS = new Set([
   ".git",
   "node_modules",
-  ".t3",
+  ".subject",
   ".thesubject",
   "dist",
   "dist-electron",

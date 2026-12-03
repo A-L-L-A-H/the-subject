@@ -39,7 +39,7 @@ import { Argument, Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { decide, readWorkspace } from "../.github/scripts/ci-changes.cjs";
-import { vitePlusCommand } from "./check-changed-command.ts";
+import { installCommand, vitePlusCommand } from "./check-changed-command.ts";
 
 const GiB = 1024 ** 3;
 
@@ -121,6 +121,32 @@ const decodeRootPackageJson = Schema.decodeEffect(
 const collectBytes = (stream: Stream.Stream<Uint8Array, PlatformError.PlatformError>) =>
   Stream.runCollect(stream).pipe(Effect.map((chunks) => Buffer.concat(chunks)));
 
+// Windows caps a command line at 32,767 characters, and a few thousand changed
+// files exceed it long before the flags do. 30,000 leaves room for the flags and
+// for quoting; each path costs one separator and up to two quote characters.
+export const MAX_COMMAND_CHARS = 30_000;
+
+export const chunkFileArguments = (
+  files: ReadonlyArray<string>,
+  fixedChars: number,
+): ReadonlyArray<ReadonlyArray<string>> => {
+  const batches: Array<Array<string>> = [];
+  let batch: Array<string> = [];
+  let used = 0;
+  for (const file of files) {
+    const width = file.length + 3;
+    if (batch.length > 0 && used + width > MAX_COMMAND_CHARS - fixedChars) {
+      batches.push(batch);
+      batch = [];
+      used = 0;
+    }
+    batch.push(file);
+    used += width;
+  }
+  if (batch.length > 0) batches.push(batch);
+  return batches;
+};
+
 // Fails on a nonzero exit: an empty file list from a broken index would
 // otherwise pass as "no changes". quotePath=false keeps non-ASCII paths as real
 // paths instead of quoted escapes.
@@ -132,7 +158,9 @@ export const git = Effect.fn("checkChanged.git")(function* (
   return yield* Effect.scoped(
     Effect.gen(function* () {
       const handle = yield* spawner.spawn(
-        ChildProcess.make("git", ["-c", "core.quotePath=false", ...args], { cwd }),
+        ChildProcess.make("git", ["-c", "core.quotePath=false", ...args], {
+          cwd,
+        }),
       );
       const [stdout, stderr, exitCode] = yield* Effect.all(
         [collectBytes(handle.stdout), collectBytes(handle.stderr), handle.exitCode],
@@ -457,7 +485,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
 
   const checkPatches = Effect.scoped(
     Effect.gen(function* () {
-      const temp = yield* fs.makeTempDirectoryScoped({ prefix: "t3-patch-check-" });
+      const temp = yield* fs.makeTempDirectoryScoped({
+        prefix: "t3-patch-check-",
+      });
       const copy = Effect.fnUntraced(function* (relative: string) {
         const dest = path.join(temp, relative);
         yield* fs.makeDirectory(path.dirname(dest), { recursive: true });
@@ -475,8 +505,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
       for (const extra of ["apps/mobile/deps", "apps/web/deps", "patches"]) {
         if (yield* fs.exists(inRoot(extra))) yield* copy(extra);
       }
+      const [installBin, installArgs] = installCommand();
       const handle = yield* spawner.spawn(
-        ChildProcess.make("bun", ["install", "--lockfile-only", "--ignore-scripts"], {
+        ChildProcess.make(installBin, installArgs, {
           cwd: temp,
           env,
           extendEnv: true,
@@ -497,17 +528,32 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   );
   const filters = (names: ReadonlyArray<string>) => names.flatMap((name) => ["--filter", name]);
   const typecheckWorkers = Math.min(concurrency, affected.length);
-  const command = (name: string, args: ReadonlyArray<string>) => ({ name, run: vp(args) });
+  const command = (name: string, args: ReadonlyArray<string>) => ({
+    name,
+    run: vp(args),
+  });
   const compilerFiles = compilerApps.reduce((count, app) => count + app.names.length, 0);
+
+  // A single batch keeps the plain step name; splitting is only ever a
+  // workaround for the command-line limit, not something the summary should show.
+  const chunkedCommands = (
+    name: string,
+    flags: ReadonlyArray<string>,
+    files: ReadonlyArray<string>,
+  ) => {
+    const batches = chunkFileArguments(files, flags.join(" ").length + name.length + 2);
+    return batches.map((batch, index) =>
+      command(batches.length === 1 ? name : `${name} ${index + 1}/${batches.length}`, [
+        ...flags,
+        ...batch,
+      ]),
+    );
+  };
 
   const steps: Array<Step<never>> = [
     ...(runPatchCheck ? [{ name: "unused patches", run: checkPatches }] : []),
-    ...(present.length > 0
-      ? [command("format", ["fmt", "--check", "--no-error-on-unmatched-pattern", ...present])]
-      : []),
-    ...(code.length > 0
-      ? [command("lint", ["lint", "--no-error-on-unmatched-pattern", ...code])]
-      : []),
+    ...chunkedCommands("format", ["fmt", "--check", "--no-error-on-unmatched-pattern"], present),
+    ...chunkedCommands("lint", ["lint", "--no-error-on-unmatched-pattern"], code),
     ...(runKnip
       ? knipPasses.map((args, index) => command(`knip ${index + 1}/${knipPasses.length}`, args))
       : []),
@@ -533,28 +579,16 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
         ]
       : []),
     // From the repo root, the root vite.config.ts hands each file to its package's config.
+    // Use chunkedCommands to batch vitest tests and avoid Windows ENAMETOOLONG
     ...(vitestTests.length > 0
-      ? [
-          {
-            ...command(`test (${vitestTests.length} files)`, [
-              "test",
-              "run",
-              "--passWithNoTests",
-              ...vitestTests,
-            ]),
-            serial: true,
-          },
-        ]
+      ? chunkedCommands("test", ["test", "run", "--passWithNoTests"], vitestTests).map((cmd) => ({
+          ...cmd,
+          serial: true,
+        }))
       : []),
+    // Use chunkedCommands for node tests too for consistency
     ...(nodeTests.length > 0
-      ? [
-          command(`node --test (${nodeTests.length} files)`, [
-            "exec",
-            "node",
-            "--test",
-            ...nodeTests,
-          ]),
-        ]
+      ? chunkedCommands("node --test", ["exec", "node", "--test"], nodeTests)
       : []),
     ...(compilerApps.length > 0
       ? [

@@ -17,3 +17,9 @@ export function vitePlusCommand(
   }
   return ["vp", [...args]];
 }
+
+// bun directly, not `vp install`: vp picks a package manager from the lockfiles
+// present, and the patch check resolves with no lockfile at all.
+export function installCommand(): [command: string, args: Array<string>] {
+  return ["bun", ["install", "--lockfile-only", "--ignore-scripts"]];
+}

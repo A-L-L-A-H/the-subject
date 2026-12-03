@@ -39,7 +39,7 @@ export class WorkspacePreviewRevisions extends Context.Service<
     /** Records a file the page requested, found or not, as part of the page. */
     readonly observe: (document: PreviewDocument, relativePath: string) => Effect.Effect<void>;
   }
->()("subject/assets/WorkspacePreviewRevisions") {}
+>()("thesubject/assets/WorkspacePreviewRevisions") {}
 
 const make = Effect.gen(function* () {
   const path = yield* Path.Path;
@@ -50,8 +50,13 @@ const make = Effect.gen(function* () {
   // One counter for all documents, so a document tracked again never repeats a revision.
   let versions = 0;
 
+  // Mints carry `/` (WorkspacePaths normalizes them); a request built with `path.join` carries `\`
+  // on Windows. Both sides are spelled one way so the same page maps to the same entry.
+  const toRelativePath = (relativePath: string) =>
+    path.normalize(relativePath).replaceAll(path.sep, "/");
+
   const documentKey = (document: PreviewDocument) =>
-    JSON.stringify([document.workspaceRoot, document.entryRelativePath]);
+    JSON.stringify([document.workspaceRoot, toRelativePath(document.entryRelativePath)]);
 
   const record = (state: DocumentState, relativePath: string, revision: string | null) => {
     if (!state.files.has(relativePath)) {
@@ -84,7 +89,9 @@ const make = Effect.gen(function* () {
     }
     return yield* state.comparing.withPermits(1)(
       Effect.gen(function* () {
-        const relativePaths = [...new Set([document.entryRelativePath, ...state.files.keys()])];
+        const relativePaths = [
+          ...new Set([toRelativePath(document.entryRelativePath), ...state.files.keys()]),
+        ];
         const revisions = yield* Effect.forEach(
           relativePaths,
           (relativePath) => readFileRevision(path.join(document.workspaceRoot, relativePath)),
@@ -107,7 +114,7 @@ const make = Effect.gen(function* () {
     if (state === undefined) return;
     yield* state.comparing.withPermits(1)(
       Effect.map(readFileRevision(path.join(document.workspaceRoot, relativePath)), (revision) =>
-        record(state, relativePath, revision),
+        record(state, toRelativePath(relativePath), revision),
       ),
     );
   });

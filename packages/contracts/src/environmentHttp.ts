@@ -532,12 +532,12 @@ export function formatConnectReachable(
 export const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
   "the-hosts-tunnel-is-offline",
   "port-7844-is-blocked-on-the-host",
-  "the-tunnel-works-but-t3-code-does-not-answer",
+  "the-tunnel-works-but-subject-code-does-not-answer",
   "the-t3-connect-address-does-not-resolve-or-answer",
   "this-device-cant-reach-t3-connect",
   "sign-in-account-or-link-problems",
   "the-clock-is-off",
-  "the-host-runs-an-older-t3-code",
+  "the-host-runs-an-older-subject-code",
   "t3-connect-returned-an-error",
 ] as const;
 export type TheSubjectConnectTroubleshootingSection =
@@ -556,8 +556,8 @@ const REACHABILITY_SECTION = {
   connector_not_ready: "the-hosts-tunnel-is-offline",
   no_connector: "the-hosts-tunnel-is-offline",
   edge_unreachable: "port-7844-is-blocked-on-the-host",
-  origin_unreachable: "the-tunnel-works-but-t3-code-does-not-answer",
-  unexpected_response: "the-tunnel-works-but-t3-code-does-not-answer",
+  origin_unreachable: "the-tunnel-works-but-subject-code-does-not-answer",
+  unexpected_response: "the-tunnel-works-but-subject-code-does-not-answer",
   dns_failed: "the-t3-connect-address-does-not-resolve-or-answer",
   timeout: "the-t3-connect-address-does-not-resolve-or-answer",
 } satisfies Record<EnvironmentConnectReachabilityCause, TheSubjectConnectTroubleshootingSection>;
@@ -1142,7 +1142,7 @@ export const EnvironmentGovernanceWorktreeLeasesResult = Schema.Struct({
 export type EnvironmentGovernanceWorktreeLeasesResult =
   typeof EnvironmentGovernanceWorktreeLeasesResult.Type;
 
-export const EnvironmentGovernanceHttpApi = HttpApiGroup.make("governance")
+const EnvironmentGovernanceHttpApi = HttpApiGroup.make("governance")
   .add(
     HttpApiEndpoint.get("auditQuery", "/api/governance/audit", {
       headers: OptionalBearerHeaders,

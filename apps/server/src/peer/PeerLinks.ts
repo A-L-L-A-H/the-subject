@@ -135,7 +135,7 @@ export class PeerLinks extends Context.Service<
       expiresAt: DateTime.Utc,
     ) => Effect.Effect<void>;
   }
->()("subject/peer/PeerLinks") {}
+>()("thesubject/peer/PeerLinks") {}
 
 interface PeerLinkRow {
   readonly environment_id: string;

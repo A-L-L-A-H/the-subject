@@ -219,9 +219,13 @@
       "types": "./src/voice-input/index.ts",
       "default": "./src/voice-input/index.ts"
     },
+    "./subjectToolSummary": {
+      "types": "./src/subjectToolSummary.ts",
+      "default": "./src/subjectToolSummary.ts"
+    },
     "./t3ToolSummary": {
-      "types": "./src/t3ToolSummary.ts",
-      "default": "./src/t3ToolSummary.ts"
+      "types": "./src/subjectToolSummary.ts",
+      "default": "./src/subjectToolSummary.ts"
     },
     "./relay": {
       "types": "./src/relay/index.ts",

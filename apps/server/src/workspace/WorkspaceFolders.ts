@@ -15,7 +15,7 @@ import { splitsSurrogatePair } from "@thesubject/shared/assistantCitations";
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import { fromLenientJson } from "@thesubject/shared/schemaJson";
 import { T3_PROJECT_FILE_NAME } from "@thesubject/contracts";
-import { parseT3ProjectFile } from "@thesubject/shared/t3ProjectFile";
+import { parseSubjectProjectFile } from "@thesubject/shared/subjectProjectFile";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -75,7 +75,7 @@ export class WorkspaceFolders extends Context.Service<
       input: WorkspaceScanFoldersInput,
     ) => Effect.Effect<WorkspaceScanFoldersResult, WorkspaceFoldersError>;
   }
->()("subject/workspace/WorkspaceFolders") {}
+>()("thesubject/workspace/WorkspaceFolders") {}
 
 const DETECTION_CONCURRENCY = 8;
 // What `ProjectTrackedFolder.name` allows.
@@ -321,7 +321,7 @@ const scanFolders = Effect.fn("WorkspaceFolders.scan")(function* (
 
 /**
  * The repositories inside a project folder, read from disk: the ones a scan finds there, less
- * those the project's `t3.json` leaves out. A folder outside it is never found this way, since
+ * those the project's `subject.json` leaves out. A folder outside it is never found this way, since
  * tracking one grants agents a place they could not reach before.
  */
 export const discoverFolders = Effect.fn("WorkspaceFolders.discover")(function* (
@@ -332,7 +332,7 @@ export const discoverFolders = Effect.fn("WorkspaceFolders.discover")(function* 
   const { realPath, ownsHistory } = yield* folderProbes;
   const root = path.resolve(expandHomePath(workspaceRoot.trim(), yield* HostProcess.HomeDirectory));
   const ignored = (
-    parseT3ProjectFile(
+    parseSubjectProjectFile(
       yield* fileSystem
         .readFileString(path.join(root, T3_PROJECT_FILE_NAME))
         .pipe(Effect.orElseSucceed(() => "")),

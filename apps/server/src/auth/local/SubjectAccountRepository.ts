@@ -36,53 +36,37 @@ export class SubjectAccountRepository extends Context.Service<
       readonly passwordVerifier: string;
     }) => Effect.Effect<boolean, never>;
   }
->()("subject/auth/SubjectAccountRepository") {}
+>()("thesubject/auth/local/SubjectAccountRepository") {}
 
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   const getByEmail = (email: string) =>
-    sql
-      .select<SubjectAccountRecord>(
-        `SELECT id, email, passwordVerifier, createdAt FROM subject_accounts WHERE email = ? LIMIT 1`,
-        email,
-      )
-      .pipe(
-        Effect.map((rows) => (rows.length > 0 ? Option.some(rows[0]!) : Option.none())),
-        Effect.orElseSucceed(() => Option.none()),
-      );
+    sql<SubjectAccountRecord>`SELECT id, email, passwordVerifier, createdAt FROM subject_accounts WHERE email = ${email} LIMIT 1`.pipe(
+      Effect.map((rows) => (rows.length > 0 ? Option.some(rows[0]!) : Option.none())),
+      Effect.orElseSucceed(() => Option.none()),
+    );
 
   const create = (input: {
     readonly id: string;
     readonly email: string;
     readonly passwordVerifier: string;
   }) =>
-    sql
-      .run(
-        `INSERT INTO subject_accounts (id, email, passwordVerifier, createdAt) VALUES (?, ?, ?, datetime('now'))`,
-        input.id,
-        input.email,
-        input.passwordVerifier,
-      )
-      .pipe(
-        Effect.asVoid,
-        Effect.orElseSucceed(() => void 0),
-      );
+    sql`INSERT INTO subject_accounts (id, email, passwordVerifier, createdAt) VALUES (${input.id}, ${input.email}, ${input.passwordVerifier}, datetime('now'))`.pipe(
+      Effect.asVoid,
+      Effect.orElseSucceed(() => void 0),
+    );
 
   const updatePasswordVerifier = (input: {
     readonly id: string;
     readonly passwordVerifier: string;
   }) =>
-    sql
-      .run(
-        `UPDATE subject_accounts SET passwordVerifier = ? WHERE id = ?`,
-        input.passwordVerifier,
-        input.id,
-      )
-      .pipe(
-        Effect.map((result) => result.changes > 0),
-        Effect.orElseSucceed(() => false),
-      );
+    sql<{
+      readonly id: string;
+    }>`UPDATE subject_accounts SET passwordVerifier = ${input.passwordVerifier} WHERE id = ${input.id} RETURNING id`.pipe(
+      Effect.map((rows) => rows.length > 0),
+      Effect.orElseSucceed(() => false),
+    );
 
   return SubjectAccountRepository.of({
     getByEmail,

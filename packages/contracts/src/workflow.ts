@@ -1,5 +1,6 @@
 import * as Schema from "effect/Schema";
 
+import { PositiveInt } from "./baseSchemas.ts";
 import { IssueRef } from "./issue.ts";
 import { PullRequestRef } from "./pullRequest.ts";
 
@@ -61,7 +62,7 @@ export type WorkflowRun = typeof WorkflowRun.Type;
 export const WorkflowStep = Schema.Struct({
   name: Schema.String,
   // A sleep's `detail` is when it wakes, as an ISO time. A `queue` step waits for a place in a pool.
-  kind: Schema.Literals(["step", "wait", "agent", "ask", "sleep", "queue"]),
+  kind: Schema.Literals(["step", "wait", "agent", "ask", "sleep", "queue", "prosecutor_review"]),
   status: Schema.Literals(["running", "completed", "failed"]),
   attempts: Schema.Number,
   detail: Schema.NullOr(Schema.String),
@@ -75,6 +76,12 @@ export const WorkflowStep = Schema.Struct({
   said: Schema.NullOr(Schema.String),
   /** For a `queue` step still waiting, how many asked for a place in its pool before it. */
   ahead: Schema.optional(Schema.Number),
+  /** For a `prosecutor_review` step: require a different model family than the author. */
+  crossFamilyAudit: Schema.optional(Schema.Boolean),
+  /** For a `prosecutor_review` step: maximum review-fix iterations before escalating. */
+  maxRounds: Schema.optional(PositiveInt),
+  /** For a `prosecutor_review` step: specific audit focus or attack surface. */
+  focus: Schema.optional(Schema.String),
   startedAt: Schema.String,
   endedAt: Schema.NullOr(Schema.String),
 });

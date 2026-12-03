@@ -156,13 +156,11 @@ export interface CloudCliOAuthConfig {
   readonly scopes: typeof CLOUD_CLI_OAUTH_SCOPES;
 }
 
-const removedCloudCliOAuthConfigError = () =>
-  new Config.ConfigError(
-    new Schema.SchemaError(
-      new SchemaIssue.InvalidValue({
-        message: "Cloud CLI OAuth via Clerk is removed. Use local auth instead.",
-      }),
-    ),
+const removedCloudCliOAuthConfigSchemaError = () =>
+  new Schema.SchemaError(
+    new SchemaIssue.InvalidValue({
+      message: "Cloud CLI OAuth via Clerk is removed. Use local auth instead.",
+    }),
   );
 
 /**
@@ -171,7 +169,7 @@ const removedCloudCliOAuthConfigError = () =>
 export function makeCloudCliOAuthConfig(
   _options?: Readonly<Record<string, unknown>>,
 ): Config.Config<CloudCliOAuthConfig> {
-  return Config.fail(removedCloudCliOAuthConfigError());
+  return Config.fail(removedCloudCliOAuthConfigSchemaError());
 }
 
 /**

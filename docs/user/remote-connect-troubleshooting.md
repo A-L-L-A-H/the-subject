@@ -82,4 +82,4 @@ Open an issue on [GitHub](https://github.com/A-L-L-A-H/the-subject/issues) with:
 - **Copy diagnostics** from the environment's **Details**
 - Output of `t3 connect status` on the host
 - Trace ID (if shown)
-- `~/.t3/userdata/logs/relay-client.ndjson` (tunnel tokens are already stripped)
+- `~/.subject/userdata/logs/relay-client.ndjson` (tunnel tokens are already stripped)

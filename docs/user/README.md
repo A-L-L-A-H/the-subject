@@ -34,7 +34,7 @@ The Subject is an open-source control plane for coding agents. It unifies the co
 3. **Connect Providers:** Sign in via **Settings -> Providers** or each CLI's login flow (see [Providers](#providers) below).
 4. **Open a Project & Start Your First Thread:** Create a thread, pick a permission mode, attach files or paste context, and inspect the resulting diffs ([Working with threads](./thread-sidebar.md), [Diffs and workspace files](./diffs.md)).
 5. **Pair Your Phone or Remote Browser (Optional):** Run `thesubject up` and `thesubject pair` (QR code) or configure **Settings -> Sharing & access** ([Remote access](./remote-access.md)).
-6. **Automate & Maintain:** Set up repository actions (`t3.json`), durable workflows, or run `thesubject doctor` whenever you want a health check.
+6. **Automate & Maintain:** Set up repository actions (`subject.json`), durable workflows, or run `thesubject doctor` whenever you want a health check.
 
 ---
 
@@ -74,7 +74,7 @@ The Subject is an open-source control plane for coding agents. It unifies the co
 ### Projects, automation & customization
 
 - [Settings and project overrides](./project-settings.md) — Scope inheritance, pinning/archiving projects, worktree cleanup, scheduled tasks, and webhooks.
-- [Project configuration (`t3.json`) and actions](./t3-json.md) — Checked-in repo config, setup/dev/settle scripts, and schema reference.
+- [Project configuration (`subject.json`) and actions](./t3-json.md) — Checked-in repo config, setup/dev/settle scripts, and schema reference.
 - [Projects with several repositories](./multi-repo-projects.md) — Multi-repo folders, external folders, submodules, and custom worktree layouts.
 - [Workflows](./workflows.md) — Durable multi-stage TypeScript workflows with schedules, webhooks, and approvals.
 - [Text generation models](./text-generation.md) — Fast/cheap API models for titles, commits, PR descriptions, and voice cleanup.
