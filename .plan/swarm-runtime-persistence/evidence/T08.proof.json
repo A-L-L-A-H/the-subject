@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W4/T08",
+  "code": "T08",
+  "parent_proof_hashes": ["c80a4bd7de7fa33f6c605dbc7235f63f3b95cdd8bbde717b1b80ec8f328ea47d"],
+  "commands": [
+    {
+      "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/swarm/SwarmViolationStore.test.ts\"",
+      "exit_code": 0,
+      "duration_ms": 6344,
+      "stdout_sha256": "cdf763f9625814bcef182576e1ab31a15d0050ad05b9d4f97cb4276083e182c4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject/apps/server\n\n\n Test Files  1 passed (1)\n      Tests  4 passed (4)\n   Start at  15:08:31\n   Duration  4.20s (tests 58%, import 25%, transform 10%, setup 7%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/memory/episodes.jsonl",
+    ".plan/swarm-runtime-persistence/.leases.local.json",
+    ".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md",
+    ".plan/swarm-runtime-persistence/evidence/T01.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T02.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T03.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T04.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T05.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T07.proof.json",
+    ".plan/swarm-runtime-persistence/manifest.json",
+    ".plan/swarm-runtime-persistence/specs/W1.md",
+    ".plan/swarm-runtime-persistence/specs/W2.md",
+    ".plan/swarm-runtime-persistence/specs/W3.md",
+    ".plan/swarm-runtime-persistence/specs/W4.md",
+    ".plan/swarm-runtime-persistence/specs/W5.md",
+    ".plan/swarm-runtime-persistence/specs/W6.md",
+    ".plan/swarm-runtime-persistence/waves/W1.json",
+    ".plan/swarm-runtime-persistence/waves/W2.json",
+    ".plan/swarm-runtime-persistence/waves/W3.json",
+    ".plan/swarm-runtime-persistence/waves/W4.json",
+    ".plan/swarm-runtime-persistence/waves/W5.json",
+    ".plan/swarm-runtime-persistence/waves/W6.json",
+    "apps/server/src/git/GitHygieneGuard.ts",
+    "apps/server/src/swarm/SwarmViolationStore.test.ts",
+    "apps/server/src/swarm/SwarmViolationStore.ts"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "SwarmViolationStore persists scope violation records keyed by (workerId, filePath, guardRunId)",
+      "satisfied": true
+    },
+    {
+      "criterion": "GitHygieneGuard records detected outside_owner_files violations into SwarmViolationStore",
+      "satisfied": true
+    },
+    {
+      "criterion": "vp test run apps/server/src/swarm/SwarmViolationStore.test.ts exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "deep",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T08:08:36.569Z",
+  "envelope_sha256": "212355d03fbe5469d74f0b4dc5f72f54b0f99481edfa7b83881be99c64907a70"
+}

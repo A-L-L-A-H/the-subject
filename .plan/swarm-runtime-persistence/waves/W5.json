@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "swarm-runtime-persistence",
+  "wave_id": "W5",
+  "title": "Wave 5: Web and Mobile UI",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W5/T09",
+      "code": "T09",
+      "kind": "task",
+      "title": "Wire web Swarm hook and types to truthful persisted state",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/web/src/hooks/useSwarm.ts",
+          "apps/web/src/hooks/useSwarm.test.ts",
+          "apps/web/src/components/swarm/types.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T09",
+            "rule": "Web Swarm UI displays only server-persisted worker, verdict, and violation state"
+          }
+        ],
+        "do_not": [
+          "Never generate mock or fallback worker cards in web hooks or components",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T06", "T07", "T08"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W5.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/web; npx vp test run src/hooks/useSwarm.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "useSwarm renders persisted workers, verdicts, and violations from server state",
+          "Empty server state renders empty worker lists with zero synthetic fallback cards",
+          "vp test run apps/web/src/hooks/useSwarm.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T09",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T09.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W5/T10",
+      "code": "T10",
+      "kind": "task",
+      "title": "Wire mobile Swarm hook and dashboard to truthful persisted state",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/mobile/src/hooks/useSwarm.ts",
+          "apps/mobile/src/hooks/useSwarm.test.ts",
+          "apps/mobile/src/screens/SwarmDashboard.tsx"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T10",
+            "rule": "Mobile Swarm dashboard displays only server-persisted worker, verdict, and violation state"
+          }
+        ],
+        "do_not": [
+          "Never generate mock or fallback worker cards on mobile",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T06", "T07", "T08"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W5.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/mobile; npx vp test run src/hooks/useSwarm.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Mobile useSwarm and SwarmDashboard display persisted workers, verdicts, and violations",
+          "Empty server state renders an explicit empty dashboard without synthetic fallback items",
+          "vp test run apps/mobile/src/hooks/useSwarm.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T10",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T10.proof.json"
+      }
+    }
+  ]
+}

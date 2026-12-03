@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W5/T09",
+  "code": "T09",
+  "parent_proof_hashes": [
+    "038ad240fea80dc17acc2f2b4452045b40a1dd64cb2addc42bf4f599fd370887",
+    "212355d03fbe5469d74f0b4dc5f72f54b0f99481edfa7b83881be99c64907a70",
+    "950b4fb9525a855c2d5afd7f1a2ca9270936203a1124cd7025362c2e4c7f7166"
+  ],
+  "commands": [
+    {
+      "cmd": "powershell -Command \"Set-Location apps/web; npx vp test run src/hooks/useSwarm.test.ts\"",
+      "exit_code": 0,
+      "duration_ms": 11874,
+      "stdout_sha256": "e07582217c10faa8e95188f224191426fc95f6591213df31718d779d69d56800",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject/apps/web\n\n\n Test Files  1 passed (1)\n      Tests  21 passed (21)\n   Start at  15:16:28\n   Duration  8.51s (transform 56%, setup 31%, import 13%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/memory/episodes.jsonl",
+    ".plan/swarm-runtime-persistence/.leases.local.json",
+    ".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md",
+    ".plan/swarm-runtime-persistence/evidence/T01.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T02.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T03.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T04.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T05.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T06.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T07.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T08.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T10.proof.json",
+    ".plan/swarm-runtime-persistence/manifest.json",
+    ".plan/swarm-runtime-persistence/specs/W1.md",
+    ".plan/swarm-runtime-persistence/specs/W2.md",
+    ".plan/swarm-runtime-persistence/specs/W3.md",
+    ".plan/swarm-runtime-persistence/specs/W4.md",
+    ".plan/swarm-runtime-persistence/specs/W5.md",
+    ".plan/swarm-runtime-persistence/specs/W6.md",
+    ".plan/swarm-runtime-persistence/waves/W1.json",
+    ".plan/swarm-runtime-persistence/waves/W2.json",
+    ".plan/swarm-runtime-persistence/waves/W3.json",
+    ".plan/swarm-runtime-persistence/waves/W4.json",
+    ".plan/swarm-runtime-persistence/waves/W5.json",
+    ".plan/swarm-runtime-persistence/waves/W6.json",
+    "apps/web/src/components/swarm/types.ts",
+    "apps/web/src/hooks/useSwarm.test.ts",
+    "apps/web/src/hooks/useSwarm.ts"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "useSwarm renders persisted workers, verdicts, and violations from server state",
+      "satisfied": true
+    },
+    {
+      "criterion": "Empty server state renders empty worker lists with zero synthetic fallback cards",
+      "satisfied": true
+    },
+    {
+      "criterion": "vp test run apps/web/src/hooks/useSwarm.test.ts exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T08:16:37.382Z",
+  "envelope_sha256": "319a761c1f50f127b7dc25f942f96c2ab54dd9229f7cc045a9b2e8e8e2b4fa5e"
+}

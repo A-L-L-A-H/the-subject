@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "swarm-runtime-persistence",
+  "wave_id": "W6",
+  "title": "Wave 6: Verification Matrix",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W6/T11",
+      "code": "T11",
+      "kind": "task",
+      "title": "Implement 6-case Swarm runtime persistence verification matrix and doc",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/swarm/SwarmVerificationMatrix.test.ts",
+          "docs/blueprints/swarm-runtime-persistence/VERIFICATION.md"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T11",
+            "rule": "All 6 persistence invariants are proven end-to-end against real SQLite storage"
+          }
+        ],
+        "do_not": [
+          "Never skip assertions or relax schemas in verification matrix tests",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T09", "T10"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W6.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/swarm/SwarmVerificationMatrix.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Verification matrix covers cold restart, missing/partial metadata, and idempotent retry",
+          "Verification matrix covers verdict persistence, GitHygieneGuard violation provenance, and remote delegation",
+          "VERIFICATION.md documents all 6 verification cases and exact test commands",
+          "vp test run apps/server/src/swarm/SwarmVerificationMatrix.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T11",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T11.proof.json"
+      }
+    }
+  ]
+}

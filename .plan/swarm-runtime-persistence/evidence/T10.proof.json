@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W5/T10",
+  "code": "T10",
+  "parent_proof_hashes": [
+    "038ad240fea80dc17acc2f2b4452045b40a1dd64cb2addc42bf4f599fd370887",
+    "212355d03fbe5469d74f0b4dc5f72f54b0f99481edfa7b83881be99c64907a70",
+    "950b4fb9525a855c2d5afd7f1a2ca9270936203a1124cd7025362c2e4c7f7166"
+  ],
+  "commands": [
+    {
+      "cmd": "powershell -Command \"Set-Location apps/mobile; npx vp test run src/hooks/useSwarm.test.ts\"",
+      "exit_code": 0,
+      "duration_ms": 3996,
+      "stdout_sha256": "b7e59b8c566e28a091cf0e6dba20f07f42d5f81adce35fcbc9898ccf033fbe2d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject/apps/mobile\n\n\n Test Files  1 passed (1)\n      Tests  20 passed (20)\n   Start at  15:16:08\n   Duration  1.42s (import 58%, setup 25%, transform 15%, tests 3%, worker 1%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/.brain/taskos.sqlite",
+    ".plan/.brain/taskos.sqlite-shm",
+    ".plan/.brain/taskos.sqlite-wal",
+    ".plan/memory/episodes.jsonl",
+    ".plan/swarm-runtime-persistence/.leases.local.json",
+    ".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md",
+    ".plan/swarm-runtime-persistence/evidence/T01.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T02.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T03.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T04.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T05.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T06.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T07.proof.json",
+    ".plan/swarm-runtime-persistence/evidence/T08.proof.json",
+    ".plan/swarm-runtime-persistence/manifest.json",
+    ".plan/swarm-runtime-persistence/specs/W1.md",
+    ".plan/swarm-runtime-persistence/specs/W2.md",
+    ".plan/swarm-runtime-persistence/specs/W3.md",
+    ".plan/swarm-runtime-persistence/specs/W4.md",
+    ".plan/swarm-runtime-persistence/specs/W5.md",
+    ".plan/swarm-runtime-persistence/specs/W6.md",
+    ".plan/swarm-runtime-persistence/waves/W1.json",
+    ".plan/swarm-runtime-persistence/waves/W2.json",
+    ".plan/swarm-runtime-persistence/waves/W3.json",
+    ".plan/swarm-runtime-persistence/waves/W4.json",
+    ".plan/swarm-runtime-persistence/waves/W5.json",
+    ".plan/swarm-runtime-persistence/waves/W6.json",
+    "apps/mobile/src/hooks/useSwarm.test.ts",
+    "apps/mobile/src/hooks/useSwarm.ts",
+    "apps/mobile/src/screens/SwarmDashboard.tsx"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "Mobile useSwarm and SwarmDashboard display persisted workers, verdicts, and violations",
+      "satisfied": true
+    },
+    {
+      "criterion": "Empty server state renders an explicit empty dashboard without synthetic fallback items",
+      "satisfied": true
+    },
+    {
+      "criterion": "vp test run apps/mobile/src/hooks/useSwarm.test.ts exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T08:16:10.684Z",
+  "envelope_sha256": "9f0975b8ecd785895675913c7b8eb5b68976461bd8c9c9e491e04a0b3916f1ad"
+}

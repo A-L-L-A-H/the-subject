@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "swarm-runtime-persistence",
+  "title": "Durable Swarm Runtime Persistence",
+  "repo": {
+    "org": "A-L-L-A-H",
+    "name": "the-subject",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md",
+  "execution_policy": {
+    "max_attempts_per_task": 2,
+    "default_model_tier": "standard",
+    "escalation_chain": ["fast", "standard", "deep", "human"],
+    "require_clean_scope": false,
+    "auto_commit": false,
+    "model_routing": {
+      "fast": "tier:fast",
+      "standard": "tier:standard",
+      "deep": "tier:deep"
+    }
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "swarm-runtime-persistence",
+    "orm_project_code": "swarm-runtime-persistence"
+  },
+  "waves": [
+    {
+      "id": "W1",
+      "title": "Wave 1: Contracts",
+      "wave_file": ".plan/swarm-runtime-persistence/waves/W1.json",
+      "spec_file": ".plan/swarm-runtime-persistence/specs/W1.md",
+      "depends_on": []
+    },
+    {
+      "id": "W2",
+      "title": "Wave 2: SQLite Migration and Assignment Store",
+      "wave_file": ".plan/swarm-runtime-persistence/waves/W2.json",
+      "spec_file": ".plan/swarm-runtime-persistence/specs/W2.md",
+      "depends_on": ["W1"]
+    },
+    {
+      "id": "W3",
+      "title": "Wave 3: SwarmService, OrchestratorMcpService, and Server Wiring",
+      "wave_file": ".plan/swarm-runtime-persistence/waves/W3.json",
+      "spec_file": ".plan/swarm-runtime-persistence/specs/W3.md",
+      "depends_on": ["W2"]
+    },
+    {
+      "id": "W4",
+      "title": "Wave 4: Verdict and Violation Provenance",
+      "wave_file": ".plan/swarm-runtime-persistence/waves/W4.json",
+      "spec_file": ".plan/swarm-runtime-persistence/specs/W4.md",
+      "depends_on": ["W2"]
+    },
+    {
+      "id": "W5",
+      "title": "Wave 5: Web and Mobile UI",
+      "wave_file": ".plan/swarm-runtime-persistence/waves/W5.json",
+      "spec_file": ".plan/swarm-runtime-persistence/specs/W5.md",
+      "depends_on": ["W3", "W4"]
+    },
+    {
+      "id": "W6",
+      "title": "Wave 6: Verification Matrix",
+      "wave_file": ".plan/swarm-runtime-persistence/waves/W6.json",
+      "spec_file": ".plan/swarm-runtime-persistence/specs/W6.md",
+      "depends_on": ["W5"]
+    }
+  ],
+  "documents": []
+}

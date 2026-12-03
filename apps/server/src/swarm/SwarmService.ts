@@ -214,9 +214,10 @@ const make = Effect.gen(function* () {
       return yield* assignmentStore.upsert(assignment);
     }),
 
-    replaceState: Effect.fn("SwarmService.replaceState")(function* (next) {
-      overrideState = next;
-    }),
+    replaceState: (next) =>
+      Effect.sync(() => {
+        overrideState = next;
+      }),
 
     reorderWorker: Effect.fn("SwarmService.reorderWorker")(function* (input) {
       if (overrideState !== undefined) {

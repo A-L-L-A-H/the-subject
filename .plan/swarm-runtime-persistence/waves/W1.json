@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "swarm-runtime-persistence",
+  "wave_id": "W1",
+  "title": "Wave 1: Contracts",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Add optional wave, modelTier, and brief to delegation contract",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "packages/contracts/src/orchestratorMcp.ts",
+          "packages/contracts/src/orchestratorMcp.test.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T01",
+            "rule": "Legacy OrchestratorMcpDelegateTaskInput payloads decode identically with new fields optional"
+          }
+        ],
+        "do_not": [
+          "Never make wave, modelTier, or brief required on OrchestratorMcpDelegateTaskInput",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W1.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location packages/contracts; npx vp test run --config ../../vite.config.ts src/orchestratorMcp.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "OrchestratorMcpDelegateTaskInput includes optional wave, modelTier, and brief fields",
+          "Existing delegation payloads omitting wave, modelTier, and brief decode without error",
+          "vp test run packages/contracts/src/orchestratorMcp.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T01.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Add optional metadata and durable verdict/violation schemas to Swarm contracts",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": ["packages/contracts/src/swarm.ts", "packages/contracts/src/swarm.test.ts"],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T02",
+            "rule": "Swarm wire schemas preserve backward compatibility when optional assignment or provenance fields are absent"
+          }
+        ],
+        "do_not": [
+          "Never break existing SwarmGetStateResult consumers",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T01"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W1.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location packages/contracts; npx vp test run --config ../../vite.config.ts src/swarm.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Swarm contracts expose optional wave, modelTier, and brief fields alongside durable verdict and violation schemas",
+          "Existing swarm state payloads without optional metadata decode without error",
+          "vp test run packages/contracts/src/swarm.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T02.proof.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "swarm-runtime-persistence",
+  "wave_id": "W4",
+  "title": "Wave 4: Verdict and Violation Provenance",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W4/T07",
+      "code": "T07",
+      "kind": "task",
+      "title": "Implement SwarmVerdictStore for durable review verdicts keyed by workerId and round",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/swarm/SwarmVerdictStore.ts",
+          "apps/server/src/swarm/SwarmVerdictStore.test.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T07",
+            "rule": "Verdict rows are uniquely keyed by (workerId, round) in swarm_verdicts"
+          }
+        ],
+        "do_not": [
+          "Never invent synthetic verdicts when no review verdict record exists",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T03"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W4.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/swarm/SwarmVerdictStore.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "SwarmVerdictStore persists and queries review verdicts keyed by (workerId, round)",
+          "Duplicate writes for the same (workerId, round) are idempotent",
+          "vp test run apps/server/src/swarm/SwarmVerdictStore.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T07",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T07.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W4/T08",
+      "code": "T08",
+      "kind": "task",
+      "title": "Implement SwarmViolationStore with GitHygieneGuard provenance integration",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/swarm/SwarmViolationStore.ts",
+          "apps/server/src/swarm/SwarmViolationStore.test.ts",
+          "apps/server/src/git/GitHygieneGuard.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T08",
+            "rule": "Every persisted scope violation originates from a real GitHygieneGuard audit run"
+          }
+        ],
+        "do_not": [
+          "Never fabricate scope violations outside GitHygieneGuard detection",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T03"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W4.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/swarm/SwarmViolationStore.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "SwarmViolationStore persists scope violation records keyed by (workerId, filePath, guardRunId)",
+          "GitHygieneGuard records detected outside_owner_files violations into SwarmViolationStore",
+          "vp test run apps/server/src/swarm/SwarmViolationStore.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T08",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T08.proof.json"
+      }
+    }
+  ]
+}

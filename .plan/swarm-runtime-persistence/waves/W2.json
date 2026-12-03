@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "swarm-runtime-persistence",
+  "wave_id": "W2",
+  "title": "Wave 2: SQLite Migration and Assignment Store",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W2/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Add SQLite migration for swarm_assignments, swarm_verdicts, and swarm_violations",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/persistence/Migrations/128_SwarmRuntime.ts",
+          "apps/server/src/persistence/Migrations.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T03",
+            "rule": "Migration 128 applies idempotently on fresh and existing SQLite databases"
+          }
+        ],
+        "do_not": [
+          "Never modify existing migrations 001 through 127",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T02"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W2.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/persistence/Migrations.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "128_SwarmRuntime.ts creates swarm_assignments, swarm_verdicts, and swarm_violations tables with idempotency keys",
+          "Migrations.ts registers migration 128 in sequence after 127_BuiltInAgentSessions",
+          "vp run typecheck exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T03.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W2/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "Implement SwarmAssignmentStore Effect service with idempotent upsert",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/persistence/SwarmAssignmentStore.ts",
+          "apps/server/src/persistence/SwarmAssignmentStore.test.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T04",
+            "rule": "Accepted-retry upsert by subagentId/commandId never creates duplicate assignment rows"
+          }
+        ],
+        "do_not": [
+          "Never fabricate missing wave, modelTier, or brief fields on read",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T03"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W2.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/persistence/SwarmAssignmentStore.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "SwarmAssignmentStore uses Effect service and Effect.fn spans for upsert, get, list, and delete operations",
+          "Duplicate writes with the same subagentId or commandId return the existing persisted record",
+          "Persisted assignments survive store re-instantiation against the same SQLite database",
+          "vp test run apps/server/src/persistence/SwarmAssignmentStore.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T04",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T04.proof.json"
+      }
+    }
+  ]
+}

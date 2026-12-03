@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "swarm-runtime-persistence",
+  "wave_id": "W3",
+  "title": "Wave 3: SwarmService, OrchestratorMcpService, and Server Wiring",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W3/T05",
+      "code": "T05",
+      "kind": "task",
+      "title": "Integrate SwarmService with SwarmAssignmentStore for truthful cold-restart state",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/swarm/SwarmService.ts",
+          "apps/server/src/swarm/SwarmService.test.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T05",
+            "rule": "SwarmService.getState returns only durably persisted state or truthful empty arrays"
+          }
+        ],
+        "do_not": [
+          "Never fabricate worker cards, wave assignments, or verdicts when absent from storage",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T04"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W3.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/swarm/SwarmService.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "SwarmService.getState reads persisted worker assignments from SwarmAssignmentStore",
+          "Empty store produces empty swimlane worker lists with zero synthetic or fallback workers",
+          "Persisted assignments remain available across SwarmService layer restarts",
+          "vp test run apps/server/src/swarm/SwarmService.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T05",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T05.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:swarm-runtime-persistence:W3/T06",
+      "code": "T06",
+      "kind": "task",
+      "title": "Persist delegation metadata in OrchestratorMcpService and wire SwarmAssignmentStore in server.ts",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/mcp/OrchestratorMcpService.ts",
+          "apps/server/src/server.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [
+          {
+            "id": "INV-T06",
+            "rule": "Delegation metadata persistence uses clientRequestId/commandId idempotency without breaking remote delegation"
+          }
+        ],
+        "do_not": [
+          "Never alter RemoteDelegation identity or result payloads",
+          "Never edit files outside owner_files"
+        ]
+      },
+      "graph": {
+        "depends_on": ["T05"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/swarm-runtime-persistence/specs/W3.md"],
+        "adr_files": [".plan/swarm-runtime-persistence/ADR-001-swarm-runtime-persistence.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "powershell -Command \"Set-Location apps/server; npx vp test run src/swarm/SwarmService.test.ts\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "OrchestratorMcpService persists wave, modelTier, brief, ownerFiles, and role from delegation input",
+          "RemoteDelegation identity and result semantics remain unchanged across linked environments",
+          "server.ts provides SwarmAssignmentStore.layer to SwarmService.layer and OrchestratorMcpService.layer",
+          "vp test run apps/server/src/swarm/SwarmService.test.ts exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T06",
+        "evidence_ref": ".plan/swarm-runtime-persistence/evidence/T06.proof.json"
+      }
+    }
+  ]
+}
