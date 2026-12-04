@@ -2,93 +2,19 @@ import "vite-plus/test/config";
 import { defineConfig } from "vite-plus";
 import * as NodeURL from "node:url";
 import { cachedTestTasks } from "./scripts/lib/cached-tests.ts";
-
-const TEST_EXCLUDE = [
-  "**/.repos/**",
-  "**/.thesubject/**",
-  "**/.subject/**",
-  "**/node_modules/**",
-  "**/dist/**",
-  "**/dist-electron/**",
-  "**/.{idea,git,cache,output,temp}/**",
-];
-
-// Directories whose tests belong to a package's own test config. desktop also
-// owns the kde-snap-shot tests through its `include`.
-const TEST_CONFIG_PACKAGES = [
-  "apps/desktop",
-  "apps/mobile",
-  "apps/server",
-  "apps/web",
-  "packages/client-runtime",
-];
+import {
+  TEST_EXCLUDE,
+  TEST_CONFIG_PACKAGES,
+  RESTRICTED_IMPORT_PATHS,
+  RESTRICTED_UI_VARIANT_PATTERNS,
+  RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS,
+  sharedTestConfig,
+} from "@thesubject/vite-config/base";
 
 // `vp test run <file>` from the repo root hands each file to its package's
 // config. Packages that borrow this config (`--config ../../vite.config.ts`) run
 // from their own directory, as CI does, so they keep one plain project.
 const isRepoRootTestRun = process.cwd() === import.meta.dirname;
-
-const RESTRICTED_IMPORT_PATHS = [
-  {
-    name: "react-native",
-    importNames: ["FlatList"],
-    message:
-      "Use LegendList from @legendapp/list/react-native, with renderScrollComponent={NativeScrollView} in a screen. Pass whatever renderItem reads through extraData: rows only re-render when their item or extraData changes.",
-  },
-  {
-    name: "@thesubject/client-runtime",
-    message:
-      "Import from an explicit @thesubject/client-runtime/* subpath. The package has no root export.",
-  },
-  {
-    name: "@pierre/diffs/react",
-    importNames: ["CodeView"],
-    message: "Use StyledDiffCodeView so web diff surfaces share styling and virtualized geometry.",
-  },
-  {
-    name: "react-native-screens",
-    importNames: ["ScrollViewMarker"],
-    message:
-      "Use NativeScrollViewMarker or NativeScrollView (src/native/NativeScrollViewMarker.tsx): they carry the header's scroll-edge blur under the Duo's vertical bar.",
-  },
-  {
-    name: "react-native",
-    importNames: ["RefreshControl"],
-    message:
-      "Use RefreshControl from src/components/ui/RefreshControl: Android bottom sheets own the pull at the top, so it steps aside there.",
-  },
-];
-
-const RESTRICTED_UI_VARIANT_PATTERNS = [
-  {
-    group: ["**/components/ui/*", "**/ui/*", "./ui/*"],
-    importNames: ["buttonVariants", "toggleVariants", "badgeVariants", "selectTriggerVariants"],
-    message:
-      "Render the components/ui export instead of borrowing its class recipe (render={<Button …/>}, SelectButton, ToggleGroup).",
-  },
-];
-
-const RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS = {
-  name: "lucide-react",
-  importNames: [
-    "GitMerge",
-    "GitMergeIcon",
-    "GitPullRequest",
-    "GitPullRequestIcon",
-    "GitPullRequestArrow",
-    "GitPullRequestArrowIcon",
-    "GitPullRequestClosed",
-    "GitPullRequestClosedIcon",
-    "GitPullRequestDraft",
-    "GitPullRequestDraftIcon",
-    "GitPullRequestCreate",
-    "GitPullRequestCreateIcon",
-    "GitPullRequestCreateArrow",
-    "GitPullRequestCreateArrowIcon",
-  ],
-  message:
-    "Pick a glyph by meaning from PullRequestGlyph in apps/web/src/components/pullRequest/pullRequestIcons.tsx so every surface draws the same pull request the same way.",
-};
 
 const taskCacheConfig = {
   scripts: false,
@@ -114,43 +40,7 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "node",
-    // Fixture subprocesses must not inherit the outer task runner’s cache policy.
-    env: { VP_REMOTE_CACHE: "off", VP_REMOTE_CACHE_URL: "" },
-    exclude: TEST_EXCLUDE,
-    hookTimeout: 60_000,
-    testTimeout: 60_000,
-    allowOnly: !process.env.CI,
-    // Flaky tests are fixed, not retried.
-    retry: 0,
-    // Use threads pool instead of forks to avoid Node 24 + vitest 5.1.1 incompatibility
-    // (child.channel?.unref is not a function in forks pool)
-    pool: "threads",
-    fakeTimers: {
-      toFake: [
-        "setTimeout",
-        "clearTimeout",
-        "setInterval",
-        "clearInterval",
-        "setImmediate",
-        "clearImmediate",
-        "Date",
-        "performance",
-        "requestAnimationFrame",
-        "cancelAnimationFrame",
-        "requestIdleCallback",
-        "cancelIdleCallback",
-      ],
-    },
-    setupFiles: [
-      NodeURL.fileURLToPath(
-        new URL("./packages/shared/src/testing/longTempDir.ts", import.meta.url),
-      ),
-      NodeURL.fileURLToPath(
-        new URL("./packages/shared/src/testing/providerEnv.ts", import.meta.url),
-      ),
-      NodeURL.fileURLToPath(new URL("./packages/shared/src/testing/gitEnv.ts", import.meta.url)),
-    ],
+    ...sharedTestConfig,
     ...(isRepoRootTestRun
       ? {
           projects: [
@@ -263,7 +153,11 @@ export default defineConfig({
       "unicorn/no-useless-spread": "error",
       "eslint/no-unused-vars": [
         "error",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
       ],
       "eslint/no-unsafe-optional-chaining": "error",
       "eslint/no-unneeded-ternary": "error",
@@ -296,7 +190,9 @@ export default defineConfig({
       "typescript/unbound-method": "off",
       "eslint/no-restricted-imports": [
         "error",
-        { paths: [...RESTRICTED_IMPORT_PATHS, RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS] },
+        {
+          paths: [...RESTRICTED_IMPORT_PATHS, RESTRICTED_PULL_REQUEST_GLYPH_IMPORTS],
+        },
       ],
       "thesubject/no-global-process-runtime": "error",
       "thesubject/no-inline-schema-compile": "error",
@@ -371,7 +267,9 @@ export default defineConfig({
           "apps/web/src/components/device/DevicePhoneViewport.tsx",
           "apps/web/src/components/device/DeviceDuoViewport.tsx",
         ],
-        rules: { "thesubject/no-rpc-permission-bypass": ["error", { allowRawClientAccess: true }] },
+        rules: {
+          "thesubject/no-rpc-permission-bypass": ["error", { allowRawClientAccess: true }],
+        },
       },
       {
         files: ["packages/client-runtime/src/connection/outdatedHostUpdate.ts"],
@@ -425,7 +323,9 @@ export default defineConfig({
       },
       {
         files: ["apps/web/src/components/pullRequest/pullRequestIcons.tsx"],
-        rules: { "eslint/no-restricted-imports": ["error", { paths: RESTRICTED_IMPORT_PATHS }] },
+        rules: {
+          "eslint/no-restricted-imports": ["error", { paths: RESTRICTED_IMPORT_PATHS }],
+        },
       },
       {
         // The server and every client load a forge's shared definition, so a UI runtime
@@ -642,7 +542,9 @@ export default defineConfig({
       {
         // Directives hide bailouts from mobile's compiler-coverage check; retain hooks until its allowlist is empty.
         files: ["apps/mobile/src/**/*.{ts,tsx}"],
-        rules: { "thesubject/no-manual-memo": ["error", { allowMemoHooks: true }] },
+        rules: {
+          "thesubject/no-manual-memo": ["error", { allowMemoHooks: true }],
+        },
       },
       {
         files: ["apps/web/src/**", "apps/mobile/src/**", "packages/*/src/**"],

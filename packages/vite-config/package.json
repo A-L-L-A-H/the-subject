@@ -1,0 +1,22 @@
+{
+  "name": "@thesubject/vite-config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base": {
+      "types": "./src/base.ts",
+      "import": "./src/base.ts"
+    },
+    "./root-package": {
+      "types": "./src/root-package.ts",
+      "import": "./src/root-package.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

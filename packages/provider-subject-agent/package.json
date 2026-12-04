@@ -38,6 +38,7 @@
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@thesubject/provider-testing": "workspace:*",
+    "@thesubject/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "vite-plus": "catalog:"
   }

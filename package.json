@@ -132,6 +132,7 @@
   "devDependencies": {
     "@effect/tsgo": "0.67.1",
     "@shadcn/lint": "0.1.5",
+    "@thesubject/vite-config": "workspace:*",
     "@types/node": "catalog:",
     "knip": "6.34.0",
     "vite-plus": "catalog:"
