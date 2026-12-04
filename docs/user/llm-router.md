@@ -6,6 +6,7 @@ The Subject includes a built-in LLM Router and OpenAI/Anthropic-compatible API g
 
 - **Unified `/v1` gateway**: Exposes OpenAI Chat Completions (`POST /v1/chat/completions`), OpenAI Responses (`POST /v1/responses`), OpenAI Embeddings (`POST /v1/embeddings`), Anthropic Messages (`POST /v1/messages`), and model listing (`GET /v1/models`) on your Subject server.
 - **Automatic `auto/*` routing**: Routes `auto/coding`, `auto/best`, `auto/fast`, `auto/cheap`, `auto/local`, and `auto/reasoning` across configured providers using latency, effective cost, KV-cache affinity, and verification outcomes.
+- **Built-in `subject/*` models**: The Subject Agent's built-in aliases (`subject/coding`, `subject/fast`, `subject/reasoning`, `subject/local`) resolve to a detected Magpie local router's `group/*` and `auto/*` targets. When Magpie is running, auto-registration adds it as a local provider on startup. Set `THESUBJECT_DISABLE_LOCAL_ROUTER_AUTO_REGISTER=1` to opt out.
 - **Multi-account failover and circuit breakers**: Balances across multiple credentials per provider, honors `Retry-After` and rate-limit reset headers, and automatically isolates failing accounts (`open` → `half-open` → `closed`).
 - **Gateway intelligence**: Protects outbound prompts with reversible secret masking, screens untrusted tool output for prompt injection, deduplicates repeated file reads, and caches deterministic (`temperature: 0` or `seed`) non-streaming requests.
 
@@ -13,7 +14,7 @@ The Subject includes a built-in LLM Router and OpenAI/Anthropic-compatible API g
 
 1. Open **Settings → LLM Router** (Desktop, Web, or Mobile).
 2. Add at least one upstream provider or account (OpenAI-compatible, Anthropic, Gemini, Ollama, LM Studio, or an OAuth bridge) on Desktop or Web, then use **Test Connection** to verify model discovery.
-3. Select **The Subject Agent** in a thread (which uses `auto/coding` by default) or point an external CLI tool at your gateway `/v1` URL with a Virtual API Key.
+3. Select **The Subject Agent** in a thread (which uses `subject/coding` by default) or point an external CLI tool at your gateway `/v1` URL with a Virtual API Key.
 
 ### Connecting external tools
 
@@ -43,6 +44,11 @@ export ANTHROPIC_API_KEY="sk-subj-your-virtual-key"
   - `auto/cheap` — minimizes effective token cost while accounting for uncached prompt prefix penalties.
   - `auto/local` — selects only from local loopback providers.
   - `auto/reasoning` — favors reasoning-capable models.
+- **`subject/*` built-in aliases** (resolved by the LLM Router at request time):
+  - `subject/coding` → `group/never-stuck` — default model for The Subject Agent.
+  - `subject/fast` → `auto/fast` — auxiliary/background model.
+  - `subject/reasoning` → `auto/reasoning` — escalation model.
+  - `subject/local` → `auto/local` — local-only routing.
 - **Routing modes**: Set **Routing mode** to `local-first`, `local-only`, `hybrid`, `remote-first`, `remote-only`, or `airgapped` (which blocks any non-local upstream endpoint).
 - **Combos**: Build named fallback chains (`priority-fallback`, `weighted`, `round-robin`, or `least-latency`) triggered on rate limits, daily quotas, billing errors, context overflow, auth failures, server errors, or timeouts.
 - **Execution-truth bandit**: When The Subject Agent or external clients report verification pass/fail outcomes, the router updates per-repository, per-language scores so `auto/*` favors models that pass real checks on your codebase.

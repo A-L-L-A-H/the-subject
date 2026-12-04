@@ -9,21 +9,16 @@ import * as LocalRouterDiscovery from "./LocalRouterDiscovery.ts";
 import * as LlmRouterService from "./LlmRouterService.ts";
 import * as LlmRouterStore from "./LlmRouterStore.ts";
 
-const autoRegisterEnabled =
-  process.env.NODE_ENV === "development" ||
-  process.env.THESUBJECT_MODE === "web" ||
-  process.env.THESUBJECT_AUTO_REGISTER_LOCAL_ROUTERS === "1";
+const autoRegisterEnabled = process.env.THESUBJECT_DISABLE_LOCAL_ROUTER_AUTO_REGISTER !== "1";
 
-type AutoRegisterError =
-  | LlmRouterStore.LlmRouterStoreError
-  | LlmRouterOperationError;
+type AutoRegisterError = LlmRouterStore.LlmRouterStoreError | LlmRouterOperationError;
 
 export class LocalRouterAutoRegister extends Context.Service<
   LocalRouterAutoRegister,
   {
-    readonly runOnce: (
-      options?: { readonly force?: boolean },
-    ) => Effect.Effect<void, AutoRegisterError, never>;
+    readonly runOnce: (options?: {
+      readonly force?: boolean;
+    }) => Effect.Effect<void, AutoRegisterError, never>;
   }
 >()("thesubject/llmRouter/LocalRouterAutoRegister") {}
 
@@ -32,13 +27,15 @@ const make = Effect.gen(function* () {
   const store = yield* LlmRouterStore.LlmRouterStore;
   const discovery = yield* LocalRouterDiscovery.LocalRouterDiscovery;
 
-  const runOnce = Effect.fn("LocalRouterAutoRegister.runOnce")(function* (
-    options?: { readonly force?: boolean },
- ) {
-      if (!autoRegisterEnabled && options?.force !== true) {
-        yield* Effect.logInfo("[LocalRouterAutoRegister] Skipping auto-registration (not in dev mode)");
-        return;
-      }
+  const runOnce = Effect.fn("LocalRouterAutoRegister.runOnce")(function* (options?: {
+    readonly force?: boolean;
+  }) {
+    if (!autoRegisterEnabled && options?.force !== true) {
+      yield* Effect.logInfo(
+        "[LocalRouterAutoRegister] Skipping auto-registration (disabled via THESUBJECT_DISABLE_LOCAL_ROUTER_AUTO_REGISTER)",
+      );
+      return;
+    }
 
     yield* Effect.logInfo("[LocalRouterAutoRegister] Starting local router discovery...");
 
@@ -57,8 +54,19 @@ const make = Effect.gen(function* () {
         );
         continue;
       }
+
+      // Compact model list: keep only group/* and auto/* virtual models, plus first few concrete models
+      // This avoids storing 1000+ models in the DB (~113KB) while preserving routing to key virtual models
+      const keyModels = routerInfo.models.filter(
+        (m) => m.startsWith("group/") || m.startsWith("auto/"),
+      );
+      const sampleConcrete = routerInfo.models
+        .filter((m) => !m.startsWith("group/") && !m.startsWith("auto/"))
+        .slice(0, 10);
+      const compactModels = [...keyModels, ...sampleConcrete];
+
       yield* Effect.logInfo(
-        `[LocalRouterAutoRegister] Found ${routerInfo.name} at ${routerInfo.baseUrl} with ${routerInfo.models.length} models`,
+        `[LocalRouterAutoRegister] Found ${routerInfo.name} at ${routerInfo.baseUrl} with ${routerInfo.models.length} models (storing ${compactModels.length} key models)`,
       );
 
       const existingProviders = yield* store.listProviders;
@@ -77,7 +85,7 @@ const make = Effect.gen(function* () {
           baseUrl: existing.baseUrl,
           locality: existing.locality,
           enabled: existing.enabled,
-          customModels: routerInfo.models,
+          customModels: compactModels,
           defaultHeaders: existing.defaultHeaders ?? {},
           pricingOverrides: existing.pricingOverrides ?? {},
         });
@@ -91,7 +99,7 @@ const make = Effect.gen(function* () {
           baseUrl: routerInfo.baseUrl,
           locality: "local",
           enabled: true,
-          customModels: routerInfo.models,
+          customModels: compactModels,
           defaultHeaders: {},
           pricingOverrides: {},
         });
@@ -113,7 +121,9 @@ const make = Effect.gen(function* () {
           priority: 0,
           enabled: true,
         });
-        yield* Effect.logInfo(`[LocalRouterAutoRegister] Created local account for ${routerInfo.name}`);
+        yield* Effect.logInfo(
+          `[LocalRouterAutoRegister] Created local account for ${routerInfo.name}`,
+        );
       }
     }
 

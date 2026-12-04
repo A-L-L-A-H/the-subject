@@ -389,13 +389,18 @@ export function LlmRouterProvidersSection({
                     <Badge size="sm" variant={provider.locality === "local" ? "info" : "secondary"}>
                       {provider.locality === "local" ? gt("Local") : gt("Remote")}
                     </Badge>
+                    {provider.name === "Magpie" ? (
+                      <Badge size="sm" variant="success">
+                        <T>Built-in</T>
+                      </Badge>
+                    ) : null}
                   </span>
                 }
                 description={
                   <span className="font-mono text-xs">
                     {provider.baseUrl}
                     {provider.customModels.length > 0
-                      ? ` · ${provider.customModels.join(", ")}`
+                      ? ` · ${provider.customModels.slice(0, 8).join(", ")}${provider.customModels.length > 8 ? ` (+${provider.customModels.length - 8} more)` : ""}`
                       : ""}
                   </span>
                 }

@@ -161,7 +161,7 @@ export const DEFAULT_MODEL_BY_PROVIDER: Partial<Record<ProviderDriverKind, strin
   [PI_DRIVER_KIND]: "default",
   [OPENCODE_DRIVER_KIND]: "openai/gpt-5",
   [ProviderDriverKind.make("antigravity")]: ANTIGRAVITY_DEFAULT_MODEL,
-  [SUBJECT_AGENT_DRIVER_KIND]: "auto/coding",
+  [SUBJECT_AGENT_DRIVER_KIND]: "subject/coding",
 };
 
 export const DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER: Partial<
@@ -172,7 +172,7 @@ export const DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER: Partial<
   [CLAUDE_DRIVER_KIND]: "claude-haiku-5-5",
   [CURSOR_DRIVER_KIND]: "composer-2",
   [OPENCODE_DRIVER_KIND]: "opencode/big-pickle",
-  [SUBJECT_AGENT_DRIVER_KIND]: "auto/fast",
+  [SUBJECT_AGENT_DRIVER_KIND]: "subject/fast",
 };
 
 export const MODEL_SLUG_ALIASES_BY_PROVIDER: Partial<
@@ -214,4 +214,12 @@ export const PROVIDER_DISPLAY_NAMES: Partial<Record<ProviderDriverKind, string>>
   [PI_DRIVER_KIND]: "Pi",
   [OPENCODE_DRIVER_KIND]: "OpenCode",
   [SUBJECT_AGENT_DRIVER_KIND]: "The Subject Agent",
+};
+
+/** Subject-built-in model aliases that map to Magpie router groups/auto-aliases. */
+export const SUBJECT_BUILTIN_MODEL_ALIASES: Record<string, string> = {
+  "subject/coding": "group/never-stuck",
+  "subject/fast": "auto/fast",
+  "subject/reasoning": "auto/reasoning",
+  "subject/local": "auto/local",
 };

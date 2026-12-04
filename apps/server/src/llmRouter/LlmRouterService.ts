@@ -40,6 +40,7 @@ import {
   type LlmRouterUpsertProviderInput,
   type LlmRouterVirtualKeyCreateResult,
   type LlmRouterVirtualKeyMetadata,
+  SUBJECT_BUILTIN_MODEL_ALIASES,
 } from "@thesubject/contracts";
 import {
   isLoopbackEndpoint,
@@ -804,6 +805,10 @@ const make = Effect.gen(function* () {
     readonly sessionId?: string | undefined;
     readonly cachedPrefixTokens?: number | undefined;
   }) {
+    // Resolve Subject built-in model aliases (subject/*) to Magpie router targets
+    const resolvedTargetModel =
+      SUBJECT_BUILTIN_MODEL_ALIASES[input.targetModel] ?? input.targetModel;
+
     const nowMs = yield* Clock.currentTimeMillis;
     const providers = yield* store.listProviders.pipe(
       Effect.mapError(mapStoreError("Failed to load LLM router providers.")),
@@ -828,7 +833,7 @@ const make = Effect.gen(function* () {
     }
 
     const combo = combos.find(
-      (c) => c.enabled && (c.id === input.targetModel || c.name === input.targetModel),
+      (c) => c.enabled && (c.id === resolvedTargetModel || c.name === resolvedTargetModel),
     );
     if (combo) {
       const targets: CandidateExecutionTarget[] = [];
@@ -897,9 +902,9 @@ const make = Effect.gen(function* () {
       const models =
         provider.customModels.length > 0
           ? provider.customModels
-          : input.targetModel.startsWith("auto/")
+          : resolvedTargetModel.startsWith("auto/")
             ? []
-            : [input.targetModel];
+            : [resolvedTargetModel];
 
       for (const modelId of models) {
         const runtime = buildRuntimeContract(provider, modelId, pricing);
@@ -935,7 +940,7 @@ const make = Effect.gen(function* () {
     };
 
     const decision = scoreAndRoute({
-      targetModel: input.targetModel,
+      targetModel: resolvedTargetModel,
       candidates,
       policy,
       weights: {

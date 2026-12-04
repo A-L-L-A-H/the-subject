@@ -37,6 +37,8 @@ export const DiscoveredLocalRouter = Schema.Struct({
   latencyMs: Schema.Number,
   statusCode: Schema.optional(Schema.Number),
   errorCategory: Schema.optional(LocalRouterProbeErrorCategory),
+  /** Compact summary of models for DB storage (e.g., "1000+ models: auto/*, group/*") */
+  summary: Schema.optional(Schema.String),
 });
 export type DiscoveredLocalRouter = typeof DiscoveredLocalRouter.Type;
 
@@ -102,6 +104,7 @@ const unreachable = (
   latencyMs,
   ...(statusCode === undefined ? {} : { statusCode }),
   errorCategory,
+  summary: `unreachable: ${errorCategory}`,
 });
 
 export class LocalRouterDiscovery extends Context.Service<
@@ -172,6 +175,10 @@ const make = Effect.gen(function* () {
       models,
       latencyMs,
       statusCode,
+      summary:
+        models.length > 100
+          ? `${models.length}+ models: ${models.slice(0, 5).join(", ")}... (${models.filter((m) => m.startsWith("group/")).length} groups, ${models.filter((m) => m.startsWith("auto/")).length} auto)`
+          : models.join(", "),
     };
   });
 

@@ -643,9 +643,14 @@ export function LlmRouterEnvironmentPanel({
                     <Text textRole="body" className="font-t3-semibold text-foreground">
                       {provider.name}
                     </Text>
-                    <Text textRole="caption" className="font-mono text-foreground-muted">
-                      {provider.protocol} · {provider.locality}
-                    </Text>
+                    <View className="flex-row items-center gap-2">
+                      {provider.name === "Magpie" ? (
+                        <Chip label={gt("Built-in")} size="small" />
+                      ) : null}
+                      <Text textRole="caption" className="font-mono text-foreground-muted">
+                        {provider.protocol} · {provider.locality}
+                      </Text>
+                    </View>
                   </View>
                   <Text selectable textRole="caption" className="font-mono text-foreground-muted">
                     {provider.baseUrl}
