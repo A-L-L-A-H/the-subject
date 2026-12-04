@@ -7,6 +7,7 @@
       "devDependencies": {
         "@effect/tsgo": "0.67.1",
         "@shadcn/lint": "0.1.5",
+        "@thesubject/vite-config": "workspace:*",
         "@types/node": "catalog:",
         "knip": "6.34.0",
         "vite-plus": "catalog:",
@@ -453,6 +454,7 @@
       "name": "@thesubject/intelligence",
       "version": "0.1.13",
       "devDependencies": {
+        "@thesubject/vite-config": "workspace:*",
         "vite-plus": "catalog:",
       },
     },
@@ -661,6 +663,7 @@
       "devDependencies": {
         "@effect/vitest": "catalog:",
         "@thesubject/provider-testing": "workspace:*",
+        "@thesubject/vite-config": "workspace:*",
         "@types/node": "catalog:",
         "vite-plus": "catalog:",
       },
@@ -850,6 +853,13 @@
       },
       "devDependencies": {
         "@effect/vitest": "catalog:",
+        "@types/node": "catalog:",
+        "vite-plus": "catalog:",
+      },
+    },
+    "packages/vite-config": {
+      "name": "@thesubject/vite-config",
+      "devDependencies": {
         "@types/node": "catalog:",
         "vite-plus": "catalog:",
       },
@@ -2336,6 +2346,8 @@
     "@thesubject/ssh": ["@thesubject/ssh@workspace:packages/ssh"],
 
     "@thesubject/tailscale": ["@thesubject/tailscale@workspace:packages/tailscale"],
+
+    "@thesubject/vite-config": ["@thesubject/vite-config@workspace:packages/vite-config"],
 
     "@thesubject/web": ["@thesubject/web@workspace:apps/web"],
 
