@@ -6,13 +6,13 @@ import * as Schema from "effect/Schema";
 
 const DateTimeSchema = Schema.DateTimeUtc;
 
-export const TrajectoryKind = Schema.Literal(
+export const TrajectoryKind = Schema.Literals([
   "thought",
   "tool_call",
   "observation",
   "result",
   "checkpoint",
-);
+]);
 export type TrajectoryKind = Schema.Schema.Type<typeof TrajectoryKind>;
 
 export const TrajectoryEntry = Schema.Struct({
@@ -31,7 +31,10 @@ export const WalRecord = Schema.Struct({
 });
 export type WalRecord = Schema.Schema.Type<typeof WalRecord>;
 
-export class TrajectoryError extends Schema.TaggedError<TrajectoryError>()("TrajectoryError", {
+export class TrajectoryError extends Schema.TaggedError<
+  TrajectoryError,
+  { readonly brand: unique symbol }
+>()("TrajectoryError", {
   reason: Schema.String,
   detail: Schema.optional(Schema.String),
 }) {
@@ -60,7 +63,7 @@ export const compactTrajectory = Effect.fn("TrajectoryCompactor.compact")(functi
   options: {
     readonly maxEntries?: number;
     readonly maxTokens?: number;
-    readonly now?: DateTime.DateTime;
+    readonly now?: DateTime.Utc;
   } = {},
 ) {
   const maxEntries = options.maxEntries ?? 8;
@@ -74,7 +77,7 @@ export const compactTrajectory = Effect.fn("TrajectoryCompactor.compact")(functi
     } satisfies CompactedTrajectory);
   }
   const sorted = [...entries].sort(
-    (a, b) => DateTime.compare(a.occurredAt, b.occurredAt) || a.id.localeCompare(b.id),
+    (a, b) => DateTime.Order(a.occurredAt, b.occurredAt) || a.id.localeCompare(b.id),
   );
   const kept: TrajectoryEntry[] = [];
   const overflow: TrajectoryEntry[] = [];
@@ -100,7 +103,7 @@ export const compactTrajectory = Effect.fn("TrajectoryCompactor.compact")(functi
     }
   }
   if (overflow.length > 0) {
-    const now = yield* options.now ?? DateTime.now;
+    const now = options.now ?? (yield* DateTime.now);
     const summary = overflow
       .toSorted((a, b) => importance(b) - importance(a))
       .slice(0, 3)
@@ -137,9 +140,10 @@ export const reduceWalSnapshot = Effect.fn("TrajectoryCompactor.reduceWal")(func
   for (let index = 0; index < sorted.length; index += 1) {
     const record = sorted[index]!;
     if (record.sequence !== index + 1) {
-      return yield* Effect.fail(
-        new TrajectoryError({ reason: "WalSequenceGap", detail: `expected ${index + 1}` }),
-      );
+      return yield* new TrajectoryError({
+        reason: "WalSequenceGap",
+        detail: `expected ${index + 1}`,
+      });
     }
     byId.set(record.entry.id, record.entry);
   }

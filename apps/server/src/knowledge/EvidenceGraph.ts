@@ -7,19 +7,19 @@ import * as Schema from "effect/Schema";
 
 const DateTimeSchema = Schema.DateTimeUtc;
 
-export class EvidenceGraphError extends Schema.TaggedError<EvidenceGraphError>()(
-  "EvidenceGraphError",
-  {
-    reason: Schema.String,
-    detail: Schema.optional(Schema.String),
-  },
-) {
+export class EvidenceGraphError extends Schema.TaggedError<
+  EvidenceGraphError,
+  { readonly brand: unique symbol }
+>()("EvidenceGraphError", {
+  reason: Schema.String,
+  detail: Schema.optional(Schema.String),
+}) {
   override get message(): string {
     return this.detail ? `${this.reason}: ${this.detail}` : this.reason;
   }
 }
 
-export const EvidenceRole = Schema.Literal("primary", "supporting", "contradicting");
+export const EvidenceRole = Schema.Literals(["primary", "supporting", "contradicting"]);
 export type EvidenceRole = Schema.Schema.Type<typeof EvidenceRole>;
 
 export const EvidenceNode = Schema.Struct({
@@ -54,10 +54,7 @@ export interface EvidenceGraphShape {
   readonly edges: Effect.Effect<ReadonlyArray<EvidenceEdge>>;
 }
 
-type Self = EvidenceGraph;
-type Shape = EvidenceGraphShape;
-
-export class EvidenceGraph extends Context.Service<Self, Shape>()(
+export class EvidenceGraph extends Context.Service<EvidenceGraph, EvidenceGraphShape>()(
   "thesubject/knowledge/EvidenceGraph",
 ) {}
 
@@ -71,37 +68,27 @@ export const makeEvidenceGraph = (
   for (const node of initialNodes) nodes.set(node.id, node);
   for (const edge of initialEdges) edges.set(edge.id, edge);
   return {
-    addNode: (node) =>
-      Effect.fn("EvidenceGraph.addNode")(function* () {
-        if (!node.id || !node.label) {
-          return yield* Effect.fail(
-            new EvidenceGraphError({
-              reason: "InvalidEvidenceNode",
-              detail: "id and label are required",
-            }),
-          );
-        }
-        if (nodes.has(node.id)) {
-          return yield* Effect.fail(
-            new EvidenceGraphError({ reason: "DuplicateNodeId", detail: node.id }),
-          );
-        }
-        nodes.set(node.id, node);
-      })(),
-    addEdge: (edge) =>
-      Effect.fn("EvidenceGraph.addEdge")(function* () {
-        if (!nodes.has(edge.sourceId) || !nodes.has(edge.targetId)) {
-          return yield* Effect.fail(
-            new EvidenceGraphError({ reason: "NodeNotFound", detail: edge.id }),
-          );
-        }
-        if (edges.has(edge.id)) {
-          return yield* Effect.fail(
-            new EvidenceGraphError({ reason: "DuplicateEdgeId", detail: edge.id }),
-          );
-        }
-        edges.set(edge.id, edge);
-      })(),
+    addNode: Effect.fn("EvidenceGraph.addNode")(function* (node: EvidenceNode) {
+      if (!node.id || !node.label) {
+        return yield* new EvidenceGraphError({
+          reason: "InvalidEvidenceNode",
+          detail: "id and label are required",
+        });
+      }
+      if (nodes.has(node.id)) {
+        return yield* new EvidenceGraphError({ reason: "DuplicateNodeId", detail: node.id });
+      }
+      nodes.set(node.id, node);
+    }),
+    addEdge: Effect.fn("EvidenceGraph.addEdge")(function* (edge: EvidenceEdge) {
+      if (!nodes.has(edge.sourceId) || !nodes.has(edge.targetId)) {
+        return yield* new EvidenceGraphError({ reason: "NodeNotFound", detail: edge.id });
+      }
+      if (edges.has(edge.id)) {
+        return yield* new EvidenceGraphError({ reason: "DuplicateEdgeId", detail: edge.id });
+      }
+      edges.set(edge.id, edge);
+    }),
     nodes: Effect.sync(() => [...nodes.values()]),
     edges: Effect.sync(() => [...edges.values()]),
   };
@@ -175,7 +162,7 @@ export const scoreTwoHopSubgraph = (
   nodes: ReadonlyArray<EvidenceNode>,
   edges: ReadonlyArray<EvidenceEdge>,
   query: string,
-  now: DateTime.DateTime = DateTime.unsafeNow(),
+  now: DateTime.DateTime,
 ): ScoredSubgraph => {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const adjacency = new Map<string, Array<EvidenceEdge>>();

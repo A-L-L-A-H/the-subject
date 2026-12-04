@@ -268,7 +268,7 @@ const make = Effect.gen(function* () {
       return definition;
     });
 
-  const routeIntent: WorldGatewayService["routeIntent"] = Effect.fn("routeIntent")(
+  const routeIntent: WorldGatewayServiceShape["routeIntent"] = Effect.fn("routeIntent")(
     function* (input) {
       const decoded = yield* Effect.try({
         try: () => IntentRouteInputSchema(input),
@@ -318,7 +318,7 @@ const make = Effect.gen(function* () {
     },
   );
 
-  const planUniversalTask: WorldGatewayService["planUniversalTask"] = Effect.fn(
+  const planUniversalTask: WorldGatewayServiceShape["planUniversalTask"] = Effect.fn(
     "planUniversalTask",
   )(function* (input) {
     if (input.steps.length === 0) {
@@ -327,8 +327,11 @@ const make = Effect.gen(function* () {
         message: "A universal task plan requires at least one step.",
       });
     }
-
-    for (const step of input.steps) {
+    const [firstStep, ...remainingSteps] = input.steps as [
+      (typeof input.steps)[number],
+      ...typeof input.steps,
+    ];
+    for (const step of [firstStep, ...remainingSteps]) {
       if (!isWorldId(step.world)) {
         return yield* new InvalidIntentInputError({
           reason: "invalid world",
@@ -345,9 +348,9 @@ const make = Effect.gen(function* () {
       }
     }
 
-    const steps = input.steps.map((step, index) => {
+    const steps = [firstStep, ...remainingSteps].map((step, index) => {
       const requiresApproval = step.requiresApproval ?? false;
-      return UniversalTaskPlanStep.make({
+      const stepData = {
         id: step.id,
         title: step.title,
         description: step.description,
@@ -365,8 +368,9 @@ const make = Effect.gen(function* () {
           : {}),
         dependsOn: [...(step.dependsOn ?? [])],
         order: index + 1,
-      });
-    });
+      } satisfies Schema.Schema.Type<typeof UniversalTaskPlanStep>;
+      return UniversalTaskPlanStep.make(stepData);
+    }) as [UniversalTaskPlanStep, ...UniversalTaskPlanStep[]];
 
     const involvedWorlds = uniqueWorlds(steps.flatMap((step) => step.involvedWorlds)) as [
       WorldId,
@@ -421,7 +425,7 @@ const make = Effect.gen(function* () {
     }),
     routeIntent,
     planUniversalTask,
-  } satisfies WorldGatewayService;
+  } satisfies WorldGatewayServiceShape;
 });
 
 export const layer = Layer.effect(WorldGatewayService, make);

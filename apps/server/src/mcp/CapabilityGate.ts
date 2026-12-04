@@ -6,16 +6,19 @@ import * as Schema from "effect/Schema";
  * sandbox/proxy guard so tool calls cannot cross trust boundaries.
  */
 
-export const McpCapability = Schema.Literal(
+export const McpCapability = Schema.Literals([
   "tools.list",
   "tools.call",
   "resources.read",
   "prompts.get",
   "sampling.request",
-);
+]);
 export type McpCapability = Schema.Schema.Type<typeof McpCapability>;
 
-export class CapabilityDenied extends Schema.TaggedError<CapabilityDenied>()("CapabilityDenied", {
+export class CapabilityDenied extends Schema.TaggedError<
+  CapabilityDenied,
+  { readonly brand: unique symbol }
+>()("CapabilityDenied", {
   capability: Schema.String,
   subject: Schema.String,
 }) {
@@ -24,7 +27,10 @@ export class CapabilityDenied extends Schema.TaggedError<CapabilityDenied>()("Ca
   }
 }
 
-export class SandboxViolation extends Schema.TaggedError<SandboxViolation>()("SandboxViolation", {
+export class SandboxViolation extends Schema.TaggedError<
+  SandboxViolation,
+  { readonly brand: unique symbol }
+>()("SandboxViolation", {
   tool: Schema.String,
   reason: Schema.String,
 }) {
@@ -75,22 +81,22 @@ export const authorizeMcpRequest = Effect.fn("CapabilityGate.authorize")(functio
   request: McpRequest,
 ) {
   if (!isMcpCapabilityAllowed(policy, request.subject, request.capability)) {
-    return yield* Effect.fail(
-      new CapabilityDenied({ capability: request.capability, subject: request.subject }),
-    );
+    return yield* new CapabilityDenied({
+      capability: request.capability,
+      subject: request.subject,
+    });
   }
   if (request.tool !== undefined) {
     const tools = policy.toolAllowlist?.[request.subject] ?? [];
     if (!tools.includes(request.tool)) {
-      yield* Effect.fail(
-        new SandboxViolation({ tool: request.tool, reason: "tool not allowlisted" }),
-      );
+      return yield* new SandboxViolation({ tool: request.tool, reason: "tool not allowlisted" });
     }
   }
   if (request.args && isSandboxProxy(request.args)) {
-    yield* Effect.fail(
-      new SandboxViolation({ tool: request.tool ?? "unknown", reason: "unsafe proxy argument" }),
-    );
+    return yield* new SandboxViolation({
+      tool: request.tool ?? "unknown",
+      reason: "unsafe proxy argument",
+    });
   }
   return request;
 });

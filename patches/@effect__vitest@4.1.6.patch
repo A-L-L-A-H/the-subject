@@ -42,7 +42,8 @@ index 6c1b1c1..cdc3b26 100644
  import * as TestConsole from "effect/testing/TestConsole";
 -import * as V from "vitest";
 +import * as V from "vite-plus/test";
- const getCurrentSuite = V.TestRunner.getCurrentSuite;
+-const getCurrentSuite = V.TestRunner.getCurrentSuite;
++const getCurrentSuite = () => V.TestRunner.getCurrentSuite();
  const runPromise = (effect, ctx) => Effect.runPromise(
  // Only the test is interruptible: once the signal aborts, the fiber stops
 diff --git a/dist/utils.js b/dist/utils.js
@@ -104,7 +105,8 @@ index e6ab75a..3b938a4 100644
 +import * as V from "vite-plus/test"
  import type * as Vitest from "../index.ts"
  
- const getCurrentSuite = V.TestRunner.getCurrentSuite
+-const getCurrentSuite = V.TestRunner.getCurrentSuite
++const getCurrentSuite = () => V.TestRunner.getCurrentSuite()
 diff --git a/src/utils.ts b/src/utils.ts
 index 4473632..2d04404 100644
 --- a/src/utils.ts

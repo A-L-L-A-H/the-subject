@@ -9,7 +9,9 @@ import * as DateTime from "effect/DateTime";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
+import * as Statement from "effect/sql/Statement";
 
 export const KEY_PREFIX = "thesubject/taskos" as const;
 
@@ -103,11 +105,15 @@ export interface MerkleCommitment {
   readonly committedAt: string;
 }
 
-export class TaskBrainStoreError extends Error {
-  readonly _tag = "TaskBrainStoreError" as const;
-  constructor(message: string) {
-    super(message);
-    this.name = "TaskBrainStoreError";
+export class TaskBrainStoreError extends Schema.TaggedError<
+  TaskBrainStoreError,
+  { readonly brand: unique symbol }
+>()("TaskBrainStoreError", {
+  reason: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
+}) {
+  override get message(): string {
+    return this.reason;
   }
 }
 
@@ -177,7 +183,7 @@ export const sanitizeFtsQuery = (query: string): string => {
   let quoteChar = "";
 
   for (let i = 0; i < query.length; i++) {
-    const char = query[i];
+    const char = query.charAt(i);
     if ((char === '"' || char === "'") && (i === 0 || query[i - 1] !== "\\")) {
       if (!inQuote) {
         inQuote = true;
@@ -269,12 +275,15 @@ const readEpisode = (row: Row): Episode => {
 
 /** Merkle commitment helpers */
 
-const hashHex = (digest: Digest.Digest, parts: ReadonlyArray<string>): Effect.Effect<string> =>
+const hashHex = (
+  digest: Digest.Digest["Service"],
+  parts: ReadonlyArray<string>,
+): Effect.Effect<string> =>
   digest.digestHex(Digest.sha256, new TextEncoder().encode(parts.join("\u0000")));
 
 /** Deterministic Merkle root over lexicographically-sorted leaf strings. */
 export const merkleRoot = (
-  digest: Digest.Digest,
+  digest: Digest.Digest["Service"],
   leaves: ReadonlyArray<string>,
 ): Effect.Effect<string> => {
   if (leaves.length === 0) return hashHex(digest, [KEY_PREFIX, "merkle", "empty"]);
@@ -300,38 +309,45 @@ export const merkleRoot = (
   );
 };
 
-const queryRows = (
-  sqlText: string,
-  params: ReadonlyArray<unknown>,
-): Effect.Effect<ReadonlyArray<Row>> =>
-  Effect.flatMap(SqlClient.SqlClient, (client) => client.unsafe<Row>(sqlText, [...params]));
+const toStoreError = (operation: string, cause: unknown): TaskBrainStoreError =>
+  new TaskBrainStoreError({
+    reason: `${operation}: ${cause instanceof Error ? cause.message : String(cause)}`,
+    cause,
+  });
 
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   const digest = yield* Digest.Digest;
-  const now = yield* DateTime.now;
-  const nowIso = DateTime.formatIso(now);
 
-  const commitFor = (
+  const queryRows = (
+    operation: string,
+    sqlText: string,
+    params: ReadonlyArray<unknown>,
+  ): Effect.Effect<ReadonlyArray<Row>, TaskBrainStoreError> =>
+    sql
+      .unsafe<Row>(sqlText, [...params])
+      .pipe(Effect.mapError((cause) => toStoreError(operation, cause)));
+
+  const commitFor = Effect.fn("TaskBrainStore.commitFor")(function* (
     waveId: string,
     kind: string,
     leaves: ReadonlyArray<string>,
     salt: string,
-  ): Effect.Effect<MerkleCommitment> =>
-    Effect.map(
-      merkleRoot(
-        digest,
-        leaves.map((leaf) => `${salt}\u0000${leaf}`),
-      ),
-      (root) => ({
-        commitmentId: commitmentKey(waveId, kind, root.slice(0, 16)),
-        waveId,
-        kind,
-        root,
-        leafCount: leaves.length,
-        committedAt: nowIso,
-      }),
+  ) {
+    const committedAt = DateTime.formatIso(yield* DateTime.now);
+    const root = yield* merkleRoot(
+      digest,
+      leaves.map((leaf) => `${salt}\u0000${leaf}`),
     );
+    return {
+      commitmentId: commitmentKey(waveId, kind, root.slice(0, 16)),
+      waveId,
+      kind,
+      root,
+      leafCount: leaves.length,
+      committedAt,
+    };
+  });
 
   const recall: TaskBrainStoreService["recall"] = Effect.fn("TaskBrainStore.recall")(function* (
     query,
@@ -341,7 +357,9 @@ const make = Effect.gen(function* () {
     const importance = options.importance ?? 0.5;
     const fts = sanitizeFtsQuery(query);
     if (fts.length === 0) return [] as ReadonlyArray<RecallHit>;
+    const now = yield* DateTime.now;
     const rows = yield* queryRows(
+      "recall query failed",
       `SELECT e.*, bm25(taskos_recall_fts) AS lexical
        FROM taskos_recall_fts
        JOIN taskos_episodes e ON e.rowid = taskos_recall_fts.rowid
@@ -373,7 +391,9 @@ const make = Effect.gen(function* () {
           ${episode.timestamp}, ${jsonText(episode.tags)}, ${jsonText(episode.metadata)})
         ON CONFLICT(episode_id) DO UPDATE SET
           payload_json = excluded.payload_json, tags_json = excluded.tags_json,
-          metadata_json = excluded.metadata_json`;
+          metadata_json = excluded.metadata_json`.pipe(
+      Effect.mapError((cause) => toStoreError("recordEpisode failed", cause)),
+    );
     return episode;
   });
 
@@ -389,14 +409,16 @@ const make = Effect.gen(function* () {
     function* (nodeId, options = {}) {
       const maxHops = options.maxHops ?? 2;
       const types = options.edgeTypes ?? [];
-      const originRows = yield* queryRows(`SELECT * FROM taskos_kg_nodes WHERE node_id = ?`, [
-        nodeId,
-      ]);
+      const originRows = yield* queryRows(
+        "kgTwoHop origin query failed",
+        `SELECT * FROM taskos_kg_nodes WHERE node_id = ?`,
+        [nodeId],
+      );
       if (originRows.length === 0) {
-        return yield* Effect.fail(new TaskBrainStoreError(`KG node not found: ${nodeId}`));
+        return yield* new TaskBrainStoreError({ reason: `KG node not found: ${nodeId}` });
       }
       const origin = readNode(originRows[0]!);
-      const oneHopRows = yield* queryRows(neighborQuery(types), [
+      const oneHopRows = yield* queryRows("kgTwoHop 1-hop query failed", neighborQuery(types), [
         nodeId,
         nodeId,
         nodeId,
@@ -409,7 +431,13 @@ const make = Effect.gen(function* () {
       const twoHop: Array<{ node: KgNodeRecord; via: string }> = [];
       for (const hop of oneHopRows) {
         const hopId = str(hop.node_id);
-        const rows = yield* queryRows(neighborQuery(types), [hopId, hopId, hopId, ...types, hopId]);
+        const rows = yield* queryRows("kgTwoHop 2-hop query failed", neighborQuery(types), [
+          hopId,
+          hopId,
+          hopId,
+          ...types,
+          hopId,
+        ]);
         for (const row of rows) {
           const id = str(row.node_id);
           if (seen.has(id)) continue;
@@ -434,6 +462,7 @@ const make = Effect.gen(function* () {
       const next: string[] = [];
       for (const nodeId of frontier) {
         const rows = yield* queryRows(
+          "kgBlastRadius query failed",
           `SELECT e.edge_id, e.source_node_id, e.target_node_id FROM taskos_kg_edges e
              WHERE (e.source_node_id = ? OR e.target_node_id = ?)
                AND (${types.length === 0 ? "1=1" : `e.type IN (${types.map(() => "?").join(",")})`})`,
@@ -464,10 +493,12 @@ const make = Effect.gen(function* () {
 
   const consolidate: TaskBrainStoreService["consolidate"] = Effect.fn("TaskBrainStore.consolidate")(
     function* (waveId, options = {}) {
-      const cutoff = options.cutoff ?? nowIso;
+      const cutoff = options.cutoff ?? DateTime.formatIso(yield* DateTime.now);
       const salt = options.salt ?? KEY_PREFIX;
       const rows =
-        yield* sql`SELECT * FROM taskos_episodes WHERE wave_id = ${waveId} AND timestamp < ${cutoff} ORDER BY episode_id`;
+        yield* sql`SELECT * FROM taskos_episodes WHERE wave_id = ${waveId} AND timestamp < ${cutoff} ORDER BY episode_id`.pipe(
+          Effect.mapError((cause) => toStoreError("consolidate query failed", cause)),
+        );
       return yield* commitFor(
         waveId,
         "consolidation",
@@ -486,11 +517,13 @@ const make = Effect.gen(function* () {
         "taskos_proofs",
       ];
       if (!allowed.includes(table)) {
-        return yield* Effect.fail(new TaskBrainStoreError(`unsupported table: ${table}`));
+        return yield* new TaskBrainStoreError({ reason: `unsupported table: ${table}` });
       }
       const salt = options.salt ?? KEY_PREFIX;
       const rows =
-        yield* sql`SELECT * FROM ${SqlClient.raw(table)} WHERE wave_id = ${waveId} ORDER BY 1`;
+        yield* sql`SELECT * FROM ${Statement.identifier(table)} WHERE wave_id = ${waveId} ORDER BY 1`.pipe(
+          Effect.mapError((cause) => toStoreError("commitTable query failed", cause)),
+        );
       return yield* commitFor(
         waveId,
         table,
@@ -510,8 +543,5 @@ const make = Effect.gen(function* () {
   } satisfies TaskBrainStoreService;
 });
 
-export const layer: Layer.Layer<
-  TaskBrainStore,
-  never,
-  SqlClient.SqlClient | Digest.Digest | DateTime.CurrentTime
-> = Layer.effect(TaskBrainStore, make);
+export const layer: Layer.Layer<TaskBrainStore, never, SqlClient.SqlClient | Digest.Digest> =
+  Layer.effect(TaskBrainStore, make);

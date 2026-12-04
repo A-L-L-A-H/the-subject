@@ -18,6 +18,8 @@ import {
 } from "./TaskBrainStore.ts";
 import { buildWorkGraphDag, selectDisjointFrontier } from "./TaskGraphEngine.ts";
 
+const TestLayer = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
+
 describe("TaskBrainStore deterministic keys", () => {
   it("namespaces every key under thesubject/taskos", () => {
     assert.equal(deterministicKey("a", "b"), "thesubject/taskos/a/b");
@@ -60,7 +62,7 @@ describe("Merkle commitments", () => {
       assert.match(a, /^[0-9a-f]{64}$/);
       const empty = yield* merkleRoot(digest, []);
       assert.equal(empty.length, 64);
-    }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+    }).pipe(Effect.provide(TestLayer)),
   );
 });
 

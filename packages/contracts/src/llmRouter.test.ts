@@ -358,8 +358,10 @@ describe("llmRouter contracts", () => {
 
   it("registers the subjectAgent driver defaults and display name", () => {
     expect(SUBJECT_AGENT_DRIVER_KIND).toBe("subjectAgent");
-    expect(DEFAULT_MODEL_BY_PROVIDER[SUBJECT_AGENT_DRIVER_KIND]).toBe("auto/coding");
-    expect(DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER[SUBJECT_AGENT_DRIVER_KIND]).toBe("auto/fast");
+    expect(DEFAULT_MODEL_BY_PROVIDER[SUBJECT_AGENT_DRIVER_KIND]).toBe("subject/coding");
+    expect(DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER[SUBJECT_AGENT_DRIVER_KIND]).toBe(
+      "subject/fast",
+    );
     expect(PROVIDER_DISPLAY_NAMES[SUBJECT_AGENT_DRIVER_KIND]).toBe("The Subject Agent");
   });
 

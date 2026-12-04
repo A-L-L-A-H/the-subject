@@ -1,4 +1,5 @@
 import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import { expect, it } from "@effect/vitest";
 
 import {
@@ -9,6 +10,8 @@ import {
   isMcpCapabilityAllowed,
   type CapabilityPolicy,
 } from "./CapabilityGate.js";
+
+const isSandboxViolation = Schema.is(SandboxViolation);
 
 const policy: CapabilityPolicy = {
   allowed: {
@@ -55,7 +58,9 @@ it.effect("fails closed for denied capabilities and tools", () =>
       tool: "execute",
     }).pipe(Effect.flip);
     expect(blocked).toBeInstanceOf(SandboxViolation);
-    expect(blocked.reason).toBe("tool not allowlisted");
+    if (isSandboxViolation(blocked)) {
+      expect(blocked.reason).toBe("tool not allowlisted");
+    }
   }),
 );
 
