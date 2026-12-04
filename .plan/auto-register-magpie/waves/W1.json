@@ -10,24 +10,32 @@
       "kind": "task",
       "title": "Create startup service that discovers local routers and upserts them",
       "lifecycle": {
-        "status": "todo",
-        "delivery_stage": "local",
-        "model_tier": "standard",
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
         "risk_tier": "R1",
-        "attempts": 0
+        "attempts": 1
       },
       "governance": {
-        "owner_files": ["apps/server/src/llmRouter/LocalRouterAutoRegister.ts"],
+        "owner_files": [
+          "apps/server/src/llmRouter/LocalRouterAutoRegister.ts"
+        ],
         "owner_globs": [],
         "invariants": [],
-        "do_not": ["Never modify files outside owner_files/owner_globs"]
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
       },
       "graph": {
         "depends_on": []
       },
       "knowledge": {
-        "spec_files": [".plan/auto-register-magpie/specs/W1.md"],
-        "adr_files": [".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"],
+        "spec_files": [
+          ".plan/auto-register-magpie/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"
+        ],
         "invariant_urns": [],
         "doc_urns": []
       },
@@ -45,7 +53,8 @@
         ]
       },
       "projections": {
-        "taskos_code": "T01"
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/auto-register-magpie/evidence/T01.proof.json"
       }
     },
     {
@@ -61,17 +70,25 @@
         "attempts": 0
       },
       "governance": {
-        "owner_files": ["apps/server/src/server.ts"],
+        "owner_files": [
+          "apps/server/src/server.ts"
+        ],
         "owner_globs": [],
         "invariants": [],
-        "do_not": ["Never modify files outside owner_files/owner_globs"]
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
       },
       "graph": {
         "depends_on": []
       },
       "knowledge": {
-        "spec_files": [".plan/auto-register-magpie/specs/W1.md"],
-        "adr_files": [".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"],
+        "spec_files": [
+          ".plan/auto-register-magpie/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"
+        ],
         "invariant_urns": [],
         "doc_urns": []
       },
@@ -104,17 +121,25 @@
         "attempts": 0
       },
       "governance": {
-        "owner_files": ["apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts"],
+        "owner_files": [
+          "apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts"
+        ],
         "owner_globs": [],
         "invariants": [],
-        "do_not": ["Never modify files outside owner_files/owner_globs"]
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
       },
       "graph": {
         "depends_on": []
       },
       "knowledge": {
-        "spec_files": [".plan/auto-register-magpie/specs/W1.md"],
-        "adr_files": [".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"],
+        "spec_files": [
+          ".plan/auto-register-magpie/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"
+        ],
         "invariant_urns": [],
         "doc_urns": []
       },
