@@ -35,47 +35,47 @@ function makeWiringLayer(discovered: ReadonlyArray<LocalRouterDiscovery.Discover
     Effect.all([Migration0126, Migration0127], { concurrency: 1 }),
   ).pipe(Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" })));
 
- const storeLayer = LlmRouterStore.layer.pipe(Layer.provideMerge(sqliteLayer));
+  const storeLayer = LlmRouterStore.layer.pipe(Layer.provideMerge(sqliteLayer));
   const secretStoreLayer = makeInMemorySecretStoreLayer();
   const credentialsLayer = LlmRouterCredentials.layer.pipe(
     Layer.provideMerge(secretStoreLayer),
     Layer.provideMerge(NodeCrypto.layer),
- );
- const oauthLayer = LlmRouterOAuthService.layer.pipe(
+  );
+  const oauthLayer = LlmRouterOAuthService.layer.pipe(
     Layer.provideMerge(storeLayer),
     Layer.provideMerge(credentialsLayer),
     Layer.provideMerge(NodeCrypto.layer),
- );
- const routerLayer = LlmRouterService.layer.pipe(
+  );
+  const routerLayer = LlmRouterService.layer.pipe(
     Layer.provideMerge(storeLayer),
     Layer.provideMerge(credentialsLayer),
     Layer.provideMerge(oauthLayer),
     Layer.provideMerge(NodeCrypto.layer),
- );
- const discoveryLayer = Layer.succeed(
+  );
+  const discoveryLayer = Layer.succeed(
     LocalRouterDiscovery.LocalRouterDiscovery,
     LocalRouterDiscovery.LocalRouterDiscovery.of({
       discover: () => Effect.succeed(discovered),
       probe: () => Effect.die("not used"),
     }),
- );
- const autoRegisterLayer = LocalRouterAutoRegister.layer.pipe(
+  );
+  const autoRegisterLayer = LocalRouterAutoRegister.layer.pipe(
     Layer.provideMerge(routerLayer),
     Layer.provideMerge(storeLayer),
     Layer.provideMerge(discoveryLayer),
     Layer.provideMerge(FetchHttpClient.layer),
- );
- return Layer.mergeAll(autoRegisterLayer, NodeCrypto.layer);
+  );
+  return Layer.mergeAll(autoRegisterLayer, NodeCrypto.layer);
 }
 
 const magpieRouter: LocalRouterDiscovery.DiscoveredLocalRouter = {
   id: "magpie",
   name: "Magpie",
   baseUrl: "http://127.0.0.1:3425/v1",
- reachable: true,
- models: ["group/never-stuck", "auto/coding", "auto/fast"],
- latencyMs: 1,
- statusCode: 200,
+  reachable: true,
+  models: ["group/never-stuck", "auto/coding", "auto/fast"],
+  latencyMs: 1,
+  statusCode: 200,
 };
 
 it.effect("LocalRouterAutoRegister registers Magpie provider + account", () =>

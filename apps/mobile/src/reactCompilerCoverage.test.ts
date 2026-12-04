@@ -21,7 +21,10 @@ const KNOWN_BAILOUTS: Record<string, string> = {
   "src/features/voice-input/useVoiceInputController.ts": "ref read during render",
   "src/native/T3ComposerEditor.ios.tsx": "ref read during render",
   "src/native/T3ComposerEditor.native.tsx": "ref read during render",
-  "src/features/triage/TriageScreen.tsx": "TryStatement with finally clause not supported by React Compiler",
+  "src/features/triage/TriageScreen.tsx":
+    "TryStatement with finally clause not supported by React Compiler",
+  "src/screens/SwarmDashboard.tsx":
+    "TryStatement with finally clause not supported by React Compiler",
 };
 
 // Use Metro's iOS release flags; experiments.reactCompiler enables supportsReactCompiler.
@@ -36,7 +39,9 @@ const metroCaller = {
   supportsReactCompiler: true,
 };
 
-const sourceFiles = NodeFS.readdirSync(NodePath.join(mobileRoot, "src"), { recursive: true })
+const sourceFiles = NodeFS.readdirSync(NodePath.join(mobileRoot, "src"), {
+  recursive: true,
+})
   .map(String)
   .filter((file) => /\.tsx?$/.test(file) && !/\.(test\.tsx?|d\.ts)$/.test(file))
   .map((file) => `src/${file.split(NodePath.sep).join("/")}`)
@@ -59,7 +64,9 @@ interface CompilerEvent {
 // babel.config.js is the file Metro loads; the logger rides on the preset's
 // own react-compiler option so the plugin runs with Metro's exact settings.
 function compileLikeMetro(file: string, events: CompilerEvent[], output: Record<string, unknown>) {
-  const babelConfig = requireFromMobile("./babel.config.js")({ cache: () => {} });
+  const babelConfig = requireFromMobile("./babel.config.js")({
+    cache: () => {},
+  });
   const presets = babelConfig.presets.map(([name, options]: [string, object]) =>
     name === "babel-preset-expo"
       ? [
@@ -67,7 +74,9 @@ function compileLikeMetro(file: string, events: CompilerEvent[], output: Record<
           {
             ...options,
             "react-compiler": {
-              logger: { logEvent: (_: string, event: CompilerEvent) => events.push(event) },
+              logger: {
+                logEvent: (_: string, event: CompilerEvent) => events.push(event),
+              },
             },
           },
         ]
