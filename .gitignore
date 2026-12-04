@@ -53,4 +53,5 @@ node_modules/
 /packages/ssh/.ssh-launcher-test-*/
 .plan/.brain/
 **/.leases.local.json
-
+test-results/
+.workbuddy-ai/
