@@ -3,5 +3,53 @@
   "plan_id": "subject-autonomous-phases",
   "wave_id": "W2",
   "title": "Wave 2: Integration & Sync",
-  "tasks": []
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:subject-autonomous-phases:W2/T09",
+      "code": "T09",
+      "kind": "task",
+      "title": "Resolve world component lint errors",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "flash",
+        "risk_tier": "R1",
+        "attempts": 2
+      },
+      "governance": {
+        "owner_files": [
+          "apps/web/src/components/worlds/WorldHomeView.tsx",
+          "apps/web/src/components/worlds/CanonExplorerEngine.tsx"
+        ],
+        "owner_globs": [
+          "apps/web/src/components/ui/card.tsx",
+          "apps/web/src/components/ui/tabs.tsx"
+        ],
+        "invariants": [],
+        "do_not": ["Never modify files outside owner_files/owner_globs"]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [".plan/subject-autonomous-phases/specs/W2.md"],
+        "adr_files": [".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "npx vp lint apps/web/src/components/worlds/WorldHomeView.tsx apps/web/src/components/worlds/CanonExplorerEngine.tsx",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": ["Lint command for both world components exits 0"]
+      },
+      "projections": {
+        "taskos_code": "T09",
+        "evidence_ref": ".plan/subject-autonomous-phases/evidence/T09.proof.json"
+      }
+    }
+  ]
 }

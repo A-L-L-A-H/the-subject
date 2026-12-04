@@ -1,443 +1,296 @@
 /**
- * TaskLeaseService - Atomic TTL lease management for TaskOS.
+ * TaskLeaseService - Effect-native atomic TTL lease management for TaskOS.
  *
- * Ported from MIT mw-taskos lease-manager.ts using Effect-native patterns:
- * - `BEGIN IMMEDIATE` transactions for lock-free concurrent lease claims
- * - Deterministic keys: "thesubject/taskos/lease/*"
- * - Effect `DateTime` instead of `new Date()`
- * - Effect `Crypto` / WebCrypto for UUID generation
- * - TTL default 900 seconds (15 minutes)
+ * Uses `Context.Service` + `Layer.effect`, `BEGIN IMMEDIATE` transactions,
+ * `Effect.fn`, `DateTime`, and typed `Schema.TaggedError`.
  */
-
-import * as Effect from "effect/Effect";
-import * as SqlClient from "effect/sql/SqlClient";
+import * as Context from "effect/Context";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
-import * as Crypto from "effect/Crypto";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import * as Option from "effect/Option";
-import * as Duration from "effect/Duration";
-import * as Cause from "effect/Cause";
+import * as SqlClient from "effect/sql/SqlClient";
 
-import {
-  TaskOsLease,
-  TaskOsLeaseStatus,
-  TaskOsTask,
-  TaskOsLeaseNotFoundError,
-  TaskOsLeaseExpiredError,
-  TaskOsLeaseConflictError,
-  TaskOsTaskNotFoundError,
-  Uuid,
-  IsoDateTime,
-  JsonValue,
-} from "@thesubject/contracts";
+const encodeJsonUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+const nowIso = Effect.gen(function* () {
+  return DateTime.formatIso(yield* DateTime.now);
+});
+const plusSec = (iso: string, ttlSec: number): string => {
+  const millis = decodeDateTimeUtc(iso).epochMilliseconds;
+  return DateTime.formatIso(DateTime.makeUnsafe(millis + ttlSec * 1000));
+};
 
-/**
- * Service tag for TaskLeaseService
- */
-export class TaskLeaseService extends Effect.Service<TaskLeaseService>()("TaskLeaseService", {
-  effect: Effect.gen(function* () {
-    const sql = yield* SqlClient.SqlClient;
+/** Pre-compiled decoder for DateTime UTC from ISO string (avoids inline Schema.compile in hot path). */
+const decodeDateTimeUtc = Schema.decodeSync(Schema.DateTimeUtcFromString);
 
-    // ──────────────────────────────────────────────────────────────
-    // Helpers
-    // ──────────────────────────────────────────────────────────────
-
-    const now = () => DateTime.nowUtc();
-    const nowIso = () => DateTime.toIso(now());
-
-    const generateLeaseId = () =>
-      Effect.flatMap(Crypto.randomUuid, (uuid) => Schema.decodeUnknown(Uuid)(uuid));
-
-    const generateAgentId = () =>
-      Effect.flatMap(Crypto.randomUuid, (uuid) => Schema.decodeUnknown(Uuid)(uuid));
-
-    const calculateExpiresAt = (ttlSec: number) =>
-      Effect.map(now(), (dt) => DateTime.add(dt, Duration.seconds(ttlSec)));
-
-    const calculateExpiresAtIso = (ttlSec: number) =>
-      Effect.map(calculateExpiresAt(ttlSec), (dt) => DateTime.toIso(dt));
-
-    const rowToLease = (row: {
-      lease_id: string;
-      task_id: string;
-      agent_id: string;
-      agent_runtime: string;
-      session_id: string;
-      ttl_sec: number;
-      status: string;
-      acquired_at: string;
-      expires_at: string;
-      renewed_at: string | null;
-      released_at: string | null;
-      metadata_json: string;
-    }): TaskOsLease => ({
-      leaseId: row.lease_id as Uuid,
-      taskId: row.task_id as Uuid,
-      agentId: row.agent_id as Uuid,
-      agentRuntime: row.agent_runtime,
-      sessionId: row.session_id,
-      ttlSec: row.ttl_sec,
-      status: row.status as TaskOsLeaseStatus,
-      acquiredAt: row.acquired_at as IsoDateTime,
-      expiresAt: row.expires_at as IsoDateTime,
-      renewedAt: row.renewed_at ? (row.renewed_at as IsoDateTime) : undefined,
-      releasedAt: row.released_at ? (row.released_at as IsoDateTime) : undefined,
-      metadata: JSON.parse(row.metadata_json || "{}") as Record<string, JsonValue>,
-    });
-
-    // ──────────────────────────────────────────────────────────────
-    // Core Operations
-    // ──────────────────────────────────────────────────────────────
-
-    /**
-     * Acquire a lease on a task atomically using BEGIN IMMEDIATE.
-     * Fails if task already has an active lease.
-     */
-    const acquire = (
-      taskId: Uuid,
-      agentRuntime: string,
-      sessionId: string,
-      options?: { ttlSec?: number; agentId?: Uuid; metadata?: Record<string, JsonValue> }
-    ) =>
-      Effect.gen(function* () {
-        const ttlSec = options?.ttlSec ?? 900;
-        const agentId = options?.agentId ?? yield* generateAgentId();
-        const leaseId = yield* generateLeaseId();
-        const acquiredAt = yield* nowIso();
-        const expiresAt = yield* calculateExpiresAtIso(ttlSec);
-        const metadata = options?.metadata ?? {};
-
-        // Check task exists
-        const taskExists = yield* sql`
-          SELECT 1 FROM taskos_tasks WHERE task_id = ${taskId}
-        `.pipe(
-          Effect.map((rows) => rows.length > 0),
-          Effect.flatMap((exists) =>
-            exists
-              ? Effect.succeed(void 0)
-              : Effect.fail(new TaskOsTaskNotFoundError({ taskId, waveId: "W1" }))
-          )
-        );
-        yield* taskExists;
-
-        // Atomic acquire with BEGIN IMMEDIATE
-        const result = yield* sql`
-          BEGIN IMMEDIATE TRANSACTION;
-          
-          -- Check for existing active lease
-          SELECT lease_id, agent_id FROM taskos_leases 
-          WHERE task_id = ${taskId} AND status = 'active';
-          
-          -- If no active lease, insert new one
-          INSERT INTO taskos_leases (
-            lease_id, task_id, agent_id, agent_runtime, session_id,
-            ttl_sec, status, acquired_at, expires_at, metadata_json
-          ) VALUES (
-            ${leaseId}, ${taskId}, ${agentId}, ${agentRuntime}, ${sessionId},
-            ${ttlSec}, 'active', ${acquiredAt}, ${expiresAt}, ${JSON.stringify(metadata)}
-          );
-          
-          COMMIT;
-        `.pipe(
-          Effect.catchAll((error) =>
-            Effect.gen(function* () {
-              // Check if it's a unique constraint violation (active lease exists)
-              const errorMsg = String(error);
-              if (
-                errorMsg.includes("UNIQUE constraint failed") &&
-                errorMsg.includes("idx_taskos_leases_task_active")
-              ) {
-                const existing = yield* sql`
-                  SELECT lease_id, agent_id FROM taskos_leases 
-                  WHERE task_id = ${taskId} AND status = 'active'
-                `;
-                if (existing.length > 0) {
-                  return yield* Effect.fail(
-                    new TaskOsLeaseConflictError({
-                      taskId,
-                      existingLeaseId: existing[0].lease_id as Uuid,
-                      existingAgentId: existing[0].agent_id as Uuid,
-                    })
-                  );
-                }
-              }
-              return yield* Effect.fail(error);
-            })
-          )
-        );
-
-        // Fetch and return the created lease
-        const lease = yield* sql`
-          SELECT * FROM taskos_leases WHERE lease_id = ${leaseId}
-        `.pipe(
-          Effect.map((rows) => rows[0]),
-          Effect.flatMap((row) =>
-            row ? Effect.succeed(rowToLease(row)) : Effect.fail(new TaskOsLeaseNotFoundError({ leaseId, taskId }))
-          )
-        );
-
-        // Emit episode for lease acquisition
-        yield* sql`
-          INSERT INTO taskos_episodes (
-            episode_id, wave_id, task_id, agent_id, agent_runtime, session_id,
-            kind, payload_json, timestamp, tags_json
-          ) VALUES (
-            ${yield* generateLeaseId()}, 
-            (SELECT wave_id FROM taskos_tasks WHERE task_id = ${taskId}),
-            ${taskId}, ${agentId}, ${agentRuntime}, ${sessionId},
-            'lease_acquire',
-            ${JSON.stringify({ leaseId, ttlSec })},
-            ${acquiredAt},
-            ${JSON.stringify(["lease", "acquire"])}
-          )
-        `;
-
-        return lease;
-      });
-
-    /**
-     * Renew an existing active lease by extending its TTL.
-     * Only the lease holder can renew.
-     */
-    const renew = (
-      leaseId: Uuid,
-      agentId: Uuid,
-      options?: { ttlSec?: number }
-    ) =>
-      Effect.gen(function* () {
-        const ttlSec = options?.ttlSec ?? 900;
-        const renewedAt = yield* nowIso();
-        const expiresAt = yield* calculateExpiresAtIso(ttlSec);
-
-        const result = yield* sql`
-          BEGIN IMMEDIATE TRANSACTION;
-          
-          UPDATE taskos_leases 
-          SET 
-            ttl_sec = ${ttlSec},
-            expires_at = ${expiresAt},
-            renewed_at = ${renewedAt},
-            status = 'renewed'
-          WHERE lease_id = ${leaseId} 
-            AND agent_id = ${agentId} 
-            AND status = 'active';
-          
-          COMMIT;
-        `.pipe(
-          Effect.flatMap(() =>
-            sql`
-              SELECT * FROM taskos_leases WHERE lease_id = ${leaseId}
-            `
-          ),
-          Effect.map((rows) => rows[0]),
-          Effect.flatMap((row) =>
-            row
-              ? Effect.succeed(rowToLease(row))
-              : Effect.fail(new TaskOsLeaseNotFoundError({ leaseId, taskId: "" as Uuid }))
-          )
-        );
-
-        // Emit episode for lease renewal
-        yield* sql`
-          INSERT INTO taskos_episodes (
-            episode_id, wave_id, task_id, agent_id, agent_runtime, session_id,
-            kind, payload_json, timestamp, tags_json
-          ) VALUES (
-            ${yield* generateLeaseId()},
-            (SELECT wave_id FROM taskos_tasks WHERE task_id = ${result.taskId}),
-            ${result.taskId}, ${agentId},
-            (SELECT agent_runtime FROM taskos_leases WHERE lease_id = ${leaseId}),
-            (SELECT session_id FROM taskos_leases WHERE lease_id = ${leaseId}),
-            'lease_renew',
-            ${JSON.stringify({ leaseId, ttlSec })},
-            ${renewedAt},
-            ${JSON.stringify(["lease", "renew"])}
-          )
-        `;
-
-        return result;
-      });
-
-    /**
-     * Release a lease voluntarily.
-     * Only the lease holder can release.
-     */
-    const release = (leaseId: Uuid, agentId: Uuid) =>
-      Effect.gen(function* () {
-        const releasedAt = yield* nowIso();
-
-        const lease = yield* sql`
-          SELECT * FROM taskos_leases WHERE lease_id = ${leaseId} AND agent_id = ${agentId}
-        `.pipe(
-          Effect.map((rows) => rows[0]),
-          Effect.flatMap((row) =>
-            row ? Effect.succeed(rowToLease(row)) : Effect.fail(new TaskOsLeaseNotFoundError({ leaseId, taskId: "" as Uuid }))
-          )
-        );
-
-        yield* sql`
-          BEGIN IMMEDIATE TRANSACTION;
-          
-          UPDATE taskos_leases 
-          SET 
-            status = 'released',
-            released_at = ${releasedAt}
-          WHERE lease_id = ${leaseId} AND agent_id = ${agentId};
-          
-          COMMIT;
-        `;
-
-        // Emit episode for lease release
-        yield* sql`
-          INSERT INTO taskos_episodes (
-            episode_id, wave_id, task_id, agent_id, agent_runtime, session_id,
-            kind, payload_json, timestamp, tags_json
-          ) VALUES (
-            ${yield* generateLeaseId()},
-            (SELECT wave_id FROM taskos_tasks WHERE task_id = ${lease.taskId}),
-            ${lease.taskId}, ${agentId}, ${lease.agentRuntime}, ${lease.sessionId},
-            'lease_release',
-            ${JSON.stringify({ leaseId })},
-            ${releasedAt},
-            ${JSON.stringify(["lease", "release"])}
-          )
-        `;
-
-        return { ...lease, status: "released" as TaskOsLeaseStatus, releasedAt };
-      });
-
-    /**
-     * Reap expired leases - mark them as expired and optionally release them.
-     * Returns count of reaped leases.
-     */
-    const reap = (options?: { markExpiredOnly?: boolean }) =>
-      Effect.gen(function* () {
-        const markExpiredOnly = options?.markExpiredOnly ?? false;
-        const nowIsoStr = yield* nowIso();
-
-        if (markExpiredOnly) {
-          const result = yield* sql`
-            BEGIN IMMEDIATE TRANSACTION;
-            
-            UPDATE taskos_leases 
-            SET status = 'expired'
-            WHERE status = 'active' AND expires_at <= ${nowIsoStr};
-            
-            SELECT changes() as count;
-            
-            COMMIT;
-          `;
-          return result[0]?.count ?? 0;
-        }
-
-        // Full reap: expire and release
-        const expiredLeases = yield* sql`
-          SELECT lease_id, task_id, agent_id, agent_runtime, session_id
-          FROM taskos_leases
-          WHERE status = 'active' AND expires_at <= ${nowIsoStr}
-        `;
-
-        for (const lease of expiredLeases) {
-          yield* sql`
-            BEGIN IMMEDIATE TRANSACTION;
-            
-            UPDATE taskos_leases 
-            SET status = 'expired'
-            WHERE lease_id = ${lease.lease_id};
-            
-            INSERT INTO taskos_episodes (
-              episode_id, wave_id, task_id, agent_id, agent_runtime, session_id,
-              kind, payload_json, timestamp, tags_json
-            ) VALUES (
-              ${yield* generateLeaseId()},
-              (SELECT wave_id FROM taskos_tasks WHERE task_id = ${lease.task_id}),
-              ${lease.task_id}, ${lease.agent_id}, ${lease.agent_runtime}, ${lease.session_id},
-              'lease_release',
-              ${JSON.stringify({ leaseId: lease.lease_id, reason: "expired" })},
-              ${nowIsoStr},
-              ${JSON.stringify(["lease", "expired"])}
-            );
-            
-            COMMIT;
-          `;
-        }
-
-        return expiredLeases.length;
-      });
-
-    /**
-     * Get active lease for a task (if any).
-     */
-    const getActiveLease = (taskId: Uuid) =>
-      Effect.gen(function* () {
-        const rows = yield* sql`
-          SELECT * FROM taskos_leases 
-          WHERE task_id = ${taskId} AND status = 'active'
-        `;
-        return rows.length > 0 ? Option.some(rowToLease(rows[0])) : Option.none();
-      });
-
-    /**
-     * Get lease by ID.
-     */
-    const getById = (leaseId: Uuid) =>
-      Effect.gen(function* () {
-        const rows = yield* sql`
-          SELECT * FROM taskos_leases WHERE lease_id = ${leaseId}
-        `;
-        return rows.length > 0 ? Option.some(rowToLease(rows[0])) : Option.none();
-      });
-
-    /**
-     * Get all active leases for an agent.
-     */
-    const getActiveLeasesByAgent = (agentId: Uuid) =>
-      Effect.gen(function* () {
-        const rows = yield* sql`
-          SELECT * FROM taskos_leases 
-          WHERE agent_id = ${agentId} AND status = 'active'
-          ORDER BY acquired_at DESC
-        `;
-        return rows.map(rowToLease);
-      });
-
-    /**
-     * Get lease statistics.
-     */
-    const getStats = () =>
-      Effect.gen(function* () {
-        const [active, expired, released, renewed] = yield* Effect.all([
-          sql`SELECT COUNT(*) as count FROM taskos_leases WHERE status = 'active'`,
-          sql`SELECT COUNT(*) as count FROM taskos_leases WHERE status = 'expired'`,
-          sql`SELECT COUNT(*) as count FROM taskos_leases WHERE status = 'released'`,
-          sql`SELECT COUNT(*) as count FROM taskos_leases WHERE status = 'renewed'`,
-        ]);
-        return {
-          active: active[0]?.count ?? 0,
-          expired: expired[0]?.count ?? 0,
-          released: released[0]?.count ?? 0,
-          renewed: renewed[0]?.count ?? 0,
-        };
-      });
-
-    // ──────────────────────────────────────────────────────────────
-    // Service Return
-    // ──────────────────────────────────────────────────────────────
-
-    return {
-      acquire,
-      renew,
-      release,
-      reap,
-      getActiveLease,
-      getById,
-      getActiveLeasesByAgent,
-      getStats,
-    } as const;
-  }),
+export class TaskLeaseError extends Schema.TaggedError<
+  TaskLeaseError,
+  { readonly brand: unique symbol }
+>()("TaskLeaseError", {
+  operation: Schema.String,
+  reason: Schema.String,
+  taskId: Schema.optional(Schema.String),
+  agentId: Schema.optional(Schema.String),
+  cause: Schema.optional(Schema.Unknown),
 }) {}
 
-/**
- * Layer for TaskLeaseService
- */
-export const TaskLeaseServiceLive = TaskLeaseService.Default;
+/** Module-scope predicate to avoid inline Schema.compile in hot paths (lint: thesubject/no-inline-schema-compile). */
+export const isTaskLeaseError = Schema.is(TaskLeaseError);
+
+export interface LeaseInput {
+  readonly taskId: string;
+  readonly agentId: string;
+  readonly agentRuntime: string;
+  readonly sessionId: string;
+  readonly ttlSec?: number | undefined;
+  readonly metadata?: Readonly<Record<string, unknown>> | undefined;
+}
+
+export interface TaskLeaseServiceShape {
+  readonly acquire: (input: LeaseInput) => Effect.Effect<LeaseRecord, TaskLeaseError>;
+  readonly renew: (
+    leaseId: string,
+    agentId: string,
+    ttlSec?: number | undefined,
+  ) => Effect.Effect<LeaseRecord, TaskLeaseError>;
+  readonly release: (
+    leaseId: string,
+    agentId: string,
+  ) => Effect.Effect<LeaseRecord, TaskLeaseError>;
+  readonly reap: (now?: DateTime.DateTime) => Effect.Effect<number, TaskLeaseError>;
+  readonly get: (leaseId: string) => Effect.Effect<LeaseRecord | undefined, TaskLeaseError>;
+  readonly activeForAgent: (
+    agentId: string,
+  ) => Effect.Effect<ReadonlyArray<LeaseRecord>, TaskLeaseError>;
+  readonly install: Effect.Effect<void, TaskLeaseError>;
+}
+
+export interface LeaseRecord {
+  readonly leaseId: string;
+  readonly taskId: string;
+  readonly agentId: string;
+  readonly agentRuntime: string;
+  readonly sessionId: string;
+  readonly ttlSec: number;
+  readonly status: string;
+  readonly acquiredAt: string;
+  readonly expiresAt: string;
+  readonly renewedAt: string | undefined;
+  readonly releasedAt: string | undefined;
+  readonly metadata: Readonly<Record<string, unknown>>;
+}
+
+const rowToLease = (row: Record<string, unknown>): LeaseRecord => ({
+  leaseId: String(row.lease_id ?? row.leaseId ?? ""),
+  taskId: String(row.task_id ?? row.taskId ?? ""),
+  agentId: String(row.agent_id ?? row.agentId ?? ""),
+  agentRuntime: String(row.agent_runtime ?? row.agentRuntime ?? ""),
+  sessionId: String(row.session_id ?? row.sessionId ?? ""),
+  ttlSec: Number(row.ttl_sec ?? row.ttlSec ?? 900),
+  status: String(row.status ?? "active"),
+  acquiredAt: String(row.acquired_at ?? row.acquiredAt ?? ""),
+  expiresAt: String(row.expires_at ?? row.expiresAt ?? ""),
+  renewedAt: (row.renewed_at ?? row.renewedAt ?? undefined) as string | undefined,
+  releasedAt: (row.released_at ?? row.releasedAt ?? undefined) as string | undefined,
+  metadata: (typeof row.metadata === "string"
+    ? JSON.parse(row.metadata)
+    : (row.metadata ?? {})) as Record<string, unknown>,
+});
+
+const fail = (operation: string, reason: string, cause?: unknown) =>
+  new TaskLeaseError({ operation, reason, cause: cause === undefined ? undefined : String(cause) });
+
+/** Validate a TTL (default 900 seconds), bound to the contract range 60..3600. */
+export const normalizeTtl = (ttlSec?: number | undefined): number => {
+  const ttl = ttlSec ?? 900;
+  if (!Number.isInteger(ttl) || ttl < 60 || ttl > 3600) {
+    throw fail("ttl", "ttlSec must be an integer between 60 and 3600");
+  }
+  return ttl;
+};
+
+export const leaseKey = (scope: string, id: string): string =>
+  `thesubject/taskos/lease/${scope}/${encodeURIComponent(id)}`;
+
+export class TaskLeaseService extends Context.Service<TaskLeaseService, TaskLeaseServiceShape>()(
+  "thesubject/taskos/TaskLeaseService",
+) {}
+
+const make = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+
+  const install = Effect.gen(function* () {
+    yield* sql`CREATE TABLE IF NOT EXISTS taskos_leases (
+      lease_id TEXT PRIMARY KEY,
+      task_id TEXT NOT NULL,
+      agent_id TEXT NOT NULL,
+      agent_runtime TEXT NOT NULL,
+      session_id TEXT NOT NULL,
+      ttl_sec INTEGER NOT NULL DEFAULT 900,
+      status TEXT NOT NULL,
+      acquired_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      renewed_at TEXT,
+      released_at TEXT,
+      metadata TEXT NOT NULL DEFAULT '{}'
+    )`;
+    yield* sql`CREATE UNIQUE INDEX IF NOT EXISTS taskos_leases_active_task
+      ON taskos_leases(task_id) WHERE status = 'active'`;
+    yield* sql`CREATE INDEX IF NOT EXISTS taskos_leases_agent
+      ON taskos_leases(agent_id, status)`;
+    yield* sql`CREATE INDEX IF NOT EXISTS taskos_leases_expires
+      ON taskos_leases(status, expires_at)`;
+  }).pipe(Effect.mapError((cause) => fail("install", "failed to initialize taskos_leases", cause)));
+  yield* install;
+
+  const parseTtl = (ttlSec?: number | undefined) =>
+    Effect.try({
+      try: () => normalizeTtl(ttlSec),
+      catch: (cause) =>
+        isTaskLeaseError(cause)
+          ? cause
+          : fail("ttl", "ttlSec must be an integer between 60 and 3600", cause),
+    });
+
+  const random = yield* SecureRandom.SecureRandom;
+  const acquire = Effect.fn("TaskLeaseService.acquire")(function* (input: LeaseInput) {
+    const ttlSec = yield* parseTtl(input.ttlSec);
+    return yield* sql
+      .withTransaction(
+        Effect.gen(function* () {
+          const acquiredAt = yield* nowIso;
+          const expiresAt = plusSec(acquiredAt, ttlSec);
+          const leaseId = yield* random.uuidV4();
+          const rows = yield* sql`
+          INSERT INTO taskos_leases (
+            lease_id, task_id, agent_id, agent_runtime, session_id,
+            ttl_sec, status, acquired_at, expires_at, renewed_at, released_at, metadata
+          ) VALUES (
+            ${leaseId}, ${input.taskId}, ${input.agentId}, ${input.agentRuntime}, ${input.sessionId},
+            ${ttlSec}, 'active', ${acquiredAt}, ${expiresAt}, NULL, NULL,
+            ${yield* encodeJsonUnknown(input.metadata ?? {})}
+          ) RETURNING *`;
+          const first = rows[0];
+          if (!first) return yield* fail("acquire", "failed to insert lease");
+          return rowToLease(first as Record<string, unknown>);
+        }),
+      )
+      .pipe(
+        Effect.mapError((cause) =>
+          isTaskLeaseError(cause) ? cause : fail("acquire", "failed to acquire lease", cause),
+        ),
+      );
+  });
+
+  const renew = Effect.fn("TaskLeaseService.renew")(function* (
+    leaseId: string,
+    agentId: string,
+    ttlSec?: number | undefined,
+  ) {
+    const ttl = yield* parseTtl(ttlSec);
+    return yield* sql
+      .withTransaction(
+        Effect.gen(function* () {
+          const renewedAt = yield* nowIso;
+          const expiresAt = plusSec(renewedAt, ttl);
+          const rows = yield* sql`
+          UPDATE taskos_leases
+          SET status = 'renewed', ttl_sec = ${ttl}, expires_at = ${expiresAt}, renewed_at = ${renewedAt}
+          WHERE lease_id = ${leaseId} AND agent_id = ${agentId} AND status IN ('active', 'renewed')
+          RETURNING *`;
+          const first = rows[0];
+          if (!first) {
+            return yield* fail("renew", "lease not found, not owned by agent, or not active");
+          }
+          return rowToLease(first as Record<string, unknown>);
+        }),
+      )
+      .pipe(
+        Effect.mapError((cause) =>
+          isTaskLeaseError(cause) ? cause : fail("renew", "failed to renew lease", cause),
+        ),
+      );
+  });
+
+  const release = Effect.fn("TaskLeaseService.release")(function* (
+    leaseId: string,
+    agentId: string,
+  ) {
+    return yield* sql
+      .withTransaction(
+        Effect.gen(function* () {
+          const releasedAt = yield* nowIso;
+          const rows = yield* sql`
+          UPDATE taskos_leases
+          SET status = 'released', released_at = ${releasedAt}
+          WHERE lease_id = ${leaseId} AND agent_id = ${agentId} AND status IN ('active', 'renewed')
+          RETURNING *`;
+          const first = rows[0];
+          if (!first) {
+            return yield* fail("release", "lease not found, not owned by agent, or not active");
+          }
+          return rowToLease(first as Record<string, unknown>);
+        }),
+      )
+      .pipe(
+        Effect.mapError((cause) =>
+          isTaskLeaseError(cause) ? cause : fail("release", "failed to release lease", cause),
+        ),
+      );
+  });
+
+  const reap = Effect.fn("TaskLeaseService.reap")(function* (now?: DateTime.DateTime) {
+    return yield* sql
+      .withTransaction(
+        Effect.gen(function* () {
+          const stamp = now ? DateTime.formatIso(now) : DateTime.formatIso(yield* DateTime.now);
+          const rows = yield* sql`
+          UPDATE taskos_leases
+          SET status = 'expired'
+          WHERE status IN ('active', 'renewed') AND expires_at <= ${stamp}
+          RETURNING lease_id`;
+          return rows.length;
+        }),
+      )
+      .pipe(
+        Effect.mapError((cause) =>
+          isTaskLeaseError(cause) ? cause : fail("reap", "failed to reap leases", cause),
+        ),
+      );
+  });
+
+  const get = Effect.fn("TaskLeaseService.get")(function* (leaseId: string) {
+    const rows = yield* sql`SELECT * FROM taskos_leases WHERE lease_id = ${leaseId} LIMIT 1`.pipe(
+      Effect.mapError((cause) => fail("get", "failed to query lease", cause)),
+    );
+    const first = rows[0];
+    return first ? rowToLease(first as Record<string, unknown>) : undefined;
+  });
+
+  const activeForAgent = Effect.fn("TaskLeaseService.activeForAgent")(function* (agentId: string) {
+    const rows = yield* sql`
+      SELECT * FROM taskos_leases
+      WHERE agent_id = ${agentId} AND status IN ('active', 'renewed')
+      ORDER BY acquired_at DESC`.pipe(
+      Effect.mapError((cause) => fail("activeForAgent", "failed to query active leases", cause)),
+    );
+    return rows.map((row) => rowToLease(row as Record<string, unknown>));
+  });
+
+  return {
+    acquire,
+    renew,
+    release,
+    reap,
+    get,
+    activeForAgent,
+    install,
+  } satisfies TaskLeaseServiceShape;
+});
+
+export const layer: Layer.Layer<
+  TaskLeaseService,
+  TaskLeaseError,
+  SecureRandom.SecureRandom | SqlClient.SqlClient
+> = Layer.effect(TaskLeaseService, make);

@@ -11,7 +11,7 @@ import {
   squashAtomCommandFailure,
 } from "@thesubject/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
-import { T, useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import * as Schema from "effect/Schema";
 import { useRef, useState } from "react";
 import { View } from "react-native";
@@ -97,7 +97,9 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
 
   const configuredServers = environment.serverConfig.settings.mcpServers ?? {};
   const entries = Object.entries(configuredServers).sort(([a], [b]) => a.localeCompare(b));
-  const oauthEntries = entries.filter(([, config]) => config.enabled && config.transport.type === "http");
+  const oauthEntries = entries.filter(
+    ([, config]) => config.enabled && config.transport.type === "http",
+  );
 
   const savePatch = async (
     actionKey: string,
@@ -169,7 +171,7 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
       setErrorMessage(gt("Enter both a header name and value."));
       return;
     }
-    const headers = [...config.transport.headers, { name: headerName, value }];
+    const headers = [...config.transport.headers, { name: headerName, value, sensitive: true }];
     void savePatch(
       `header:${name}`,
       { [name]: { ...config, transport: { ...config.transport, headers } } },
@@ -240,12 +242,9 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
 
       <SettingsSection
         title={gt("{environment} · Configured Servers", { environment: environment.label })}
-        footer={
-          <T>
-            Configured MCP servers are injected into provider sessions alongside the built-in
-            subject-code server. OAuth starts from a thread when a server asks for sign-in.
-          </T>
-        }
+        footer={gt(
+          "Configured MCP servers are injected into provider sessions alongside the built-in subject-code server. OAuth starts from a thread when a server asks for sign-in.",
+        )}
       >
         {!canWriteSettings ? (
           <View className="p-4">
@@ -260,7 +259,9 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
           <View className="p-4">
             <EmptyState
               title={gt("No MCP servers configured")}
-              detail={gt("Add a stdio command or HTTP endpoint below to expose MCP tools to agents.")}
+              detail={gt(
+                "Add a stdio command or HTTP endpoint below to expose MCP tools to agents.",
+              )}
             />
           </View>
         ) : (
@@ -271,10 +272,7 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
                 ? config.transport.env.length
                 : config.transport.headers.length;
             return (
-              <View
-                key={name}
-                className={index > 0 ? "border-t border-border-subtle" : undefined}
-              >
+              <View key={name} className={index > 0 ? "border-t border-border-subtle" : undefined}>
                 <SettingsSwitchRow
                   icon="cable.connector"
                   label={name}
@@ -328,7 +326,7 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
                           className="min-h-11 rounded-xl px-3 py-2 text-base"
                         />
                         <ListActionRow
-                          icon="key"
+                          icon={{ ios: "lock.fill", android: "lock" }}
                           label={
                             pendingAction === `header:${name}`
                               ? gt("Saving header…")
@@ -345,7 +343,7 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
                 <View className="border-t border-border-subtle">
                   <ListActionRow
                     icon="trash"
-                    tone="destructive"
+                    tone="danger"
                     label={
                       pendingAction === `remove:${name}`
                         ? gt("Removing {name}…", { name })
@@ -375,7 +373,10 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
           </View>
         ) : (
           oauthEntries.map(([name, config]) => (
-            <View key={`oauth:${name}`} className="gap-1 border-b border-border-subtle p-4 last:border-b-0">
+            <View
+              key={`oauth:${name}`}
+              className="gap-1 border-b border-border-subtle p-4 last:border-b-0"
+            >
               <Text className="text-base font-medium text-foreground">{name}</Text>
               <Text textRole="footnote" className="text-foreground-muted">
                 {config.transport.type === "http" && config.transport.headers.length > 0
@@ -389,7 +390,9 @@ function McpEnvironmentPanel({ environment }: { readonly environment: SettingsTa
 
       <SettingsSection
         title={gt("Add MCP Server")}
-        footer={gt("Environment variables and secret headers can also be managed from desktop or web.")}
+        footer={gt(
+          "Environment variables and secret headers can also be managed from desktop or web.",
+        )}
       >
         <View className="gap-3 p-4">
           <View className="gap-1.5">

@@ -1,6 +1,5 @@
-import { useState, useMemo } from "react";
-import { T, Var } from "gt-react";
-import { cn } from "~/lib/utils";
+import { useState } from "react";
+import { t, T, Var } from "gt-react";
 import {
   WorldId,
   type WorldDefinition,
@@ -9,13 +8,16 @@ import {
 } from "@thesubject/contracts/worlds";
 import { WorldCard } from "../components/worlds/WorldCard";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
-import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "../components/ui/dialog";
 import { Badge } from "../components/ui/badge";
-import { Separator } from "../components/ui/separator";
-import { ScrollArea } from "../components/ui/scroll-area";
 
 interface WorldGatewayPageProps {
   state: WorldGatewayState;
@@ -23,9 +25,12 @@ interface WorldGatewayPageProps {
   onAction: (action: WorldGatewayAction) => void;
 }
 
-const WORLD_CATEGORIES: Record<string, { label: string; worlds: WorldId[]; icon: React.ReactNode }> = {
+const WORLD_CATEGORIES: Record<
+  string,
+  { label: string; worlds: WorldId[]; icon: React.ReactNode }
+> = {
   knowledge: {
-    label: "Knowledge & Wisdom",
+    label: t("Knowledge & Wisdom"),
     worlds: ["moonwitness", "sidra"],
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -34,7 +39,7 @@ const WORLD_CATEGORIES: Record<string, { label: string; worlds: WorldId[]; icon:
     ),
   },
   technology: {
-    label: "Technology & Architecture",
+    label: t("Technology & Architecture"),
     worlds: ["arsy", "rocksoul-dx"],
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -45,7 +50,7 @@ const WORLD_CATEGORIES: Record<string, { label: string; worlds: WorldId[]; icon:
     ),
   },
   scripture: {
-    label: "Scripture & Authoring",
+    label: t("Scripture & Authoring"),
     worlds: ["human-pen"],
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -57,7 +62,7 @@ const WORLD_CATEGORIES: Record<string, { label: string; worlds: WorldId[]; icon:
     ),
   },
   creative: {
-    label: "Creative & Narrative",
+    label: t("Creative & Narrative"),
     worlds: ["crayon"],
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -69,7 +74,7 @@ const WORLD_CATEGORIES: Record<string, { label: string; worlds: WorldId[]; icon:
     ),
   },
   canon: {
-    label: "Canon & Doctrine",
+    label: t("Canon & Doctrine"),
     worlds: ["sin-can", "mythos"],
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -79,7 +84,7 @@ const WORLD_CATEGORIES: Record<string, { label: string; worlds: WorldId[]; icon:
     ),
   },
   society: {
-    label: "Society & Justice",
+    label: t("Society & Justice"),
     worlds: ["angel-with-shotgun"],
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -92,14 +97,14 @@ const WORLD_CATEGORIES: Record<string, { label: string; worlds: WorldId[]; icon:
 };
 
 export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGatewayPageProps) {
-  const [selectedWorld, setSelectedWorld] = useState<WorldId | null>(null);
+  const [selectedWorld, _setSelectedWorld] = useState<WorldId | null>(null);
   const [showPromptDialog, setShowPromptDialog] = useState(false);
   const [userPrompt, setUserPrompt] = useState("");
   const [promptMode, setPromptMode] = useState<"universal" | "direct">("universal");
 
-  const worldsArray = useMemo(() => Array.from(worldDefinitions.values()), [worldDefinitions]);
-  const availableWorlds = useMemo(() => worldsArray.filter((w) => state.availableWorlds.includes(w.id)), [worldsArray, state.availableWorlds]);
-  const recentWorlds = useMemo(() => worldsArray.filter((w) => state.recentWorlds.includes(w.id)), [worldsArray, state.recentWorlds]);
+  const worldsArray = Array.from(worldDefinitions.values());
+  const availableWorlds = worldsArray.filter((w) => state.availableWorlds.includes(w.id));
+  const recentWorlds = worldsArray.filter((w) => state.recentWorlds.includes(w.id));
 
   const handleUniversalPrompt = () => {
     if (!userPrompt.trim()) return;
@@ -113,12 +118,12 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+    <div className="min-h-screen bg-gradient-to-br from-background via-white to-background dark:from-background dark:via-foreground dark:to-background">
       {/* Background decorative elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-rose-500/5 rounded-full blur-3xl" />
+        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-success/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-destructive/5 rounded-full blur-3xl" />
       </div>
 
       <main className="relative z-10 min-h-screen flex flex-col">
@@ -127,18 +132,21 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
           <div className="mx-auto max-w-5xl w-full text-center">
             {/* Universal Prompt - The Core */}
             <div className="mb-12">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-lg mb-6">
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-foreground/80 backdrop-blur-sm border border-border/50 dark:border-border/50 shadow-lg mb-6">
+                <span className="text-sm font-medium text-muted-foreground dark:text-muted-foreground">
                   <T>Nine Worlds • One Gateway</T>
                 </span>
               </div>
 
-              <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
+              <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-foreground dark:text-white mb-6">
                 <T>What would you like to accomplish?</T>
               </h1>
 
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-10">
-                <T>Describe your goal in your own words. The gateway will route you to the right world(s) — or orchestrate across all nine.</T>
+              <p className="text-xl text-muted-foreground dark:text-muted-foreground max-w-2xl mx-auto mb-10">
+                <T>
+                  Describe your goal in your own words. The gateway will route you to the right
+                  world(s), or orchestrate across all nine.
+                </T>
               </p>
 
               {/* Universal Prompt Input */}
@@ -153,57 +161,35 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
                         handleUniversalPrompt();
                       }
                     }}
-                    placeholder='e.g., "Help me understand the doctrinal differences between Sin-Can and Mythos on the nature of authority"'
-                    rows={3}
-                    className={cn(
-                      "w-full px-6 py-5 text-lg bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm",
-                      "border-2 rounded-2xl shadow-xl transition-all",
-                      "placeholder:text-gray-400 dark:placeholder:text-gray-500",
-                      "focus:outline-none focus:ring-4 focus:ring-indigo-500/20",
-                      "group-hover:border-indigo-500/30 group-focus-within:border-indigo-500",
-                      "border-gray-200/50 dark:border-gray-700/50"
+                    placeholder={t(
+                      'e.g., "Help me understand the doctrinal differences between Sin-Can and Mythos on the nature of authority"',
                     )}
-                    aria-label="Universal prompt - describe what you want to accomplish"
+                    rows={3}
+
+                    aria-label={t("Universal prompt - describe what you want to accomplish")}
                   />
                   <div className="absolute bottom-3 right-3 flex items-center gap-2">
                     <Button
-                      variant="outline"
                       size="sm"
                       onClick={() => setPromptMode("direct")}
-                      className={cn(
-                        "transition-colors",
-                        promptMode === "direct"
-                          ? "bg-indigo-500 text-white border-indigo-500"
-                          : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                      )}
+                      variant={promptMode === "direct" ? "default" : "outline"}
                     >
                       <T>Direct Entry</T>
                     </Button>
                     <Button
-                      variant="outline"
                       size="sm"
                       onClick={() => setPromptMode("universal")}
-                      className={cn(
-                        "transition-colors",
-                        promptMode === "universal"
-                          ? "bg-indigo-500 text-white border-indigo-500"
-                          : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                      )}
+                      variant={promptMode === "universal" ? "default" : "outline"}
                     >
                       <T>Universal</T>
                     </Button>
-                    <Button
-                      size="lg"
-                      onClick={handleUniversalPrompt}
-                      disabled={!userPrompt.trim()}
-                      className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all"
-                    >
+                    <Button size="lg" onClick={handleUniversalPrompt} disabled={!userPrompt.trim()}>
                       <T>Begin</T>
                     </Button>
                   </div>
                 </div>
 
-                <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+                <p className="mt-4 text-sm text-muted-foreground dark:text-muted-foreground">
                   <T>Press Enter to submit • Shift+Enter for new line</T>
                 </p>
               </div>
@@ -211,36 +197,30 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
 
             {/* Quick Actions */}
             <div className="flex items-center justify-center gap-4 flex-wrap mb-16">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowPromptDialog(true)}
-                className="gap-2"
-              >
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              <Button variant="outline" size="sm" onClick={() => setShowPromptDialog(true)}>
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                  />
                 </svg>
                 <T>Suggested Prompts</T>
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleDirectEntry("moonwitness")}
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleDirectEntry("moonwitness")}>
                 <T>Explore Moonwitness</T>
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleDirectEntry("crayon")}
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleDirectEntry("crayon")}>
                 <T>Enter Crayon</T>
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleDirectEntry("sin-can")}
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleDirectEntry("sin-can")}>
                 <T>Browse Sin-Can</T>
               </Button>
             </div>
@@ -251,11 +231,17 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
         <section className="px-4 py-12" aria-labelledby="worlds-heading">
           <div className="mx-auto max-w-7xl">
             <div className="mb-8 text-center">
-              <h2 id="worlds-heading" className="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+              <h2
+                id="worlds-heading"
+                className="text-3xl font-bold text-foreground dark:text-white mb-3"
+              >
                 <T>Or Enter a World Directly</T>
               </h2>
-              <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                <T>Each world offers distinct capabilities, canon, and ways of working. Choose your entry point.</T>
+              <p className="text-lg text-muted-foreground dark:text-muted-foreground max-w-2xl mx-auto">
+                <T>
+                  Each world offers distinct capabilities, canon, and ways of working. Choose your
+                  entry point.
+                </T>
               </p>
             </div>
 
@@ -263,9 +249,20 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
             {recentWorlds.length > 0 && (
               <div className="mb-12">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                    <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <h3 className="text-lg font-semibold text-foreground dark:text-white flex items-center gap-2">
+                    <svg
+                      className="h-5 w-5 text-muted-foreground"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     <T>Recent Worlds</T>
                   </h3>
@@ -286,17 +283,24 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
             {/* Categorized Worlds */}
             <div className="space-y-12">
               {Object.entries(WORLD_CATEGORIES).map(([categoryKey, category]) => {
-                const categoryWorlds = availableWorlds.filter((w) => category.worlds.includes(w.id));
+                const categoryWorlds = availableWorlds.filter((w) =>
+                  category.worlds.includes(w.id),
+                );
                 if (categoryWorlds.length === 0) return null;
 
                 return (
                   <div key={categoryKey}>
                     <div className="flex items-center gap-3 mb-6">
-                      <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400" aria-hidden="true">
+                      <div
+                        className="p-2 rounded-lg bg-muted dark:bg-muted text-muted-foreground dark:text-muted-foreground"
+                        aria-hidden="true"
+                      >
                         {category.icon}
                       </div>
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                        <T><Var>{category.label}</Var></T>
+                      <h3 className="text-xl font-semibold text-foreground dark:text-white">
+                        <T>
+                          <Var>{category.label}</Var>
+                        </T>
                       </h3>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -315,52 +319,86 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
             </div>
 
             {/* All Worlds Summary */}
-            <div className="mt-16 pt-8 border-t border-gray-200/50 dark:border-gray-700/50">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white text-center mb-6">
+            <div className="mt-16 pt-8 border-t border-border/50 dark:border-border/50">
+              <h3 className="text-lg font-semibold text-foreground dark:text-white text-center mb-6">
                 <T>All Nine Worlds at a Glance</T>
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[800px] text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200/50 dark:border-gray-700/50">
-                      <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400"><T>World</T></th>
-                      <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400"><T>Domain</T></th>
-                      <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400"><T>Primary Activities</T></th>
-                      <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400"><T>Canon Explorer</T></th>
-                      <th className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400"><T>Status</T></th>
+                    <tr className="border-b border-border/50 dark:border-border/50">
+                      <th className="px-4 py-3 text-left font-medium text-muted-foreground dark:text-muted-foreground">
+                        <T>World</T>
+                      </th>
+                      <th className="px-4 py-3 text-left font-medium text-muted-foreground dark:text-muted-foreground">
+                        <T>Category</T>
+                      </th>
+                      <th className="px-4 py-3 text-left font-medium text-muted-foreground dark:text-muted-foreground">
+                        <T>Capabilities</T>
+                      </th>
+                      <th className="px-4 py-3 text-left font-medium text-muted-foreground dark:text-muted-foreground">
+                        <T>Canon Explorer</T>
+                      </th>
+                      <th className="px-4 py-3 text-left font-medium text-muted-foreground dark:text-muted-foreground">
+                        <T>Status</T>
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200/50 dark:divide-gray-700/50">
+                  <tbody className="divide-y divide-border/50 dark:divide-border/50">
                     {availableWorlds.map((world) => (
-                      <tr key={world.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer" onClick={() => handleDirectEntry(world.id)}>
-                        <td className="px-4 py-4 font-medium text-gray-900 dark:text-white">
-                          <T><Var>{world.name}</Var></T>
+                      <tr
+                        key={world.id}
+                        className="hover:bg-background/50 dark:hover:bg-muted/50 transition-colors cursor-pointer"
+                        onClick={() => handleDirectEntry(world.id)}
+                      >
+                        <td className="px-4 py-4 font-medium text-foreground dark:text-white">
+                          <T>
+                            <Var>{world.name}</Var>
+                          </T>
                         </td>
-                        <td className="px-4 py-4 text-gray-600 dark:text-gray-400">
-                          <Badge variant="outline" className="text-xs"><T><Var>{world.domain}</Var></T></Badge>
+                        <td className="px-4 py-4 text-muted-foreground dark:text-muted-foreground">
+                          <Badge variant="outline">
+                            <T>
+                              <Var>{world.category}</Var>
+                            </T>
+                          </Badge>
                         </td>
-                        <td className="px-4 py-4 text-gray-600 dark:text-gray-400">
+                        <td className="px-4 py-4 text-muted-foreground dark:text-muted-foreground">
                           <div className="flex flex-wrap gap-1">
-                            {world.primaryActivities.slice(0, 3).map((a, i) => (
-                              <Badge key={i} variant="outline" className="text-xs"><T>{a}</T></Badge>
+                            {world.capabilities.slice(0, 3).map((capability) => (
+                              <Badge key={capability} variant="outline">
+                                <T>{capability}</T>
+                              </Badge>
                             ))}
-                            {world.primaryActivities.length > 3 && (
-                              <Badge variant="outline" className="text-xs"><T>+<Var>{world.primaryActivities.length - 3}</Var> more</T></Badge>
+                            {world.capabilities.length > 3 && (
+                              <Badge variant="outline">
+                                <T>
+                                  +<Var>{world.capabilities.length - 3}</Var> more
+                                </T>
+                              </Badge>
                             )}
                           </div>
                         </td>
                         <td className="px-4 py-4">
                           {world.canonExplorer ? (
-                            <Badge variant="secondary" className="text-xs"><T>Available</T></Badge>
+                            <Badge variant="secondary">
+                              <T>Available</T>
+                            </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-xs text-gray-400"><T>N/A</T></Badge>
+                            <Badge variant="outline">
+                              <T>N/A</T>
+                            </Badge>
                           )}
                         </td>
                         <td className="px-4 py-4">
                           {state.availableWorlds.includes(world.id) ? (
-                            <Badge variant="outline" className="text-xs text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"><T>Ready</T></Badge>
+                            <Badge variant="success">
+                              <T>Ready</T>
+                            </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-xs text-gray-400"><T>Locked</T></Badge>
+                            <Badge variant="outline">
+                              <T>Locked</T>
+                            </Badge>
                           )}
                         </td>
                       </tr>
@@ -373,10 +411,12 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
         </section>
 
         {/* Footer */}
-        <footer className="px-4 py-8 border-t border-gray-200/50 dark:border-gray-700/50">
-          <div className="mx-auto max-w-7xl text-center text-sm text-gray-500 dark:text-gray-400">
+        <footer className="px-4 py-8 border-t border-border/50 dark:border-border/50">
+          <div className="mx-auto max-w-7xl text-center text-sm text-muted-foreground dark:text-muted-foreground">
             <p>
-              <T>Nine Worlds Gateway • Universal Human Prompt routing • Cross-world orchestration</T>
+              <T>
+                Nine Worlds Gateway • Universal Human Prompt routing • Cross-world orchestration
+              </T>
             </p>
           </div>
         </footer>
@@ -394,14 +434,14 @@ export function WorldGatewayPage({ state, worldDefinitions, onAction }: WorldGat
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 space-y-3 max-h-96 overflow-y-auto">
-            {SUGGESTED_PROMPTS.map((prompt, idx) => (
+            {SUGGESTED_PROMPTS.map((prompt) => (
               <button
-                key={idx}
+                key={prompt}
                 onClick={() => {
                   setUserPrompt(prompt);
                   setShowPromptDialog(false);
                 }}
-                className="w-full text-left p-4 rounded-lg border border-gray-200/50 dark:border-gray-700/50 hover:border-indigo-500/50 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition-all text-sm"
+                className="w-full text-left p-4 rounded-lg border border-border/50 dark:border-border/50 hover:border-primary/50 hover:bg-accent/50 dark:hover:bg-primary/20 transition-all text-sm"
               >
                 <T>{prompt}</T>
               </button>

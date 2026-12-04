@@ -54,49 +54,58 @@ export interface EvidenceGraphShape {
   readonly edges: Effect.Effect<ReadonlyArray<EvidenceEdge>>;
 }
 
-export class EvidenceGraph extends Context.Service<Self, Shape>()("thesubject/knowledge/EvidenceGraph") {
-  static of(
-    initialNodes: ReadonlyArray<EvidenceNode> = [],
-    initialEdges: ReadonlyArray<EvidenceEdge> = [],
-  ): EvidenceGraph {
-    const nodes = new Map<string, EvidenceNode>();
-    const edges = new Map<string, EvidenceEdge>();
-    for (const node of initialNodes) nodes.set(node.id, node);
-    for (const edge of initialEdges) edges.set(edge.id, edge);
-    return EvidenceGraph.of({
-      addNode: (node) =>
-        Effect.fn("EvidenceGraph.addNode")(function* () {
-          if (!node.id || !node.label) {
-            return yield* Effect.fail(
-              new EvidenceGraphError({ reason: "InvalidEvidenceNode", detail: "id and label are required" }),
-            );
-          }
-          if (nodes.has(node.id)) {
-            return yield* Effect.fail(
-              new EvidenceGraphError({ reason: "DuplicateNodeId", detail: node.id }),
-            );
-          }
-          nodes.set(node.id, node);
-        })(),
-      addEdge: (edge) =>
-        Effect.fn("EvidenceGraph.addEdge")(function* () {
-          if (!nodes.has(edge.sourceId) || !nodes.has(edge.targetId)) {
-            return yield* Effect.fail(
-              new EvidenceGraphError({ reason: "NodeNotFound", detail: edge.id }),
-            );
-          }
-          if (edges.has(edge.id)) {
-            return yield* Effect.fail(
-              new EvidenceGraphError({ reason: "DuplicateEdgeId", detail: edge.id }),
-            );
-          }
-          edges.set(edge.id, edge);
-        })(),
-      nodes: Effect.sync(() => [...nodes.values()]),
-      edges: Effect.sync(() => [...edges.values()]),
-    });
-  }
-}
+type Self = EvidenceGraph;
+type Shape = EvidenceGraphShape;
+
+export class EvidenceGraph extends Context.Service<Self, Shape>()(
+  "thesubject/knowledge/EvidenceGraph",
+) {}
+
+/** Build an EvidenceGraph service instance for `Context.make(EvidenceGraph, makeEvidenceGraph(...))`. */
+export const makeEvidenceGraph = (
+  initialNodes: ReadonlyArray<EvidenceNode> = [],
+  initialEdges: ReadonlyArray<EvidenceEdge> = [],
+): EvidenceGraphShape => {
+  const nodes = new Map<string, EvidenceNode>();
+  const edges = new Map<string, EvidenceEdge>();
+  for (const node of initialNodes) nodes.set(node.id, node);
+  for (const edge of initialEdges) edges.set(edge.id, edge);
+  return {
+    addNode: (node) =>
+      Effect.fn("EvidenceGraph.addNode")(function* () {
+        if (!node.id || !node.label) {
+          return yield* Effect.fail(
+            new EvidenceGraphError({
+              reason: "InvalidEvidenceNode",
+              detail: "id and label are required",
+            }),
+          );
+        }
+        if (nodes.has(node.id)) {
+          return yield* Effect.fail(
+            new EvidenceGraphError({ reason: "DuplicateNodeId", detail: node.id }),
+          );
+        }
+        nodes.set(node.id, node);
+      })(),
+    addEdge: (edge) =>
+      Effect.fn("EvidenceGraph.addEdge")(function* () {
+        if (!nodes.has(edge.sourceId) || !nodes.has(edge.targetId)) {
+          return yield* Effect.fail(
+            new EvidenceGraphError({ reason: "NodeNotFound", detail: edge.id }),
+          );
+        }
+        if (edges.has(edge.id)) {
+          return yield* Effect.fail(
+            new EvidenceGraphError({ reason: "DuplicateEdgeId", detail: edge.id }),
+          );
+        }
+        edges.set(edge.id, edge);
+      })(),
+    nodes: Effect.sync(() => [...nodes.values()]),
+    edges: Effect.sync(() => [...edges.values()]),
+  };
+};
 
 const tokenize = (value: string): ReadonlyArray<string> =>
   value
@@ -146,7 +155,10 @@ export const bm25Rank = (
     }
     return { id: document.id, score };
   });
-  return scores.filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score).slice(0, limit);
+  return scores
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
 };
 
 export interface ScoredSubgraph {

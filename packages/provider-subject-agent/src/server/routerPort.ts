@@ -18,19 +18,19 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import type * as Stream from "effect/Stream";
 
-export class SubjectAgentRouterError extends Schema.TaggedError<SubjectAgentRouterError>()(
-  "SubjectAgentRouterError",
-  {
-    operation: Schema.Literals(["chat", "stream", "listModels"]),
-    message: Schema.String,
-    code: Schema.optional(Schema.String),
-    category: Schema.optional(LlmRouterErrorCategory),
-    httpStatus: Schema.optional(Schema.Int),
-    retryAfterMs: Schema.optional(Schema.Number),
-    resetAt: Schema.optional(Schema.String),
-    cause: Schema.optional(Schema.Defect()),
-  },
-) {}
+export class SubjectAgentRouterError extends Schema.TaggedError<
+  SubjectAgentRouterError,
+  { readonly brand: unique symbol }
+>()("SubjectAgentRouterError", {
+  operation: Schema.Literals(["chat", "stream", "listModels"]),
+  message: Schema.String,
+  code: Schema.optional(Schema.String),
+  category: Schema.optional(LlmRouterErrorCategory),
+  httpStatus: Schema.optional(Schema.Int),
+  retryAfterMs: Schema.optional(Schema.Number),
+  resetAt: Schema.optional(Schema.String),
+  cause: Schema.optional(Schema.Defect()),
+}) {}
 
 export interface SubjectAgentRouterCallOptions {
   readonly threadId?: ThreadId | undefined;
@@ -115,15 +115,15 @@ export interface SubjectAgentReadMessagesResult {
   readonly messages: ReadonlyArray<SubjectAgentStoredMessage>;
 }
 
-export class SubjectAgentSessionPortError extends Schema.TaggedError<SubjectAgentSessionPortError>()(
-  "SubjectAgentSessionPortError",
-  {
-    operation: Schema.String,
-    providerThreadId: Schema.String,
-    message: Schema.String,
-    cause: Schema.optional(Schema.Defect()),
-  },
-) {}
+export class SubjectAgentSessionPortError extends Schema.TaggedError<
+  SubjectAgentSessionPortError,
+  { readonly brand: unique symbol }
+>()("SubjectAgentSessionPortError", {
+  operation: Schema.String,
+  providerThreadId: Schema.String,
+  message: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
+}) {}
 
 export class SubjectAgentSessionPort extends Context.Service<
   SubjectAgentSessionPort,

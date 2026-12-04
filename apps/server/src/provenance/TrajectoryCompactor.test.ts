@@ -1,6 +1,6 @@
-import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import { describe, expect, it } from "@effect/vitest";
 
 import {
   TrajectoryError,
@@ -21,31 +21,30 @@ const entry = (index: number, kind: TrajectoryEntry["kind"] = "thought"): Trajec
   occurredAt: at(index),
 });
 
-it.effect("compacts stale steps and preserves checkpoints", () =>
-  Effect.gen(function* () {
-    const entries = [entry(1), entry(2), entry(3, "checkpoint"), entry(4), entry(5, "result")];
-    const compacted = yield* compactTrajectory(entries, { maxEntries: 4, maxTokens: 200, now: at(30) });
+describe("TrajectoryCompactor", () => {
+  it.effect("compacts stale steps and preserves checkpoints", function* () {
+    const compacted = yield* compactTrajectory(
+      [entry(1), entry(2), entry(3, "checkpoint"), entry(4), entry(5, "result")],
+      { maxEntries: 4, maxTokens: 200, now: at(30) },
+    );
     expect(compacted.entries.some((candidate) => candidate.kind === "checkpoint")).toBe(true);
     expect(compacted.entries.map((candidate) => candidate.id)).toContain("e3");
     expect(compacted.entries.map((candidate) => candidate.id)).toContain("e5");
     expect(compacted.compactedCount).toBeGreaterThan(0);
     expect(compacted.reducedTokens).toBeGreaterThanOrEqual(0);
-  }),
-);
+  });
 
-it.effect("returns an empty snapshot for an empty trajectory", () =>
-  Effect.gen(function* () {
-    expect(yield* compactTrajectory([])).toEqual({
+  it.effect("returns an empty snapshot for an empty trajectory", function* () {
+    const result = yield* compactTrajectory([]);
+    expect(result).toEqual({
       entries: [],
       compactedCount: 0,
       retainedTokens: 0,
       reducedTokens: 0,
     });
-  }),
-);
+  });
 
-it.effect("replays WAL records by sequence and rejects gaps", () =>
-  Effect.gen(function* () {
+  it.effect("replays WAL records by sequence and rejects gaps", function* () {
     const a = entry(1);
     const b = { ...entry(2), content: "updated" };
     const records: ReadonlyArray<WalRecord> = [
@@ -57,5 +56,5 @@ it.effect("replays WAL records by sequence and rejects gaps", () =>
     const invalid = yield* reduceWalSnapshot([{ sequence: 3, entry: a }]).pipe(Effect.flip);
     expect(invalid).toBeInstanceOf(TrajectoryError);
     expect(invalid.reason).toBe("WalSequenceGap");
-  }),
-);
+  });
+});

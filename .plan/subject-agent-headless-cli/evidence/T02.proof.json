@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/the-subject:subject-agent-headless-cli:W1/T02",
+  "code": "T02",
+  "parent_proof_hashes": ["f13c570ca2f1e20c5391103039975a53ae5762caaef5ca38594a166b41a15b39"],
+  "commands": [
+    {
+      "cmd": "npx vp test run packages/provider-subject-agent/src/cli.test.ts",
+      "exit_code": 0,
+      "duration_ms": 10839,
+      "stdout_sha256": "7990e1ad0f2f752f8838f84aa863d1f60fbfdae5561e6db6e1227b06a9c158a6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject\n\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  20:00:04\n   Duration  7.73s (transform 50%, setup 31%, import 18%, tests 1%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    "packages/provider-subject-agent/src/server.ts",
+    ".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md",
+    ".plan/subject-agent-headless-cli/evidence/T01.proof.json",
+    ".plan/subject-agent-headless-cli/manifest.json",
+    ".plan/subject-agent-headless-cli/specs/W1.md",
+    ".plan/subject-agent-headless-cli/waves/W1.json",
+    "packages/provider-subject-agent/src/cli.test.ts",
+    "packages/provider-subject-agent/src/cli.ts"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "cli.test.ts passes arg parsing, models, and multi-step tool loop with exit code 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "deep",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T13:00:12.852Z",
+  "envelope_sha256": "abd5739038802c092dbf4f5e5f408729587cdb0e75dc96d5b32c0a85a49c3b63"
+}

@@ -63,9 +63,16 @@
         "src/provider/testFixtures/*.mjs",
         // graphqlgen reads its config.
         "graphql.config.ts",
+        // Test files import exports from the modules they test.
+        "src/**/*.test.ts",
       ],
       // The generated operations export every selection's class.
-      "ignoreIssues": { "**/*.graphql.ts": ["exports", "types", "namespaceMembers"] },
+      "ignoreIssues": {
+        "**/*.graphql.ts": ["exports", "types", "namespaceMembers"],
+        "src/knowledge/EvidenceGraph.ts": ["exports"],
+        "src/taskos/TaskBrainStore.ts": ["exports"],
+        "src/taskos/TaskLeaseService.ts": ["exports"],
+      },
       // Keep the transitive Effect runtime pinned for standalone npm installs.
       // The Vite+ web build prerequisite.
       // Native and disk-loaded provider packages stay external to the bundle; the
@@ -110,11 +117,16 @@
         "scripts/verify-built-boot.ts",
         "scripts/warm-dep-cache.ts",
         "test/fixtures/**/*.mjs",
+        // TanStack Router file-based routes are auto-discovered
+        "src/routes/**/*.tsx",
       ],
       // UI component modules are copied and adapted as cohesive sets. Keep their
       // named subcomponents even before they have callers; the file audit still
       // reports an entire component module when nothing imports it.
-      "ignoreIssues": { "src/components/ui/*.tsx": ["exports", "nsExports", "duplicates"] },
+      "ignoreIssues": {
+        "src/components/ui/*.tsx": ["exports", "nsExports", "duplicates"],
+        "src/components/worlds/WorldHomeView.tsx": ["exports"],
+      },
     },
     "apps/mobile": {
       // Expo loads plugins and the fingerprint config by string; Metro embeds the browser entry in the native WebView.

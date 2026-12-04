@@ -348,6 +348,7 @@ const ANDROID_ICON_BY_MATERIAL_NAME = {
   lock: IconLock,
   more_vert: IconDotsVertical,
   merge: IconGitMerge,
+  play_arrow: IconPlayerPlay,
   psychology: IconBrain,
   public: IconWorld,
   remove: IconMinus,

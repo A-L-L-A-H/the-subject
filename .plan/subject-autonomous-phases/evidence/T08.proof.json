@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T08",
+  "code": "T08",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "npx vp lint apps/mobile/src/features/settings/SettingsMcpRouteScreen.tsx apps/mobile/src/features/swarm/SwarmRouteScreen.tsx apps/mobile/src/features/triage/TriageScreen.tsx",
+      "exit_code": 0,
+      "duration_ms": 2696,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    ".plan/subject-autonomous-phases/waves/W1.json",
+    "apps/mobile/src/features/triage/TriageScreen.tsx",
+    ".plan/subject-autonomous-phases/evidence/T03.proof.json",
+    ".plan/subject-autonomous-phases/subject-autonomous-phases.md"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T08 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "deep",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T13:00:26.944Z",
+  "envelope_sha256": "bb5d8d1b7d4f2f7f3722407c01ece3692b24ae337ef34d5927a1547834741588"
+}

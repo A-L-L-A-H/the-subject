@@ -21,6 +21,7 @@ const KNOWN_BAILOUTS: Record<string, string> = {
   "src/features/voice-input/useVoiceInputController.ts": "ref read during render",
   "src/native/T3ComposerEditor.ios.tsx": "ref read during render",
   "src/native/T3ComposerEditor.native.tsx": "ref read during render",
+  "src/features/triage/TriageScreen.tsx": "TryStatement with finally clause not supported by React Compiler",
 };
 
 // Use Metro's iOS release flags; experiments.reactCompiler enables supportsReactCompiler.

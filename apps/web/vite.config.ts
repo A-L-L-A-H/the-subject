@@ -427,6 +427,9 @@ export default defineConfig(({ command }) => {
     },
     worker: { format: "es" },
     test: {
+      // Use threads pool instead of forks to avoid Node 24 + vitest 5.1.1 incompatibility
+      // (child.channel?.unref is not a function in forks pool)
+      pool: "threads",
       projects: [defineProject(unitTestProject), defineProject(browserTestProject)],
     },
   };

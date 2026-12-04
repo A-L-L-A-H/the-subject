@@ -123,6 +123,8 @@ export default defineConfig({
     },
   ],
   test: {
+    // Vitest 5's forks pool crashes on Node 24 (`child.channel?.unref is not a function`).
+    pool: "threads",
     hookTimeout: 60_000,
     testTimeout: 60_000,
     projects: [

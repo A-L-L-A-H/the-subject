@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T06",
+  "code": "T06",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "cd apps/server; npx vp test run src/worlds/WorldGatewayService.test.ts",
+      "exit_code": 0,
+      "duration_ms": 2550,
+      "stdout_sha256": "98a93ed84c3bc37d3b851009b72396b7723a1a4abdaa8ca6d05ca7c2179eb8df",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject/apps/server\n\n\n Test Files  1 passed (1)\n      Tests  7 passed (7)\n   Start at  20:42:17\n   Duration  758ms (import 55%, setup 23%, transform 19%, tests 2%, worker 1%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md",
+    ".plan/subject-autonomous-phases/manifest.json",
+    ".plan/subject-autonomous-phases/waves/W1.json",
+    "apps/server/src/worlds/WorldGatewayService.ts",
+    "packages/contracts/src/worlds.ts",
+    ".plan/subject-autonomous-phases/evidence/T01.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T02.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T03.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T04.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T05.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T08.proof.json",
+    ".plan/subject-autonomous-phases/subject-autonomous-phases.md"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T06 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T13:42:18.478Z",
+  "envelope_sha256": "6865cb5559e2a8187f7a82e5c145f538da41669aa686b89beed047532fcb1594"
+}

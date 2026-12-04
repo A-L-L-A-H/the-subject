@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as TestClock from "effect/testing/TestClock";
 import * as Layer from "effect/Layer";
 
 import {
@@ -12,7 +12,7 @@ import {
   layer,
 } from "./WorldGatewayService.ts";
 
-const testLayer = Layer.mergeAll(layer, DateTime.layerLocal("2026-01-01T00:00:00.000Z"));
+const testLayer = Layer.mergeAll(layer, TestClock.layer());
 
 describe("WorldGatewayService", () => {
   it.effect("registers all nine worlds and exposes their home models", () =>
@@ -64,6 +64,7 @@ describe("WorldGatewayService", () => {
 
       assert.strictEqual(result.targetWorld, "mythos");
       assert.strictEqual(result.confidence, 1);
+      assert.match(result.routedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
       assert.isAtMost(result.candidateWorlds.length, 2);
     }).pipe(Effect.provide(testLayer)),
   );
@@ -104,7 +105,9 @@ describe("WorldGatewayService", () => {
         },
       ];
 
-      const error = yield* Effect.flip(service.planUniversalTask({ goal: "canon synthesis", steps }));
+      const error = yield* Effect.flip(
+        service.planUniversalTask({ goal: "canon synthesis", steps }),
+      );
       assert.instanceOf(error, ApprovalRequiredError);
       assert.strictEqual(error._tag, "ApprovalRequiredError");
 
@@ -115,6 +118,7 @@ describe("WorldGatewayService", () => {
       });
 
       assert.strictEqual(plan.steps.length, 2);
+      assert.match(plan.createdAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
       assert.strictEqual(plan.requiresApproval, true);
       assert.isDefined(plan.approvalAction);
       assert.deepStrictEqual(plan.involvedWorlds, ["crayon", "sin-can", "mythos"]);
@@ -133,9 +137,7 @@ describe("WorldGatewayService", () => {
   );
 
   it("shares canon explorer config across crayon, sin-can, and mythos", () => {
-    const canonWorlds = WORLD_DEFINITIONS.filter(
-      (world) => world.canonExplorer !== undefined,
-    );
+    const canonWorlds = WORLD_DEFINITIONS.filter((world) => world.canonExplorer !== undefined);
 
     assert.deepStrictEqual(
       canonWorlds.map((world) => world.id),

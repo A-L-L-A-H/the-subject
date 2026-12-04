@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "auto-register-magpie",
+  "title": "Auto-register Local LLM Routers (Magpie/Ollama/LM Studio) on Server Startup",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/auto-register-magpie/ADR-001-auto-register-magpie.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "fast",
+    "escalation_chain": ["fast", "standard", "deep", "human"],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "auto-register-magpie",
+    "orm_project_code": "auto-register-magpie"
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "Wave 0",
+      "wave_file": ".plan/auto-register-magpie/waves/W0.json",
+      "depends_on": []
+    },
+    {
+      "id": "W1",
+      "title": "Core: Hook LocalRouterDiscovery into server startup",
+      "wave_file": ".plan/auto-register-magpie/waves/W1.json",
+      "spec_file": ".plan/auto-register-magpie/specs/W1.md",
+      "depends_on": ["W0"]
+    }
+  ],
+  "documents": []
+}

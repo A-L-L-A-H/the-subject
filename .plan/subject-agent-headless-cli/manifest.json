@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "subject-agent-headless-cli",
+  "title": "Headless Subject-Agent CLI & OpenAI-Compatible Router Port",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md",
+  "execution_policy": {
+    "max_attempts_per_task": 2,
+    "default_model_tier": "fast",
+    "escalation_chain": ["fast", "standard", "deep", "human"],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "subject-agent-headless-cli",
+    "orm_project_code": "subject-agent-headless-cli"
+  },
+  "waves": [
+    {
+      "id": "W1",
+      "title": "Wave 1: HTTP Router Port, Headless CLI & Bin Fast-Path",
+      "wave_file": ".plan/subject-agent-headless-cli/waves/W1.json",
+      "spec_file": ".plan/subject-agent-headless-cli/specs/W1.md",
+      "depends_on": []
+    }
+  ],
+  "documents": []
+}

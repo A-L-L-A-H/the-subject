@@ -18,6 +18,10 @@
     "./relay": {
       "types": "./src/relay.ts",
       "import": "./src/relay.ts"
+    },
+    "./worlds": {
+      "types": "./src/worlds.ts",
+      "import": "./src/worlds.ts"
     }
   },
   "scripts": {

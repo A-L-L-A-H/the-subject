@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T04",
+  "code": "T04",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "cd apps/server; npx vp test run src/mcp/CapabilityGate.test.ts",
+      "exit_code": 0,
+      "duration_ms": 2416,
+      "stdout_sha256": "f01da9a9dfff23892831534207aa047a4d34d629cb7b9c4d4a614f47186684bd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject/apps/server\n\n\n Test Files  1 passed (1)\n      Tests  4 passed (4)\n   Start at  20:41:25\n   Duration  388ms (setup 74%, import 12%, transform 8%, tests 5%, worker 2%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md",
+    ".plan/subject-autonomous-phases/manifest.json",
+    ".plan/subject-autonomous-phases/waves/W1.json",
+    "apps/server/src/knowledge/EvidenceGraph.test.ts",
+    "apps/server/src/knowledge/EvidenceGraph.ts",
+    ".plan/subject-autonomous-phases/evidence/T01.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T02.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T03.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T05.proof.json",
+    ".plan/subject-autonomous-phases/evidence/T08.proof.json",
+    ".plan/subject-autonomous-phases/subject-autonomous-phases.md"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T04 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T13:41:26.477Z",
+  "envelope_sha256": "79072cca044af1148671362fa837d44586f25956dc0acdd373422d4b91f0d251"
+}

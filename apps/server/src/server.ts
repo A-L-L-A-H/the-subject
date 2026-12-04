@@ -91,6 +91,8 @@ import * as LlmRouterLoopbackServer from "./llmRouter/LlmRouterLoopbackServer.ts
 import * as LlmRouterOAuthService from "./llmRouter/LlmRouterOAuthService.ts";
 import * as LlmRouterService from "./llmRouter/LlmRouterService.ts";
 import * as LlmRouterStore from "./llmRouter/LlmRouterStore.ts";
+import * as LocalRouterAutoRegister from "./llmRouter/LocalRouterAutoRegister.ts";
+import * as LocalRouterDiscovery from "./llmRouter/LocalRouterDiscovery.ts";
 import * as SubjectAgentRouterPortLive from "./llmRouter/SubjectAgentRouterPortLive.ts";
 import * as ProviderMaintenanceRunner from "./provider/providerMaintenanceRunner.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
@@ -825,6 +827,16 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   ).pipe(Layer.provide(OrchestrationMilestones.layer), Layer.provide(ProjectionStoreV2.layer)),
   ProviderUsageLimitsIngestion.layer,
   layerProviderInstallationRefresh,
+  // Auto-register local LLM routers (Magpie, Ollama, LM Studio) in dev mode
+  Layer.effectDiscard(
+    Effect.gen(function* () {
+      const autoRegister = yield* LocalRouterAutoRegister.LocalRouterAutoRegister;
+      yield* autoRegister.runOnce();
+    }),
+  ).pipe(
+    Layer.provideMerge(LocalRouterAutoRegister.layer),
+    Layer.provideMerge(LocalRouterDiscovery.layer),
+  ),
   Layer.mergeAll(
     ProviderInstallation.layer,
     ReplayMarkers.layer,

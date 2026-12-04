@@ -18,11 +18,11 @@ Use this skill whenever coordinating parallel workers, multi-file tasks, `.plan/
 
 One global MCP + Observatory server (`http://127.0.0.1:4550`, `~/.plan-taskos/mesh.sqlite`) serves **all coding agents** (Antigravity, Claude Code, Codex, Cursor, OpenCode, Kiro, The Subject):
 
-| Capability | Unified `plan-taskos` MCP Tools | CLI Fallback |
-|---|---|---|
-| **WorkGraph & Baseline-Delta Proofs** | `plan_list`, `plan_dag`, `plan_next`, `plan_claim`, `plan_verify`, `plan_complete`, `plan_fail`, `plan_sync` | `plan-taskos next/claim/verify/complete` |
-| **Magpie Autonomous Swarm** | `swarm_subswarm`, `swarm_agent_run`, `swarm_audit_diff`, `swarm_job_status`, `swarm_job_cancel`, `swarm_models` | `plan-taskos swarm ...` |
-| **Cross-Project Global Mesh** | `mesh_announce`, `mesh_who`, `mesh_post`, `mesh_read` | `plan-taskos mesh who/announce/post/read/wait` |
+| Capability                            | Unified `plan-taskos` MCP Tools                                                                                 | CLI Fallback                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **WorkGraph & Baseline-Delta Proofs** | `plan_list`, `plan_dag`, `plan_next`, `plan_claim`, `plan_verify`, `plan_complete`, `plan_fail`, `plan_sync`    | `plan-taskos next/claim/verify/complete`       |
+| **Magpie Autonomous Swarm**           | `swarm_subswarm`, `swarm_agent_run`, `swarm_audit_diff`, `swarm_job_status`, `swarm_job_cancel`, `swarm_models` | `plan-taskos swarm ...`                        |
+| **Cross-Project Global Mesh**         | `mesh_announce`, `mesh_who`, `mesh_post`, `mesh_read`                                                           | `plan-taskos mesh who/announce/post/read/wait` |
 
 `127.0.0.1:3425` (Magpie Hub) runs strictly as the shared LLM Router (`group/never-stuck`) and utility server (`memory`, `vision`, `artifacts`, `web-search`).
 
@@ -37,7 +37,7 @@ Agents often forget to schedule polling crons or waste tokens polling in loops. 
    ```text
    plan-taskos mesh wait --mentions <your-agent> --since <seq> --timeout 600 --json
    ```
-   *(On Antigravity/IDE harnesses, run with `WaitMsBeforeAsync: 500`; it sleeps at 0 LLM tokens, wakes the instant a worker posts or completes on the Mesh, and triggers the host harness reactive notification automatically — **0 cron needed**.)*
+   _(On Antigravity/IDE harnesses, run with `WaitMsBeforeAsync: 500`; it sleeps at 0 LLM tokens, wakes the instant a worker posts or completes on the Mesh, and triggers the host harness reactive notification automatically — **0 cron needed**.)_
 3. Check final status once with `swarm_job_status{job_id}` or `GET http://127.0.0.1:4550/api/swarm/jobs?jobId=<id>`.
 
 ---
@@ -45,6 +45,7 @@ Agents often forget to schedule polling crons or waste tokens polling in loops. 
 ## 3. Cross-Session & Cross-Project Global Mesh
 
 Every active agent session shares `~/.plan-taskos/mesh.sqlite`:
+
 1. **On Start:** `mesh_who{}` + `mesh_announce{agent:"<role>", runtime:"<host>", status:"working", active_files:[...]}` + `mesh_read{channel:"*", since:0}`.
 2. **Anti-Collision:** Never edit a file listed in another active session's `active_files` without posting to `#<repo>` / `@<agent>` via `mesh_post`.
 3. **On Finish:** Re-announce `status:"idle"` with empty `active_files`.

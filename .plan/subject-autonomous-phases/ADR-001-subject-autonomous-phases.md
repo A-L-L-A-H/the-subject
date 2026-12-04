@@ -1,13 +1,7 @@
-# ADR-001 — TaskOS Brain, Ecosystem Absorb, Nine Worlds and Mobile Gaps
+# ADR-001 - TaskOS Brain, Ecosystem Absorb, Nine Worlds and Mobile Gaps
 
-## Status
+- **Plan ID:** `subject-autonomous-phases`
 
-accepted
+## Summary
 
-## Context
-
-Why this plan exists.
-
-## Decision
-
-What was decided.
+Compiled natively by plan-taskos compile-spec.

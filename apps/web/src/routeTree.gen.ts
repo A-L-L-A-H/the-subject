@@ -27,6 +27,8 @@ import { Route as ChatPullRequestsRouteImport } from './routes/_chat.pull-reques
 import { Route as ChatNewRouteImport } from './routes/_chat.new'
 import { Route as ChatIssuesRouteImport } from './routes/_chat.issues'
 import { Route as ThreadsEnvironmentIdThreadIdRouteImport } from './routes/threads.$environmentId.$threadId'
+import { Route as ChatWorldsApprovalsRouteImport } from './routes/_chat.worlds.approvals'
+import { Route as ChatWorldsWorldIdRouteImport } from './routes/_chat.worlds.$worldId'
 import { Route as ChatSettingsWorktreesRouteImport } from './routes/_chat.settings.worktrees'
 import { Route as ChatSettingsVoiceRouteImport } from './routes/_chat.settings.voice'
 import { Route as ChatSettingsThreadsRouteImport } from './routes/_chat.settings.threads'
@@ -57,6 +59,7 @@ import { Route as ChatSettingsAccessRouteImport } from './routes/_chat.settings.
 import { Route as ChatSettingsAboutRouteImport } from './routes/_chat.settings.about'
 import { Route as ChatDraftDraftIdRouteImport } from './routes/_chat.draft.$draftId'
 import { Route as ChatEnvironmentIdThreadIdRouteImport } from './routes/_chat.$environmentId.$threadId'
+import { Route as ChatWorldsWorldIdCanonRouteImport } from './routes/_chat.worlds.$worldId.canon'
 import { Route as ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRouteImport } from './routes/_chat.linked.$viaEnvironmentId.$linkedEnvironmentId.$linkedThreadId'
 
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -149,6 +152,16 @@ const ThreadsEnvironmentIdThreadIdRoute =
     path: '/threads/$environmentId/$threadId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ChatWorldsApprovalsRoute = ChatWorldsApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => ChatWorldsRoute,
+} as any)
+const ChatWorldsWorldIdRoute = ChatWorldsWorldIdRouteImport.update({
+  id: '/$worldId',
+  path: '/$worldId',
+  getParentRoute: () => ChatWorldsRoute,
+} as any)
 const ChatSettingsWorktreesRoute = ChatSettingsWorktreesRouteImport.update({
   id: '/worktrees',
   path: '/worktrees',
@@ -304,6 +317,11 @@ const ChatEnvironmentIdThreadIdRoute =
     path: '/$environmentId/$threadId',
     getParentRoute: () => ChatRoute,
   } as any)
+const ChatWorldsWorldIdCanonRoute = ChatWorldsWorldIdCanonRouteImport.update({
+  id: '/canon',
+  path: '/canon',
+  getParentRoute: () => ChatWorldsWorldIdRoute,
+} as any)
 const ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute =
   ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRouteImport.update(
     {
@@ -328,7 +346,7 @@ export interface FileRoutesByFullPath {
   '/swarm': typeof ChatSwarmRoute
   '/usage': typeof ChatUsageRoute
   '/workflows': typeof ChatWorkflowsRoute
-  '/worlds': typeof ChatWorldsRoute
+  '/worlds': typeof ChatWorldsRouteWithChildren
   '/projects/$projectKey': typeof ProjectsProjectKeyRoute
   '/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
   '/draft/$draftId': typeof ChatDraftDraftIdRoute
@@ -360,7 +378,10 @@ export interface FileRoutesByFullPath {
   '/settings/threads': typeof ChatSettingsThreadsRoute
   '/settings/voice': typeof ChatSettingsVoiceRoute
   '/settings/worktrees': typeof ChatSettingsWorktreesRoute
+  '/worlds/$worldId': typeof ChatWorldsWorldIdRouteWithChildren
+  '/worlds/approvals': typeof ChatWorldsApprovalsRoute
   '/threads/$environmentId/$threadId': typeof ThreadsEnvironmentIdThreadIdRoute
+  '/worlds/$worldId/canon': typeof ChatWorldsWorldIdCanonRoute
   '/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId': typeof ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute
 }
 export interface FileRoutesByTo {
@@ -377,7 +398,7 @@ export interface FileRoutesByTo {
   '/swarm': typeof ChatSwarmRoute
   '/usage': typeof ChatUsageRoute
   '/workflows': typeof ChatWorkflowsRoute
-  '/worlds': typeof ChatWorldsRoute
+  '/worlds': typeof ChatWorldsRouteWithChildren
   '/projects/$projectKey': typeof ProjectsProjectKeyRoute
   '/': typeof ChatIndexRoute
   '/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
@@ -410,7 +431,10 @@ export interface FileRoutesByTo {
   '/settings/threads': typeof ChatSettingsThreadsRoute
   '/settings/voice': typeof ChatSettingsVoiceRoute
   '/settings/worktrees': typeof ChatSettingsWorktreesRoute
+  '/worlds/$worldId': typeof ChatWorldsWorldIdRouteWithChildren
+  '/worlds/approvals': typeof ChatWorldsApprovalsRoute
   '/threads/$environmentId/$threadId': typeof ThreadsEnvironmentIdThreadIdRoute
+  '/worlds/$worldId/canon': typeof ChatWorldsWorldIdCanonRoute
   '/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId': typeof ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute
 }
 export interface FileRoutesById {
@@ -429,7 +453,7 @@ export interface FileRoutesById {
   '/_chat/swarm': typeof ChatSwarmRoute
   '/_chat/usage': typeof ChatUsageRoute
   '/_chat/workflows': typeof ChatWorkflowsRoute
-  '/_chat/worlds': typeof ChatWorldsRoute
+  '/_chat/worlds': typeof ChatWorldsRouteWithChildren
   '/projects/$projectKey': typeof ProjectsProjectKeyRoute
   '/_chat/': typeof ChatIndexRoute
   '/_chat/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
@@ -462,7 +486,10 @@ export interface FileRoutesById {
   '/_chat/settings/threads': typeof ChatSettingsThreadsRoute
   '/_chat/settings/voice': typeof ChatSettingsVoiceRoute
   '/_chat/settings/worktrees': typeof ChatSettingsWorktreesRoute
+  '/_chat/worlds/$worldId': typeof ChatWorldsWorldIdRouteWithChildren
+  '/_chat/worlds/approvals': typeof ChatWorldsApprovalsRoute
   '/threads/$environmentId/$threadId': typeof ThreadsEnvironmentIdThreadIdRoute
+  '/_chat/worlds/$worldId/canon': typeof ChatWorldsWorldIdCanonRoute
   '/_chat/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId': typeof ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute
 }
 export interface FileRouteTypes {
@@ -514,7 +541,10 @@ export interface FileRouteTypes {
     | '/settings/threads'
     | '/settings/voice'
     | '/settings/worktrees'
+    | '/worlds/$worldId'
+    | '/worlds/approvals'
     | '/threads/$environmentId/$threadId'
+    | '/worlds/$worldId/canon'
     | '/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -564,7 +594,10 @@ export interface FileRouteTypes {
     | '/settings/threads'
     | '/settings/voice'
     | '/settings/worktrees'
+    | '/worlds/$worldId'
+    | '/worlds/approvals'
     | '/threads/$environmentId/$threadId'
+    | '/worlds/$worldId/canon'
     | '/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId'
   id:
     | '__root__'
@@ -615,7 +648,10 @@ export interface FileRouteTypes {
     | '/_chat/settings/threads'
     | '/_chat/settings/voice'
     | '/_chat/settings/worktrees'
+    | '/_chat/worlds/$worldId'
+    | '/_chat/worlds/approvals'
     | '/threads/$environmentId/$threadId'
+    | '/_chat/worlds/$worldId/canon'
     | '/_chat/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId'
   fileRoutesById: FileRoutesById
 }
@@ -758,6 +794,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/threads/$environmentId/$threadId'
       preLoaderRoute: typeof ThreadsEnvironmentIdThreadIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_chat/worlds/approvals': {
+      id: '/_chat/worlds/approvals'
+      path: '/approvals'
+      fullPath: '/worlds/approvals'
+      preLoaderRoute: typeof ChatWorldsApprovalsRouteImport
+      parentRoute: typeof ChatWorldsRoute
+    }
+    '/_chat/worlds/$worldId': {
+      id: '/_chat/worlds/$worldId'
+      path: '/$worldId'
+      fullPath: '/worlds/$worldId'
+      preLoaderRoute: typeof ChatWorldsWorldIdRouteImport
+      parentRoute: typeof ChatWorldsRoute
     }
     '/_chat/settings/worktrees': {
       id: '/_chat/settings/worktrees'
@@ -969,6 +1019,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatEnvironmentIdThreadIdRouteImport
       parentRoute: typeof ChatRoute
     }
+    '/_chat/worlds/$worldId/canon': {
+      id: '/_chat/worlds/$worldId/canon'
+      path: '/canon'
+      fullPath: '/worlds/$worldId/canon'
+      preLoaderRoute: typeof ChatWorldsWorldIdCanonRouteImport
+      parentRoute: typeof ChatWorldsWorldIdRoute
+    }
     '/_chat/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId': {
       id: '/_chat/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId'
       path: '/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId'
@@ -1045,6 +1102,31 @@ const ChatSettingsRouteWithChildren = ChatSettingsRoute._addFileChildren(
   ChatSettingsRouteChildren,
 )
 
+interface ChatWorldsWorldIdRouteChildren {
+  ChatWorldsWorldIdCanonRoute: typeof ChatWorldsWorldIdCanonRoute
+}
+
+const ChatWorldsWorldIdRouteChildren: ChatWorldsWorldIdRouteChildren = {
+  ChatWorldsWorldIdCanonRoute: ChatWorldsWorldIdCanonRoute,
+}
+
+const ChatWorldsWorldIdRouteWithChildren =
+  ChatWorldsWorldIdRoute._addFileChildren(ChatWorldsWorldIdRouteChildren)
+
+interface ChatWorldsRouteChildren {
+  ChatWorldsWorldIdRoute: typeof ChatWorldsWorldIdRouteWithChildren
+  ChatWorldsApprovalsRoute: typeof ChatWorldsApprovalsRoute
+}
+
+const ChatWorldsRouteChildren: ChatWorldsRouteChildren = {
+  ChatWorldsWorldIdRoute: ChatWorldsWorldIdRouteWithChildren,
+  ChatWorldsApprovalsRoute: ChatWorldsApprovalsRoute,
+}
+
+const ChatWorldsRouteWithChildren = ChatWorldsRoute._addFileChildren(
+  ChatWorldsRouteChildren,
+)
+
 interface ChatRouteChildren {
   ChatIssuesRoute: typeof ChatIssuesRoute
   ChatNewRoute: typeof ChatNewRoute
@@ -1053,7 +1135,7 @@ interface ChatRouteChildren {
   ChatSwarmRoute: typeof ChatSwarmRoute
   ChatUsageRoute: typeof ChatUsageRoute
   ChatWorkflowsRoute: typeof ChatWorkflowsRoute
-  ChatWorldsRoute: typeof ChatWorldsRoute
+  ChatWorldsRoute: typeof ChatWorldsRouteWithChildren
   ChatIndexRoute: typeof ChatIndexRoute
   ChatEnvironmentIdThreadIdRoute: typeof ChatEnvironmentIdThreadIdRoute
   ChatDraftDraftIdRoute: typeof ChatDraftDraftIdRoute
@@ -1068,7 +1150,7 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatSwarmRoute: ChatSwarmRoute,
   ChatUsageRoute: ChatUsageRoute,
   ChatWorkflowsRoute: ChatWorkflowsRoute,
-  ChatWorldsRoute: ChatWorldsRoute,
+  ChatWorldsRoute: ChatWorldsRouteWithChildren,
   ChatIndexRoute: ChatIndexRoute,
   ChatEnvironmentIdThreadIdRoute: ChatEnvironmentIdThreadIdRoute,
   ChatDraftDraftIdRoute: ChatDraftDraftIdRoute,

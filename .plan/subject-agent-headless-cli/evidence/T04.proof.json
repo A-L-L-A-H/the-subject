@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/the-subject:subject-agent-headless-cli:W1/T04",
+  "code": "T04",
+  "parent_proof_hashes": ["6ad25fa67cc92d0947271b492b1f816baf50e1308381db585b29c4b2900cc5f3"],
+  "commands": [
+    {
+      "cmd": "npx vp test run apps/server/src/cli/agentCliFastPath.test.ts",
+      "exit_code": 0,
+      "duration_ms": 37157,
+      "stdout_sha256": "495a990a4452d5769ef6cdec28ba83b80a140909f2a546ffcabaf0667d04b60d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject\n\nsubject-agent — Headless Subject Coding Agent CLI\n\nUsage:\n  subject-agent agent run --cwd <dir> --prompt <text> [--tier fast|standard|deep] [--model <id>] [--base-url <url>] [--max-steps <n>] [--json]\n  subject-agent models [--base-url <url>] [--json]\n  subject-agent --help\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    "apps/server/src/binMain.ts",
+    ".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md",
+    ".plan/subject-agent-headless-cli/evidence/T01.proof.json",
+    ".plan/subject-agent-headless-cli/evidence/T02.proof.json",
+    ".plan/subject-agent-headless-cli/evidence/T03.proof.json",
+    ".plan/subject-agent-headless-cli/manifest.json",
+    ".plan/subject-agent-headless-cli/specs/W1.md",
+    ".plan/subject-agent-headless-cli/waves/W1.json",
+    "apps/server/src/cli/agentCliFastPath.test.ts"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "agentCliFastPath.test.ts passes with exit code 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T13:37:17.216Z",
+  "envelope_sha256": "4a2804bb766d1da03298fb6d311143298355b1d7539daebf30af1b252eb7e2b3"
+}

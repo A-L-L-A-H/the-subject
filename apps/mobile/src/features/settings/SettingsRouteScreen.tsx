@@ -38,9 +38,15 @@ import { filterSettingsSections } from "./settings-search";
 import { usePaneRole } from "../../components/ui/Pane";
 import { useGT, useMessages } from "gt-react-native";
 
+import { SettingsMcpRouteScreen } from "./SettingsMcpRouteScreen";
+
 export function SettingsRouteScreen() {
   const list = useSettingsListPlacement();
   return <SettingsListScreen sidebar={list.sidebar} selected={list.selected} />;
+}
+
+export function SettingsMcpSettingsScreen() {
+  return <SettingsMcpRouteScreen />;
 }
 
 /** The Settings list inside a workspace shell that draws its bar, title and search itself. */
@@ -278,6 +284,7 @@ function useSettingsIndexSections(): SettingsListSection[] {
         serverPage("SettingsProviderAccounts", "person.crop.circle", gt("Providers")),
         serverPage("SettingsLlmRouter", "point.3.connected.trianglepath.dotted", gt("LLM Router")),
         serverPage("SettingsThreads", "text.bubble", gt("Threads")),
+        serverPage("SettingsMcpSettings", "server.rack", gt("MCP")),
         page("SettingsScheduledTasks", "clock", gt("Scheduled tasks")),
       ],
     },

@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "subject-agent-headless-cli",
+  "wave_id": "W1",
+  "title": "Wave 1: HTTP Router Port, Headless CLI & Bin Fast-Path",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:subject-agent-headless-cli:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Implement OpenAI-compatible HTTP SubjectAgentRouterPort and tests",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "flash",
+        "risk_tier": "R1",
+        "attempts": 3
+      },
+      "governance": {
+        "owner_files": [
+          "packages/provider-subject-agent/src/server/httpRouterPort.ts",
+          "packages/provider-subject-agent/src/server/httpRouterPort.test.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": ["Never hardcode external API secrets"]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [".plan/subject-agent-headless-cli/specs/W1.md"],
+        "adr_files": [".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "npx vp test run packages/provider-subject-agent/src/server/httpRouterPort.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": ["httpRouterPort.test.ts passes with exit code 0"]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/subject-agent-headless-cli/evidence/T01.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:subject-agent-headless-cli:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Implement headless subject-agent CLI loop, exports, and tests",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R1",
+        "attempts": 1
+      },
+      "governance": {
+        "owner_files": [
+          "packages/provider-subject-agent/src/cli.ts",
+          "packages/provider-subject-agent/src/cli.test.ts",
+          "packages/provider-subject-agent/src/server.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": ["Never allow workspace path escape outside --cwd"]
+      },
+      "graph": {
+        "depends_on": ["T01"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/subject-agent-headless-cli/specs/W1.md"],
+        "adr_files": [".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "npx vp test run packages/provider-subject-agent/src/cli.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "cli.test.ts passes arg parsing, models, and multi-step tool loop with exit code 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/subject-agent-headless-cli/evidence/T02.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:subject-agent-headless-cli:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Expose ./cli export and bin in provider-subject-agent package.json",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 1
+      },
+      "governance": {
+        "owner_files": ["packages/provider-subject-agent/package.json"],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": ["Never break existing ./client, ./settings, or ./server exports"]
+      },
+      "graph": {
+        "depends_on": ["T02"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/subject-agent-headless-cli/specs/W1.md"],
+        "adr_files": [".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "npx vp run --filter \"@thesubject/provider-subject-agent\" typecheck",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "@thesubject/provider-subject-agent typecheck passes with exit code 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/subject-agent-headless-cli/evidence/T03.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:A-L-L-A-H/the-subject:subject-agent-headless-cli:W1/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "Wire agent fast-path in binMain.ts, add test, and verify shim",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/src/binMain.ts",
+          "apps/server/src/cli/agentCliFastPath.test.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": ["Never execute heavy GUI server boot on agent CLI fast path"]
+      },
+      "graph": {
+        "depends_on": ["T03"]
+      },
+      "knowledge": {
+        "spec_files": [".plan/subject-agent-headless-cli/specs/W1.md"],
+        "adr_files": [".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "npx vp test run apps/server/src/cli/agentCliFastPath.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": ["agentCliFastPath.test.ts passes with exit code 0"]
+      },
+      "projections": {
+        "taskos_code": "T04",
+        "evidence_ref": ".plan/subject-agent-headless-cli/evidence/T04.proof.json"
+      }
+    }
+  ]
+}

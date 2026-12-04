@@ -30,3 +30,7 @@ export {
   type SubjectAgentThreadRecord,
 } from "./server/routerPort.ts";
 export { makeSubjectAgentTextGeneration } from "./server/textGeneration.ts";
+export {
+  makeHttpSubjectAgentRouterPort,
+  type HttpSubjectAgentRouterPortOptions,
+} from "./server/httpRouterPort.ts";

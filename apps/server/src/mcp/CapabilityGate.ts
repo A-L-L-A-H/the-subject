@@ -82,7 +82,9 @@ export const authorizeMcpRequest = Effect.fn("CapabilityGate.authorize")(functio
   if (request.tool !== undefined) {
     const tools = policy.toolAllowlist?.[request.subject] ?? [];
     if (!tools.includes(request.tool)) {
-      yield* Effect.fail(new SandboxViolation({ tool: request.tool, reason: "tool not allowlisted" }));
+      yield* Effect.fail(
+        new SandboxViolation({ tool: request.tool, reason: "tool not allowlisted" }),
+      );
     }
   }
   if (request.args && isSandboxProxy(request.args)) {
@@ -100,7 +102,6 @@ export const filterAllowedTools = (
 ): ReadonlyArray<string> => {
   const allowedTools = policy.toolAllowlist?.[subject] ?? [];
   return tools.filter(
-    (tool) =>
-      allowedTools.includes(tool) && isMcpCapabilityAllowed(policy, subject, "tools.call"),
+    (tool) => allowedTools.includes(tool) && isMcpCapabilityAllowed(policy, subject, "tools.call"),
   );
 };

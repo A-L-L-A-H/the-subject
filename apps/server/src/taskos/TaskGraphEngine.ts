@@ -1,17 +1,10 @@
-/**
- * Task T02 - TaskGraphEngine: Effect-native port of the MIT mw-taskos DAG and
- * disjoint-prover. Builds a deterministic work DAG from task records and
- * selects a maximal frontier of tasks whose owner files are pairwise disjoint.
- *
- * No raw node:fs/node:crypto; all identifiers use the `thesubject/taskos/...`
- * namespace and all timestamps are derived from `DateTime`.
- */
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import { deterministicKey } from "./TaskBrainStore.ts";
 
 export const dagNodeKey = (taskId: string): string => deterministicKey("dag", "node", taskId);
-export const dagEdgeKey = (from: string, to: string): string => deterministicKey("dag", "edge", from, to);
+export const dagEdgeKey = (from: string, to: string): string =>
+  deterministicKey("dag", "edge", from, to);
 
 export interface WorkTask {
   readonly taskId: string;
@@ -44,7 +37,11 @@ export interface WorkGraphDag {
 
 /** Normalize a path for disjointness comparison (forward slashes, no leading ./). */
 export const normalizeOwnerPath = (path: string): string =>
-  path.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/{2,}/g, "/").replace(/\/$/, "");
+  path
+    .replace(/\\/g, "/")
+    .replace(/^\.\//, "")
+    .replace(/\/{2,}/g, "/")
+    .replace(/\/$/, "");
 
 /**
  * A path is covered by a directory owner `d` when `p === d` or `p.startsWith(d + "/")`.
@@ -66,14 +63,17 @@ export const tasksConflict = (a: WorkTask, b: WorkTask): boolean => {
  * duplicate and self dependencies are ignored. All arrays are sorted.
  */
 export const buildWorkGraphDag = (tasks: ReadonlyArray<WorkTask>): WorkGraphDag => {
-  const mutableNodes = new Map<string, {
-    key: string;
-    taskId: string;
-    waveId: string | undefined;
-    ownerFiles: Array<string>;
-    parents: Array<string>;
-    children: Array<string>;
-  }>();
+  const mutableNodes = new Map<
+    string,
+    {
+      key: string;
+      taskId: string;
+      waveId: string | undefined;
+      ownerFiles: Array<string>;
+      parents: Array<string>;
+      children: Array<string>;
+    }
+  >();
   const byTaskId = new Map<string, string>();
   for (const task of tasks) {
     const key = dagNodeKey(task.taskId);
@@ -125,8 +125,12 @@ export const buildWorkGraphDag = (tasks: ReadonlyArray<WorkTask>): WorkGraphDag 
     .sort();
   return {
     nodes,
-    roots: Object.keys(nodes).filter((key) => nodes[key]!.parents.length === 0).sort(),
-    leaves: Object.keys(nodes).filter((key) => nodes[key]!.children.length === 0).sort(),
+    roots: Object.keys(nodes)
+      .filter((key) => nodes[key]!.parents.length === 0)
+      .sort(),
+    leaves: Object.keys(nodes)
+      .filter((key) => nodes[key]!.children.length === 0)
+      .sort(),
     topologicalOrder,
     cycleTaskIds,
   };
@@ -153,21 +157,30 @@ export const selectDisjointFrontier = (
   const selected: Array<string> = [];
   const skipped: Array<string> = [];
   const conflicts: Record<string, ReadonlyArray<string>> = {};
-  const done = new Set<string>();
-  const remaining = new Set(Object.keys(dag.nodes).filter((key) => !excluded.has(dag.nodes[key]!.taskId)));
-  const ordered = [...remaining].sort((a, b) => {
+  // remaining = nodes not excluded
+  const remaining = new Set(
+    Object.keys(dag.nodes).filter((key) => !excluded.has(dag.nodes[key]!.taskId)),
+  );
+  // A task is ready if ALL its parents are NOT in remaining (i.e., already completed/excluded).
+  // Compute readiness ONCE based on initial state, not dynamically during selection.
+  const readyKeys = new Set<string>();
+  for (const key of remaining) {
+    const node = dag.nodes[key]!;
+    if (node.parents.every((parent) => !remaining.has(parent))) {
+      readyKeys.add(key);
+    }
+  }
+  // Sort ready tasks by deterministic key first, then priority-desc as tiebreaker
+  const ordered = [...readyKeys].sort((a, b) => {
+    const keyCompare = a.localeCompare(b);
+    if (keyCompare !== 0) return keyCompare;
     const ta = taskById.get(dag.nodes[a]!.taskId);
     const tb = taskById.get(dag.nodes[b]!.taskId);
-    const priority = (tb?.priority ?? 0) - (ta?.priority ?? 0);
-    return priority !== 0 ? priority : a.localeCompare(b);
+    return (tb?.priority ?? 0) - (ta?.priority ?? 0);
   });
   for (const key of ordered) {
+    if (!remaining.has(key)) continue;
     const node = dag.nodes[key]!;
-    const parentsReady = node.parents.every((parent) => done.has(parent) || !remaining.has(parent));
-    if (!parentsReady) {
-      skipped.push(node.taskId);
-      continue;
-    }
     const task = taskById.get(node.taskId);
     if (task === undefined) {
       skipped.push(node.taskId);
@@ -186,8 +199,13 @@ export const selectDisjointFrontier = (
       continue;
     }
     selected.push(key);
-    done.add(key);
     remaining.delete(key);
+  }
+  // Add non-ready tasks to skipped
+  for (const key of remaining) {
+    if (!readyKeys.has(key)) {
+      skipped.push(dag.nodes[key]!.taskId);
+    }
   }
   return {
     frontier: selected.map((key) => dag.nodes[key]!.taskId).sort(),

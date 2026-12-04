@@ -29,10 +29,18 @@ export const commitmentKey = (wave: string, kind: string, salt: string): string 
   deterministicKey("commitment", wave, kind, salt);
 
 export type EpisodeKind =
-  | "task_claim" | "task_start" | "task_complete" | "task_fail"
-  | "lease_acquire" | "lease_renew" | "lease_release"
-  | "proof_step" | "proof_complete"
-  | "observation" | "decision" | "error";
+  | "task_claim"
+  | "task_start"
+  | "task_complete"
+  | "task_fail"
+  | "lease_acquire"
+  | "lease_renew"
+  | "lease_release"
+  | "proof_step"
+  | "proof_complete"
+  | "observation"
+  | "decision"
+  | "error";
 
 export interface Episode {
   readonly episodeId: string;
@@ -95,11 +103,7 @@ export interface MerkleCommitment {
   readonly committedAt: string;
 }
 
-// ---------------------------------------------------------------------------
-// Errors and service tag
-// ---------------------------------------------------------------------------
-
-export class TaskBrainStoreError extends globalThis.Error {
+export class TaskBrainStoreError extends Error {
   readonly _tag = "TaskBrainStoreError" as const;
   constructor(message: string) {
     super(message);
@@ -111,7 +115,11 @@ export interface TaskBrainStoreService {
   /** Hybrid FTS5 lexical recall fused with recency and importance. */
   readonly recall: (
     query: string,
-    options?: { readonly waveId?: string | undefined; readonly limit?: number | undefined; readonly importance?: number | undefined },
+    options?: {
+      readonly waveId?: string | undefined;
+      readonly limit?: number | undefined;
+      readonly importance?: number | undefined;
+    },
   ) => Effect.Effect<ReadonlyArray<RecallHit>, TaskBrainStoreError>;
 
   /** Record an episodic memory (FTS5 index maintained by migration triggers). */
@@ -125,13 +133,19 @@ export interface TaskBrainStoreService {
   /** Two-hop KG traversal from a node id, following edges in both directions. */
   readonly kgTwoHop: (
     nodeId: string,
-    options?: { readonly edgeTypes?: ReadonlyArray<string> | undefined; readonly maxHops?: 1 | 2 | undefined },
+    options?: {
+      readonly edgeTypes?: ReadonlyArray<string> | undefined;
+      readonly maxHops?: 1 | 2 | undefined;
+    },
   ) => Effect.Effect<TwoHopResult, TaskBrainStoreError>;
 
   /** Blast radius over KG edges up to `maxDepth` hops. */
   readonly kgBlastRadius: (
     rootIds: ReadonlyArray<string>,
-    options?: { readonly maxDepth?: number | undefined; readonly edgeTypes?: ReadonlyArray<string> | undefined },
+    options?: {
+      readonly maxDepth?: number | undefined;
+      readonly edgeTypes?: ReadonlyArray<string> | undefined;
+    },
   ) => Effect.Effect<BlastRadiusResult, TaskBrainStoreError>;
 
   /** Consolidate episodes older than `cutoff` into a deterministic Merkle commitment. */
@@ -148,19 +162,48 @@ export interface TaskBrainStoreService {
   ) => Effect.Effect<MerkleCommitment, TaskBrainStoreError>;
 }
 
-export class TaskBrainStore extends Context.Service<TaskBrainStore, TaskBrainStoreService>() {}
+export class TaskBrainStore extends Context.Service<TaskBrainStore, TaskBrainStoreService>()(
+  "thesubject/taskos/TaskBrainStore",
+) {}
 
-// ---------------------------------------------------------------------------
-// Pure helpers (exported for unit tests)
-// ---------------------------------------------------------------------------
+/** Pure helpers (exported for unit tests) */
 
 /** Escape FTS5 query input so paths/punctuation can never produce syntax errors. */
 export const sanitizeFtsQuery = (query: string): string => {
-  const tokens = query
-    .replace(/["'*(){}[\]^~:+\-\\]/g, " ")
-    .split(/\s+/)
-    .filter((token) => token.length > 0);
-  return tokens.map((token) => `"${token}"`).join(" AND ");
+  // Parse preserving quoted phrases as single tokens
+  const tokens: string[] = [];
+  let current = "";
+  let inQuote = false;
+  let quoteChar = "";
+
+  for (let i = 0; i < query.length; i++) {
+    const char = query[i];
+    if ((char === '"' || char === "'") && (i === 0 || query[i - 1] !== "\\")) {
+      if (!inQuote) {
+        inQuote = true;
+        quoteChar = char;
+      } else if (char === quoteChar) {
+        inQuote = false;
+        quoteChar = "";
+      } else {
+        current += char;
+      }
+    } else if (/\s/.test(char) && !inQuote) {
+      if (current.length > 0) {
+        tokens.push(current);
+        current = "";
+      }
+    } else {
+      current += char;
+    }
+  }
+  if (current.length > 0) tokens.push(current);
+
+  // Remove FTS5 special chars from each token, then quote
+  const sanitized = tokens
+    .map((token) => token.replace(/["'*(){}[\]^~:+\-\\]/g, " "))
+    .filter((token) => token.trim().length > 0);
+  return sanitized.map((token) => `"${token}"`).join(" AND ");
 };
 
 /** Recency half-life decay combined with an explicit importance signal. */
@@ -201,17 +244,11 @@ const readNode = (row: Row): KgNodeRecord => ({
   updatedAt: str(row.updated_at),
 });
 
-const readEdge = (row: Row): KgEdgeRecord => ({
-  edgeId: str(row.edge_id),
-  waveId: str(row.wave_id),
-  sourceNodeId: str(row.source_node_id),
-  targetNodeId: str(row.target_node_id),
-  type: str(row.type),
-  weight: num(row.weight),
-});
-
 const readEpisode = (row: Row): Episode => {
-  const vector = safeJson(row.vector_json === null || row.vector_json === undefined ? null : str(row.vector_json), []);
+  const vector = safeJson(
+    row.vector_json === null || row.vector_json === undefined ? null : str(row.vector_json),
+    [],
+  );
   return {
     episodeId: str(row.episode_id),
     waveId: str(row.wave_id),
@@ -223,36 +260,45 @@ const readEpisode = (row: Row): Episode => {
     payload: safeJson(str(row.payload_json), {}),
     vector: Array.isArray(vector) ? (vector as ReadonlyArray<number>) : undefined,
     timestamp: str(row.timestamp),
-    tags: (safeJson(str(row.tags_json), []) as unknown[]).filter((tag): tag is string => typeof tag === "string"),
+    tags: (safeJson(str(row.tags_json), []) as unknown[]).filter(
+      (tag): tag is string => typeof tag === "string",
+    ),
     metadata: (safeJson(str(row.metadata_json), {}) ?? {}) as Record<string, unknown>,
   };
 };
 
-// ---------------------------------------------------------------------------
-// Merkle commitment helpers
-// ---------------------------------------------------------------------------
+/** Merkle commitment helpers */
 
 const hashHex = (digest: Digest.Digest, parts: ReadonlyArray<string>): Effect.Effect<string> =>
   digest.digestHex(Digest.sha256, new TextEncoder().encode(parts.join("\u0000")));
 
 /** Deterministic Merkle root over lexicographically-sorted leaf strings. */
-export const merkleRoot = (digest: Digest.Digest, leaves: ReadonlyArray<string>): Effect.Effect<string> => {
+export const merkleRoot = (
+  digest: Digest.Digest,
+  leaves: ReadonlyArray<string>,
+): Effect.Effect<string> => {
   if (leaves.length === 0) return hashHex(digest, [KEY_PREFIX, "merkle", "empty"]);
   const sorted: Array<string> = [...leaves].sort();
   const next = (level: ReadonlyArray<string>): Effect.Effect<string> => {
     if (level.length === 1) return Effect.succeed(level[0]!);
     const pairs: Array<ReadonlyArray<string>> = [];
     for (let index = 0; index < level.length; index += 2) {
-      pairs.push(index + 1 < level.length ? [level[index]!, level[index + 1]!] : [level[index]!, level[index]!]);
+      pairs.push(
+        index + 1 < level.length
+          ? [level[index]!, level[index + 1]!]
+          : [level[index]!, level[index]!],
+      );
     }
-    return Effect.flatMap(Effect.forEach(pairs, (pair) => hashHex(digest, [...pair])), next);
+    return Effect.flatMap(
+      Effect.forEach(pairs, (pair) => hashHex(digest, [...pair])),
+      next,
+    );
   };
-  return Effect.flatMap(Effect.forEach(sorted, (leaf) => hashHex(digest, [leaf])), next);
+  return Effect.flatMap(
+    Effect.forEach(sorted, (leaf) => hashHex(digest, [leaf])),
+    next,
+  );
 };
-
-// ---------------------------------------------------------------------------
-// Service implementation
-// ---------------------------------------------------------------------------
 
 const queryRows = (
   sqlText: string,
@@ -273,7 +319,10 @@ const make = Effect.gen(function* () {
     salt: string,
   ): Effect.Effect<MerkleCommitment> =>
     Effect.map(
-      merkleRoot(digest, leaves.map((leaf) => `${salt}\u0000${leaf}`)),
+      merkleRoot(
+        digest,
+        leaves.map((leaf) => `${salt}\u0000${leaf}`),
+      ),
       (root) => ({
         commitmentId: commitmentKey(waveId, kind, root.slice(0, 16)),
         waveId,
@@ -309,12 +358,13 @@ const make = Effect.gen(function* () {
       .slice(0, limit);
   });
 
-  const recordEpisode: TaskBrainStoreService["recordEpisode"] = Effect.fn("TaskBrainStore.recordEpisode")(
-    function* (input) {
-      const timestamp = input.timestamp ?? DateTime.formatIso(yield* DateTime.now);
-      const episodeId = input.episodeId ?? episodeKey(input.sessionId, `${timestamp}:${input.kind}`);
-      const episode: Episode = { ...input, episodeId, timestamp };
-      yield* sql`INSERT INTO taskos_episodes
+  const recordEpisode: TaskBrainStoreService["recordEpisode"] = Effect.fn(
+    "TaskBrainStore.recordEpisode",
+  )(function* (input) {
+    const timestamp = input.timestamp ?? DateTime.formatIso(yield* DateTime.now);
+    const episodeId = input.episodeId ?? episodeKey(input.sessionId, `${timestamp}:${input.kind}`);
+    const episode: Episode = { ...input, episodeId, timestamp };
+    yield* sql`INSERT INTO taskos_episodes
         (episode_id, wave_id, task_id, agent_id, agent_runtime, session_id, kind,
          payload_json, vector_json, timestamp, tags_json, metadata_json)
         VALUES (${episode.episodeId}, ${episode.waveId}, ${episode.taskId ?? null},
@@ -324,9 +374,8 @@ const make = Effect.gen(function* () {
         ON CONFLICT(episode_id) DO UPDATE SET
           payload_json = excluded.payload_json, tags_json = excluded.tags_json,
           metadata_json = excluded.metadata_json`;
-      return episode;
-    },
-  );
+    return episode;
+  });
 
   const neighborQuery = (types: ReadonlyArray<string>) =>
     `SELECT DISTINCT n.*, e.edge_id AS _via FROM taskos_kg_edges e
@@ -336,78 +385,89 @@ const make = Effect.gen(function* () {
        AND n.node_id <> ?
      ORDER BY n.node_id`;
 
-  const kgTwoHop: TaskBrainStoreService["kgTwoHop"] = Effect.fn("TaskBrainStore.kgTwoHop")(function* (
-    nodeId,
-    options = {},
-  ) {
-    const maxHops = options.maxHops ?? 2;
-    const types = options.edgeTypes ?? [];
-    const originRows = yield* queryRows(`SELECT * FROM taskos_kg_nodes WHERE node_id = ?`, [nodeId]);
-    if (originRows.length === 0) {
-      return yield* Effect.fail(new TaskBrainStoreError(`KG node not found: ${nodeId}`));
-    }
-    const origin = readNode(originRows[0]!);
-    const oneHopRows = yield* queryRows(neighborQuery(types), [nodeId, nodeId, nodeId, ...types, nodeId]);
-    const oneHop = oneHopRows.map(readNode);
-    if (maxHops < 2) return { origin, oneHop, twoHop: [] } as TwoHopResult;
-    const seen = new Set<string>([nodeId, ...oneHop.map((node) => node.nodeId)]);
-    const twoHop: Array<{ node: KgNodeRecord; via: string }> = [];
-    for (const hop of oneHopRows) {
-      const hopId = str(hop.node_id);
-      const rows = yield* queryRows(neighborQuery(types), [hopId, hopId, hopId, ...types, hopId]);
-      for (const row of rows) {
-        const id = str(row.node_id);
-        if (seen.has(id)) continue;
-        seen.add(id);
-        twoHop.push({ node: readNode(row), via: str(hop._via ?? hop.edge_id) });
-      }
-    }
-    return { origin, oneHop, twoHop } as TwoHopResult;
-  });
-
-  const kgBlastRadius: TaskBrainStoreService["kgBlastRadius"] = Effect.fn("TaskBrainStore.kgBlastRadius")(
-    function* (rootIds, options = {}) {
-      const maxDepth = Math.max(0, Math.min(10, options.maxDepth ?? 3));
+  const kgTwoHop: TaskBrainStoreService["kgTwoHop"] = Effect.fn("TaskBrainStore.kgTwoHop")(
+    function* (nodeId, options = {}) {
+      const maxHops = options.maxHops ?? 2;
       const types = options.edgeTypes ?? [];
-      const depths: Record<string, number> = {};
-      const edgeIds = new Set<string>();
-      let frontier = [...new Set(rootIds)];
-      for (const id of frontier) depths[id] = 0;
-      for (let depth = 1; depth <= maxDepth; depth += 1) {
-        const next: string[] = [];
-        for (const nodeId of frontier) {
-          const rows = yield* queryRows(
-            `SELECT e.edge_id, e.source_node_id, e.target_node_id FROM taskos_kg_edges e
-             WHERE (e.source_node_id = ? OR e.target_node_id = ?)
-               AND (${types.length === 0 ? "1=1" : `e.type IN (${types.map(() => "?").join(",")})`})`,
-            [nodeId, nodeId, ...types],
-          );
-          for (const row of rows) {
-            edgeIds.add(str(row.edge_id));
-            const neighbor = str(row.source_node_id) === nodeId ? str(row.target_node_id) : str(row.source_node_id);
-            if (depths[neighbor] === undefined) {
-              depths[neighbor] = depth;
-              next.push(neighbor);
-            }
-          }
-        }
-        frontier = next;
-        if (frontier.length === 0) break;
+      const originRows = yield* queryRows(`SELECT * FROM taskos_kg_nodes WHERE node_id = ?`, [
+        nodeId,
+      ]);
+      if (originRows.length === 0) {
+        return yield* Effect.fail(new TaskBrainStoreError(`KG node not found: ${nodeId}`));
       }
-      return {
-        rootIds: [...new Set(rootIds)],
-        affectedIds: Object.keys(depths).filter((id) => depths[id]! > 0).sort(),
-        depths,
-        edgeIds: [...edgeIds].sort(),
-      };
+      const origin = readNode(originRows[0]!);
+      const oneHopRows = yield* queryRows(neighborQuery(types), [
+        nodeId,
+        nodeId,
+        nodeId,
+        ...types,
+        nodeId,
+      ]);
+      const oneHop = oneHopRows.map(readNode);
+      if (maxHops < 2) return { origin, oneHop, twoHop: [] } as TwoHopResult;
+      const seen = new Set<string>([nodeId, ...oneHop.map((node) => node.nodeId)]);
+      const twoHop: Array<{ node: KgNodeRecord; via: string }> = [];
+      for (const hop of oneHopRows) {
+        const hopId = str(hop.node_id);
+        const rows = yield* queryRows(neighborQuery(types), [hopId, hopId, hopId, ...types, hopId]);
+        for (const row of rows) {
+          const id = str(row.node_id);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          twoHop.push({ node: readNode(row), via: str(hop._via ?? hop.edge_id) });
+        }
+      }
+      return { origin, oneHop, twoHop } as TwoHopResult;
     },
   );
+
+  const kgBlastRadius: TaskBrainStoreService["kgBlastRadius"] = Effect.fn(
+    "TaskBrainStore.kgBlastRadius",
+  )(function* (rootIds, options = {}) {
+    const maxDepth = Math.max(0, Math.min(10, options.maxDepth ?? 3));
+    const types = options.edgeTypes ?? [];
+    const depths: Record<string, number> = {};
+    const edgeIds = new Set<string>();
+    let frontier = [...new Set(rootIds)];
+    for (const id of frontier) depths[id] = 0;
+    for (let depth = 1; depth <= maxDepth; depth += 1) {
+      const next: string[] = [];
+      for (const nodeId of frontier) {
+        const rows = yield* queryRows(
+          `SELECT e.edge_id, e.source_node_id, e.target_node_id FROM taskos_kg_edges e
+             WHERE (e.source_node_id = ? OR e.target_node_id = ?)
+               AND (${types.length === 0 ? "1=1" : `e.type IN (${types.map(() => "?").join(",")})`})`,
+          [nodeId, nodeId, ...types],
+        );
+        for (const row of rows) {
+          edgeIds.add(str(row.edge_id));
+          const neighbor =
+            str(row.source_node_id) === nodeId ? str(row.target_node_id) : str(row.source_node_id);
+          if (depths[neighbor] === undefined) {
+            depths[neighbor] = depth;
+            next.push(neighbor);
+          }
+        }
+      }
+      frontier = next;
+      if (frontier.length === 0) break;
+    }
+    return {
+      rootIds: [...new Set(rootIds)],
+      affectedIds: Object.keys(depths)
+        .filter((id) => depths[id]! > 0)
+        .sort(),
+      depths,
+      edgeIds: [...edgeIds].sort(),
+    };
+  });
 
   const consolidate: TaskBrainStoreService["consolidate"] = Effect.fn("TaskBrainStore.consolidate")(
     function* (waveId, options = {}) {
       const cutoff = options.cutoff ?? nowIso;
       const salt = options.salt ?? KEY_PREFIX;
-      const rows = yield* sql`SELECT * FROM taskos_episodes WHERE wave_id = ${waveId} AND timestamp < ${cutoff} ORDER BY episode_id`;
+      const rows =
+        yield* sql`SELECT * FROM taskos_episodes WHERE wave_id = ${waveId} AND timestamp < ${cutoff} ORDER BY episode_id`;
       return yield* commitFor(
         waveId,
         "consolidation",
@@ -419,12 +479,18 @@ const make = Effect.gen(function* () {
 
   const commitTable: TaskBrainStoreService["commitTable"] = Effect.fn("TaskBrainStore.commitTable")(
     function* (waveId, table, options = {}) {
-      const allowed: ReadonlyArray<string> = ["taskos_episodes", "taskos_kg_nodes", "taskos_kg_edges", "taskos_proofs"];
+      const allowed: ReadonlyArray<string> = [
+        "taskos_episodes",
+        "taskos_kg_nodes",
+        "taskos_kg_edges",
+        "taskos_proofs",
+      ];
       if (!allowed.includes(table)) {
         return yield* Effect.fail(new TaskBrainStoreError(`unsupported table: ${table}`));
       }
       const salt = options.salt ?? KEY_PREFIX;
-      const rows = yield* sql`SELECT * FROM ${SqlClient.raw(table)} WHERE wave_id = ${waveId} ORDER BY 1`;
+      const rows =
+        yield* sql`SELECT * FROM ${SqlClient.raw(table)} WHERE wave_id = ${waveId} ORDER BY 1`;
       return yield* commitFor(
         waveId,
         table,
@@ -434,8 +500,18 @@ const make = Effect.gen(function* () {
     },
   );
 
-  return { recall, recordEpisode, kgTwoHop, kgBlastRadius, consolidate, commitTable } satisfies TaskBrainStoreService;
+  return {
+    recall,
+    recordEpisode,
+    kgTwoHop,
+    kgBlastRadius,
+    consolidate,
+    commitTable,
+  } satisfies TaskBrainStoreService;
 });
 
-export const layer: Layer.Layer<TaskBrainStore, never, SqlClient.SqlClient | Digest.Digest | DateTime.CurrentTime> =
-  Layer.effect(TaskBrainStore, make);
+export const layer: Layer.Layer<
+  TaskBrainStore,
+  never,
+  SqlClient.SqlClient | Digest.Digest | DateTime.CurrentTime
+> = Layer.effect(TaskBrainStore, make);

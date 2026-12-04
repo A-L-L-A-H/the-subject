@@ -1,7 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as DateTime from "effect/DateTime";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
 import {
   commitmentKey,
   deterministicKey,
@@ -21,13 +24,19 @@ describe("TaskBrainStore deterministic keys", () => {
     assert.equal(episodeKey("session 1", "2"), "thesubject/taskos/episode/session%201/2");
     assert.equal(kgNodeKey("W1", "task", "T02"), "thesubject/taskos/kg/node/W1/task/T02");
     assert.equal(kgEdgeKey("a", "depends_on", "b"), "thesubject/taskos/kg/edge/a/depends_on/b");
-    assert.equal(commitmentKey("W1", "consolidation", "abcd"), "thesubject/taskos/commitment/W1/consolidation/abcd");
+    assert.equal(
+      commitmentKey("W1", "consolidation", "abcd"),
+      "thesubject/taskos/commitment/W1/consolidation/abcd",
+    );
   });
 });
 
 describe("hybrid recall helpers", () => {
   it("sanitizes FTS5 operators from paths and punctuation", () => {
-    assert.equal(sanitizeFtsQuery('apps/server/src/a.ts OR "drop table"'), '"apps/server/src/a.ts" AND "OR" AND "drop table"');
+    assert.equal(
+      sanitizeFtsQuery('apps/server/src/a.ts OR "drop table"'),
+      '"apps/server/src/a.ts" AND "OR" AND "drop table"',
+    );
     assert.equal(sanitizeFtsQuery("***"), "");
   });
 
@@ -51,7 +60,7 @@ describe("Merkle commitments", () => {
       assert.match(a, /^[0-9a-f]{64}$/);
       const empty = yield* merkleRoot(digest, []);
       assert.equal(empty.length, 64);
-    }),
+    }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
   );
 });
 

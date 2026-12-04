@@ -148,8 +148,14 @@ import { WorkflowRunRouteScreen } from "./features/workflows/WorkflowRunRouteScr
 import { WorkflowStepSheet } from "./features/workflows/WorkflowStepSheet";
 import { SettingsAboutRouteScreen } from "./features/settings/SettingsAboutRouteScreen";
 import { SwarmDashboard } from "./screens/SwarmDashboard";
+import { SwarmRouteScreen } from "./features/swarm/SwarmRouteScreen";
+import { TriageScreen } from "./features/triage/TriageScreen";
+import { ObservabilityScreen } from "./features/observability/ObservabilityScreen";
 import { SettingsNotificationsRouteScreen } from "./features/settings/SettingsNotificationsRouteScreen";
-import { SettingsRouteScreen } from "./features/settings/SettingsRouteScreen";
+import {
+  SettingsMcpSettingsScreen,
+  SettingsRouteScreen,
+} from "./features/settings/SettingsRouteScreen";
 import { SettingsLabsRouteScreen } from "./features/settings/ThreadSettingsSections";
 import { SettingsEnvironmentFilterProvider } from "./features/settings/settings-environment-filter";
 import { openSettings, settingsOpenIn } from "./features/settings/settings-navigation";
@@ -192,7 +198,9 @@ const ROUTE_TITLES: Readonly<Record<string, string>> = {
   SettingsThreads: msg("Threads"),
   SettingsAbout: msg("About"),
   SettingsEnvironmentNew: msg("Add Environment"),
-  SettingsArchive: msg("Archive", { $context: "noun, settings page of archived threads" }),
+  SettingsArchive: msg("Archive", {
+    $context: "noun, settings page of archived threads",
+  }),
   SettingsNavigation: msg("Navigation tabs"),
   SettingsThreadRows: msg("Thread rows"),
   SettingsAppearance: msg("Appearance"),
@@ -221,12 +229,20 @@ const ROUTE_TITLES: Readonly<Record<string, string>> = {
   NewTaskRepositories: msg("Repositories"),
   AddProject: msg("Add project"),
   ThreadFiles: msg("Files"),
-  WorkflowRun: msg("Run", { $context: "noun, page title for one workflow run" }),
+  WorkflowRun: msg("Run", {
+    $context: "noun, page title for one workflow run",
+  }),
   SettingsLegal: msg("Legal"),
-  ConnectOnboarding: msg("Set up {product}", { product: "The Subject Connect" }),
+  ConnectOnboarding: msg("Set up {product}", {
+    product: "The Subject Connect",
+  }),
   Connections: msg("Environments"),
   ConnectionsNew: msg("Add Environment"),
   SwarmDashboard: msg("Swarm Dashboard"),
+  Swarm: msg("Swarm"),
+  Triage: msg("Triage"),
+  Observability: msg("Observability"),
+  SettingsMcpSettings: msg("MCP"),
 };
 
 // Thread settings keep the Duo's vertical bar so cancel, search, filter and confirm sit in the
@@ -240,7 +256,11 @@ const THREAD_SETTINGS_ROUTE = sheetRoute({
 
 // Search sheets push on Android like the branch picker; a formSheet there leaves the list's
 // header peeking above it once the keyboard opens.
-const SEARCH_SHEET_ROUTE = sheetRoute({ detent: 0.75, android: "card", itemStyle: "editor" });
+const SEARCH_SHEET_ROUTE = sheetRoute({
+  detent: 0.75,
+  android: "card",
+  itemStyle: "editor",
+});
 
 const SETTINGS_SCREENS = {
   Settings: createNativeStackScreen({
@@ -632,7 +652,11 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     PullRequestReviewers: createNativeStackScreen({
       screen: PullRequestReviewersScreen,
-      options: sheetRoute({ detent: 0.75, itemStyle: "editor", duoMinimize: "never" }),
+      options: sheetRoute({
+        detent: 0.75,
+        itemStyle: "editor",
+        duoMinimize: "never",
+      }),
     }),
     PullRequestLabels: createNativeStackScreen({
       screen: PullRequestLabelsScreen,
@@ -681,7 +705,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     Thread: createNativeStackScreen({
       screen: ThreadRouteScreen,
-      linking: { path: "threads/:environmentId?/:threadId?", alias: ["new/draft"] },
+      linking: {
+        path: "threads/:environmentId?/:threadId?",
+        alias: ["new/draft"],
+      },
       options: pageRoute({ duoMinimize: "onScrollUp" }),
     }),
     NewTaskProject: createNativeStackScreen({
@@ -757,7 +784,11 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     ThreadInspectorFullscreen: createNativeStackScreen({
       screen: FullscreenThreadRouteScreen,
-      options: modalRoute({ header: "glass", itemStyle: "editor", duoMinimize: "onScrollUp" }),
+      options: modalRoute({
+        header: "glass",
+        itemStyle: "editor",
+        duoMinimize: "onScrollUp",
+      }),
     }),
     ThreadDevicePreview: createNativeStackScreen({
       screen: DevicePreviewRouteScreen,
@@ -836,7 +867,11 @@ const RootStackConfig = createWorkspaceStackNavigator({
     // Maximized from the inspector, like ThreadInspectorFullscreen.
     LinkedThreadFullscreen: createNativeStackScreen({
       screen: LinkedThreadSheet,
-      options: modalRoute({ header: "glass", itemStyle: "editor", duoMinimize: "onScrollUp" }),
+      options: modalRoute({
+        header: "glass",
+        itemStyle: "editor",
+        duoMinimize: "onScrollUp",
+      }),
     }),
     ThreadGuestShare: createNativeStackScreen({
       screen: ThreadGuestShareSheet,
@@ -901,6 +936,26 @@ const RootStackConfig = createWorkspaceStackNavigator({
       linking: "swarm",
       options: pageRoute({ duoMinimize: "never" }),
     }),
+    Swarm: createNativeStackScreen({
+      screen: SwarmRouteScreen,
+      linking: "swarm/dashboard",
+      options: pageRoute({ duoMinimize: "never" }),
+    }),
+    Triage: createNativeStackScreen({
+      screen: TriageScreen,
+      linking: "triage",
+      options: pageRoute({ duoMinimize: "never" }),
+    }),
+    Observability: createNativeStackScreen({
+      screen: ObservabilityScreen,
+      linking: "observability",
+      options: pageRoute({ duoMinimize: "never" }),
+    }),
+    SettingsMcpSettings: createNativeStackScreen({
+      screen: SettingsMcpSettingsScreen,
+      linking: "settings/mcp",
+      options: pageRoute({ duoMinimize: "never" }),
+    }),
     NotFound: createNativeStackScreen({
       screen: NotFoundScreen,
       linking: "*",
@@ -910,7 +965,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
 
 function GuardedScreenLayout(props: {
   readonly children: ReactNode;
-  readonly route: { readonly name: string; readonly params?: object | undefined };
+  readonly route: {
+    readonly name: string;
+    readonly params?: object | undefined;
+  };
 }) {
   return (
     <RenderErrorBoundary
@@ -953,7 +1011,11 @@ registerPresentedRoutes(
 export const RootStack = RootStackConfig.with(function AdaptiveRootStack({ Navigator }) {
   const { width, height } = useWindowDimensions();
   const nativeMetrics = useNativeLayoutMetrics();
-  const usesSplitView = deriveLayout({ width, height, nativeMetrics }).usesSplitView;
+  const usesSplitView = deriveLayout({
+    width,
+    height,
+    nativeMetrics,
+  }).usesSplitView;
   const resolve = useMessages();
 
   /* oxlint-disable react/no-unstable-nested-components -- React Navigation invokes screenLayout as a render callback. */
@@ -997,4 +1059,58 @@ const navigationPathConfig = {
 
 declare module "@react-navigation/native" {
   interface RootNavigator extends RootStackType {}
+}
+
+declare module "@react-navigation/native" {
+  interface RootParamList {
+    Settings: undefined;
+    SettingsEnvironments: undefined;
+    SettingsEnvironmentDetail: { environmentId: string };
+    SettingsGovernance: { environmentId: string };
+    SettingsEnvironmentNewThreads: undefined;
+    SettingsEnvironmentSourceControl: { environmentId: string };
+    SettingsSourceControlProvider: { provider: string; environmentId: string };
+    SettingsIssueTracker: { provider: string; environmentId: string };
+    SettingsEnvironmentAgentBehavior: { environmentId: string };
+    SettingsWorktrees: { environmentId: string };
+    SettingsLabs: undefined;
+    SettingsProviderAccounts: undefined;
+    SettingsLlmRouter: undefined;
+    SettingsEnvironmentMaintenance: { environmentId: string };
+    SettingsNotifications: undefined;
+    SettingsThreads: undefined;
+    SettingsAbout: undefined;
+    SettingsEnvironmentNew: undefined;
+    SettingsArchive: undefined;
+    SettingsNavigation: undefined;
+    SettingsThreadRows: undefined;
+    SettingsAppearance: undefined;
+    SettingsProjectGrouping: undefined;
+    SettingsOrganization: undefined;
+    SettingsLanguage: undefined;
+    SettingsProjectOverview: undefined;
+    SettingsKeyboard: undefined;
+    SettingsVoice: undefined;
+    SettingsVoiceModels: undefined;
+    SettingsFollowUp: undefined;
+    SettingsScheduledTasks: undefined;
+    SettingsScheduledTaskNew: undefined;
+    SettingsScheduledTaskEdit: { taskId: string };
+    SettingsScheduledTaskBranch: { taskId: string };
+    SettingsScheduledTaskThread: { taskId: string };
+    SettingsScheduledTaskModel: { taskId: string };
+    SettingsClientStorage: undefined;
+    SettingsDiagnostics: undefined;
+    SettingsUsageAccount: { accountId: string };
+    SettingsOpenSourceLicenses: undefined;
+    SettingsOpenSourceLicense: { entryKey: string };
+    SettingsUsage: undefined;
+    SettingsAuth: undefined;
+    SettingsWaitlist: undefined;
+    SettingsMcpSettings: undefined;
+    SwarmDashboard: undefined;
+    Swarm: undefined;
+    Triage: undefined;
+    Observability: undefined;
+  }
 }

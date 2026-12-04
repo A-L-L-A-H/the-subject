@@ -9,4 +9,3 @@
 ### Wave W0 — Wave 0
 
 ## Execution Progress Ledger
-

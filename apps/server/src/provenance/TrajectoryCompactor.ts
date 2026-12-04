@@ -6,7 +6,13 @@ import * as Schema from "effect/Schema";
 
 const DateTimeSchema = Schema.DateTimeUtc;
 
-export const TrajectoryKind = Schema.Literal("thought", "tool_call", "observation", "result", "checkpoint");
+export const TrajectoryKind = Schema.Literal(
+  "thought",
+  "tool_call",
+  "observation",
+  "result",
+  "checkpoint",
+);
 export type TrajectoryKind = Schema.Schema.Type<typeof TrajectoryKind>;
 
 export const TrajectoryEntry = Schema.Struct({
@@ -49,19 +55,26 @@ const importance = (entry: TrajectoryEntry): number => {
 };
 
 /** Keeps checkpoints, results and recent steps; summarizes the pruned middle into one checkpoint. */
-export const compactTrajectory = Effect.fn("TrajectoryCompactor.compact")((entries: ReadonlyArray<TrajectoryEntry>, options: { readonly maxEntries?: number; readonly maxTokens?: number; readonly now?: DateTime.DateTime } = {}) => Effect.suspend(() => {
+export const compactTrajectory = Effect.fn("TrajectoryCompactor.compact")(function* (
+  entries: ReadonlyArray<TrajectoryEntry>,
+  options: {
+    readonly maxEntries?: number;
+    readonly maxTokens?: number;
+    readonly now?: DateTime.DateTime;
+  } = {},
+) {
   const maxEntries = options.maxEntries ?? 8;
   const maxTokens = options.maxTokens ?? 4096;
   if (entries.length === 0) {
-    return {
+    return yield* Effect.succeed({
       entries: [],
       compactedCount: 0,
       retainedTokens: 0,
       reducedTokens: 0,
-    } satisfies CompactedTrajectory;
+    } satisfies CompactedTrajectory);
   }
-  const sorted = [...entries].sort((a, b) =>
-    DateTime.compare(a.occurredAt, b.occurredAt) || a.id.localeCompare(b.id),
+  const sorted = [...entries].sort(
+    (a, b) => DateTime.compare(a.occurredAt, b.occurredAt) || a.id.localeCompare(b.id),
   );
   const kept: TrajectoryEntry[] = [];
   const overflow: TrajectoryEntry[] = [];
@@ -69,7 +82,12 @@ export const compactTrajectory = Effect.fn("TrajectoryCompactor.compact")((entri
   for (let index = 0; index < sorted.length; index += 1) {
     const entry = sorted[index]!;
     const isRecent = index >= sorted.length - Math.min(2, Math.ceil(maxEntries / 3));
-    if (entry.checkpoint || entry.kind === "checkpoint" || isRecent || tokens + entry.tokens <= maxTokens) {
+    if (
+      entry.checkpoint ||
+      entry.kind === "checkpoint" ||
+      isRecent ||
+      tokens + entry.tokens <= maxTokens
+    ) {
       kept.push(entry);
       tokens += entry.tokens;
       if (kept.length > maxEntries && !entry.checkpoint && entry.kind !== "checkpoint") {
@@ -82,30 +100,33 @@ export const compactTrajectory = Effect.fn("TrajectoryCompactor.compact")((entri
     }
   }
   if (overflow.length > 0) {
-    const now = options.now ?? DateTime.unsafeNow();
+    const now = yield* options.now ?? DateTime.now;
     const summary = overflow
       .toSorted((a, b) => importance(b) - importance(a))
       .slice(0, 3)
       .map((entry) => `${entry.kind}:${entry.content}`)
       .join(" | ");
     const summaryEntry: TrajectoryEntry = {
-      id: `compact-${DateTime.toTimestampMs(now)}-${overflow.length}`,
+      id: `compact-${DateTime.toEpochMillis(now)}-${overflow.length}`,
       kind: "checkpoint",
       content: `Compacted ${overflow.length} entries: ${summary}`,
-      tokens: Math.min(256, overflow.reduce((sum, entry) => sum + entry.tokens, 0)),
+      tokens: Math.min(
+        256,
+        overflow.reduce((sum, entry) => sum + entry.tokens, 0),
+      ),
       occurredAt: now,
       checkpoint: true,
     };
     kept.unshift(summaryEntry);
     tokens += summaryEntry.tokens;
   }
-  return {
+  return yield* Effect.succeed({
     entries: kept,
     compactedCount: overflow.length,
     retainedTokens: tokens,
     reducedTokens: sorted.reduce((sum, entry) => sum + entry.tokens, 0) - tokens,
-  } satisfies CompactedTrajectory;
-}));
+  } satisfies CompactedTrajectory);
+});
 
 /** WAL reducer: out-of-order records replay by sequence; later writes supersede earlier ones. */
 export const reduceWalSnapshot = Effect.fn("TrajectoryCompactor.reduceWal")(function* (
@@ -122,5 +143,5 @@ export const reduceWalSnapshot = Effect.fn("TrajectoryCompactor.reduceWal")(func
     }
     byId.set(record.entry.id, record.entry);
   }
-  return [...byId.values()];
+  return yield* Effect.succeed([...byId.values()]);
 });

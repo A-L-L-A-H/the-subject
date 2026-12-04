@@ -6,15 +6,17 @@ import * as Schema from "effect/Schema";
 import {
   ALL_WORLD_IDS,
   type CanonExplorerConfig,
-  type IntentRouteInput,
-  type IntentRouteResult,
-  type UniversalTaskPlan,
-  type UniversalTaskPlanStep,
+  IntentRouteInput,
+  IntentRouteResult,
+  UniversalTaskPlan,
+  UniversalTaskPlanStep,
   type WorldDefinition,
-  type WorldHomeModel,
+  WorldHomeModel,
   type WorldId,
   approvalActionForStep,
 } from "@thesubject/contracts";
+
+const IntentRouteInputSchema = Schema.decodeUnknownSync(IntentRouteInput);
 
 const CANON_WORLDS = ["crayon", "sin-can", "mythos"] as const;
 
@@ -50,12 +52,9 @@ const technologyCenter = section(
   "Inspect tools, systems, and technical capabilities.",
   ["technology-center"],
 );
-const scriptorium = section(
+const scriptorium = section("scriptorium", "Scriptorium", "Read and annotate the written record.", [
   "scriptorium",
-  "Scriptorium",
-  "Read and annotate the written record.",
-  ["scriptorium"],
-);
+]);
 const knowledgeGraph = section(
   "knowledge-graph",
   "Knowledge Graph",
@@ -181,7 +180,7 @@ export const WORLD_DEFINITIONS: ReadonlyArray<WorldDefinition> = [
 export class WorldNotFoundError extends Schema.TaggedError<WorldNotFoundError>()(
   "WorldNotFoundError",
   {
-    world: Schema.Literals(ALL_WORLD_IDS),
+    world: Schema.String,
     message: Schema.String,
   },
 ) {}
@@ -204,14 +203,10 @@ export class ApprovalRequiredError extends Schema.TaggedError<ApprovalRequiredEr
   },
 ) {}
 
-export interface WorldGatewayService {
+export interface WorldGatewayServiceShape {
   readonly listWorlds: Effect.Effect<ReadonlyArray<WorldDefinition>>;
-  readonly getWorld: (
-    world: WorldId,
-  ) => Effect.Effect<WorldDefinition, WorldNotFoundError>;
-  readonly getWorldHome: (
-    world: WorldId,
-  ) => Effect.Effect<WorldHomeModel, WorldNotFoundError>;
+  readonly getWorld: (world: WorldId) => Effect.Effect<WorldDefinition, WorldNotFoundError>;
+  readonly getWorldHome: (world: WorldId) => Effect.Effect<WorldHomeModel, WorldNotFoundError>;
   readonly routeIntent: (
     input: IntentRouteInput,
   ) => Effect.Effect<IntentRouteResult, InvalidIntentInputError>;
@@ -231,9 +226,11 @@ export interface WorldGatewayService {
   }) => Effect.Effect<UniversalTaskPlan, InvalidIntentInputError | ApprovalRequiredError>;
 }
 
-export const WorldGatewayService = Context.GenericTag<WorldGatewayService>(
-  "thesubject/worlds/WorldGatewayService",
-);
+/** WorldGatewayService context tag using modern Context.Service class pattern */
+export class WorldGatewayService extends Context.Service<
+  WorldGatewayService,
+  WorldGatewayServiceShape
+>()("thesubject/worlds/WorldGatewayService") {}
 
 const worldById = new Map<WorldId, WorldDefinition>(
   WORLD_DEFINITIONS.map((definition) => [definition.id, definition]),
@@ -254,15 +251,13 @@ const keywordHints: Partial<Record<WorldId, ReadonlyArray<string>>> = {
 const isWorldId = (value: string): value is WorldId =>
   (ALL_WORLD_IDS as ReadonlyArray<string>).includes(value);
 
-const uniqueWorlds = (worlds: ReadonlyArray<WorldId>): Array<WorldId> => [
-  ...new Set(worlds),
-];
+const uniqueWorlds = (worlds: ReadonlyArray<WorldId>): Array<WorldId> => [...new Set(worlds)];
 
 const make = Effect.gen(function* () {
-  const now = yield* DateTime.now;
+  const nowIso = DateTime.formatIso(yield* DateTime.now);
 
-  const findWorld = (world: WorldId): Effect.Effect<WorldDefinition, WorldNotFoundError> =>
-    Effect.gen(function* () {
+  const findWorld: (world: WorldId) => Effect.Effect<WorldDefinition, WorldNotFoundError> =
+    Effect.fn("WorldGatewayService.findWorld")(function* (world) {
       const definition = worldById.get(world);
       if (definition === undefined) {
         return yield* new WorldNotFoundError({
@@ -276,7 +271,7 @@ const make = Effect.gen(function* () {
   const routeIntent: WorldGatewayService["routeIntent"] = Effect.fn("routeIntent")(
     function* (input) {
       const decoded = yield* Effect.try({
-        try: () => Schema.decodeUnknownSync(IntentRouteInput)(input),
+        try: () => IntentRouteInputSchema(input),
         catch: (error) =>
           new InvalidIntentInputError({
             reason: "invalid input",
@@ -308,7 +303,8 @@ const make = Effect.gen(function* () {
         IntentRouteResult.make({
           utterance: decoded.utterance,
           targetWorld,
-          confidence: decoded.preferredWorld !== undefined ? 1 : (scores[0]?.score ?? 0) > 0 ? 0.7 : 0.25,
+          confidence:
+            decoded.preferredWorld !== undefined ? 1 : (scores[0]?.score ?? 0) > 0 ? 0.7 : 0.25,
           rationale:
             decoded.preferredWorld !== undefined
               ? "preferred world supplied by caller"
@@ -316,7 +312,7 @@ const make = Effect.gen(function* () {
                 ? "keyword match in utterance"
                 : "default world fallback",
           candidateWorlds,
-          routedAt: now,
+          routedAt: nowIso,
         }),
       );
     },
@@ -363,16 +359,19 @@ const make = Effect.gen(function* () {
         ],
         requiresApproval,
         ...(requiresApproval
-          ? { approvalAction: approvalActionForStep(step.id, `Approval gate for ${step.title}`) }
+          ? {
+              approvalAction: approvalActionForStep(step.id, `Approval gate for ${step.title}`),
+            }
           : {}),
         dependsOn: [...(step.dependsOn ?? [])],
         order: index + 1,
       });
     });
 
-    const involvedWorlds = uniqueWorlds(
-      steps.flatMap((step) => step.involvedWorlds),
-    ) as [WorldId, ...WorldId[]];
+    const involvedWorlds = uniqueWorlds(steps.flatMap((step) => step.involvedWorlds)) as [
+      WorldId,
+      ...WorldId[],
+    ];
     const requiresApproval = steps.some((step) => step.requiresApproval);
     const approvalAction = requiresApproval
       ? approvalActionForStep(
@@ -399,7 +398,7 @@ const make = Effect.gen(function* () {
         involvedWorlds,
         requiresApproval,
         ...(approvalAction !== undefined ? { approvalAction } : {}),
-        createdAt: now,
+        createdAt: nowIso,
       }),
     );
   });
@@ -407,17 +406,19 @@ const make = Effect.gen(function* () {
   return {
     listWorlds: Effect.succeed(WORLD_DEFINITIONS),
     getWorld: findWorld,
-    getWorldHome: (world) =>
-      Effect.gen(function* () {
-        const definition = yield* findWorld(world);
-        return WorldHomeModel.make({
-          world: definition.id,
-          sections: definition.homeSections as [WorldHomeModel["sections"][number], ...WorldHomeModel["sections"][number][]],
-          ...(definition.canonExplorer !== undefined
-            ? { canonExplorer: definition.canonExplorer }
-            : {}),
-        });
-      }),
+    getWorldHome: Effect.fn("WorldGatewayService.getWorldHome")(function* (world) {
+      const definition = yield* findWorld(world);
+      return WorldHomeModel.make({
+        world: definition.id,
+        sections: definition.homeSections as [
+          WorldHomeModel["sections"][number],
+          ...WorldHomeModel["sections"][number][],
+        ],
+        ...(definition.canonExplorer !== undefined
+          ? { canonExplorer: definition.canonExplorer }
+          : {}),
+      });
+    }),
     routeIntent,
     planUniversalTask,
   } satisfies WorldGatewayService;

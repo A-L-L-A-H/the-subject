@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:A-L-L-A-H/the-subject:subject-agent-headless-cli:W1/T03",
+  "code": "T03",
+  "parent_proof_hashes": ["abd5739038802c092dbf4f5e5f408729587cdb0e75dc96d5b32c0a85a49c3b63"],
+  "commands": [
+    {
+      "cmd": "npx vp run --filter \"@thesubject/provider-subject-agent\" typecheck",
+      "exit_code": 0,
+      "duration_ms": 2279,
+      "stdout_sha256": "191f15375494d823aa49501bd268dd224b4816c9d814b687c85eceacd41bef80",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "~/packages/provider-subject-agent$ effect-tsgo tsrs --noEmit ⊘ cache disabled\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    "packages/provider-subject-agent/package.json",
+    ".plan/subject-agent-headless-cli/ADR-001-subject-agent-headless-cli.md",
+    ".plan/subject-agent-headless-cli/evidence/T01.proof.json",
+    ".plan/subject-agent-headless-cli/evidence/T02.proof.json",
+    ".plan/subject-agent-headless-cli/manifest.json",
+    ".plan/subject-agent-headless-cli/specs/W1.md",
+    ".plan/subject-agent-headless-cli/waves/W1.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "@thesubject/provider-subject-agent typecheck passes with exit code 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T13:35:38.438Z",
+  "envelope_sha256": "6ad25fa67cc92d0947271b492b1f816baf50e1308381db585b29c4b2900cc5f3"
+}

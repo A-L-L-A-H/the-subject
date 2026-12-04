@@ -13,10 +13,12 @@ type RootParams = ReactNavigation.RootParamList;
 const SETTINGS_MODAL_ROUTES = new Set(["SettingsLegal", "SettingsAuth", "SettingsWaitlist"]);
 
 /** Root routes that make up the Settings tab: its list and the pages it opens. */
-export type SettingsRouteName = Exclude<
-  Extract<keyof RootParams, `Settings${string}`>,
-  "SettingsLegal" | "SettingsAuth" | "SettingsWaitlist"
->;
+export type SettingsRouteName =
+  | Exclude<
+      Extract<keyof RootParams, `Settings${string}`>,
+      "SettingsLegal" | "SettingsAuth" | "SettingsWaitlist"
+    >
+  | "SettingsMcpSettings";
 
 /** A page in the Settings tab's detail column. */
 export type SettingsPageName = Exclude<SettingsRouteName, "Settings">;

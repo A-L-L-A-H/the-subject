@@ -91,7 +91,7 @@ export function buildDraftThreadRouteParams(draftId: DraftId): {
 }
 
 export function resolveThreadRouteRef(
-  params: Partial<Record<"environmentId" | "threadId", string | undefined>>,
+  params: Partial<Record<"environmentId" | "threadId" | "worldId", string | undefined>>,
 ): ScopedThreadRef | null {
   if (!params.environmentId || !params.threadId) {
     return null;
@@ -101,7 +101,7 @@ export function resolveThreadRouteRef(
 }
 
 export function resolveThreadRouteTarget(
-  params: Partial<Record<"environmentId" | "threadId" | "draftId", string | undefined>>,
+  params: Partial<Record<"environmentId" | "threadId" | "draftId" | "worldId", string | undefined>>,
 ): ThreadRouteTarget | null {
   if (params.environmentId && params.threadId) {
     return {

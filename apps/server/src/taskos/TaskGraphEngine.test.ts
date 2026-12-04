@@ -44,7 +44,10 @@ describe("TaskGraphEngine", () => {
     ]);
     assert.deepEqual(dag.roots, [dagNodeKey("A")]);
     assert.deepEqual(dag.leaves, [dagNodeKey("D")]);
-    assert.deepEqual(dag.topologicalOrder.map((key) => dag.nodes[key]!.taskId), ["A", "B", "C", "D"]);
+    assert.deepEqual(
+      dag.topologicalOrder.map((key) => dag.nodes[key]!.taskId),
+      ["A", "B", "C", "D"],
+    );
     assert.deepEqual(dag.cycleTaskIds, []);
     const cyclic = buildWorkGraphDag([task("X", ["x.ts"], ["Y"]), task("Y", ["y.ts"], ["X"])]);
     assert.deepEqual(cyclic.cycleTaskIds, ["X", "Y"]);

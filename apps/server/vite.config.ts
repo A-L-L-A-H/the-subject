@@ -168,6 +168,9 @@ export default mergeConfig(
       // Parallel sqlite/git/worktree/orchestration tests introduce load-sensitive flakes.
       fileParallelism: false,
       sequence: { sequencer: WeightedShardSequencer },
+      // Use threads pool instead of forks to avoid Node 24 + vitest 5.1.1 incompatibility
+      // (child.channel?.unref is not a function in forks pool)
+      pool: "threads",
       setupFiles: [
         "./src/testUtils/gitConfig.setup.ts",
         "./src/testUtils/managedServiceEnv.setup.ts",

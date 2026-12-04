@@ -123,6 +123,9 @@ export default defineConfig({
     allowOnly: !process.env.CI,
     // Flaky tests are fixed, not retried.
     retry: 0,
+    // Use threads pool instead of forks to avoid Node 24 + vitest 5.1.1 incompatibility
+    // (child.channel?.unref is not a function in forks pool)
+    pool: "threads",
     fakeTimers: {
       toFake: [
         "setTimeout",

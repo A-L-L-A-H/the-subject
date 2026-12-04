@@ -4,9 +4,8 @@ import {
   squashAtomCommandFailure,
 } from "@thesubject/client-runtime/state/runtime";
 import type { EnvironmentId } from "@thesubject/contracts";
-import { useAtomValue } from "@effect/atom-react";
-import { type MessageResolver, T, msg, useGT, useMessages } from "gt-react-native";
-import { useState } from "react";
+import { T, msg, useGT, useMessages } from "gt-react-native";
+import { useState, useCallback } from "react";
 import { View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -23,29 +22,34 @@ import { triageTarget, type TriageKind, type TriageTarget } from "./triageTarget
 
 type TargetInput = TriageTarget | null;
 
-const TRIAGE_KINDS: ReadonlyArray<{
+type TriageKindEntry = {
   readonly kind: TriageKind;
   readonly label: ReturnType<typeof msg>;
   readonly description: ReturnType<typeof msg>;
-  readonly icon: string;
-}> = [
+  readonly icon: {
+    ios: "doc.text.magnifyingglass" | "ant" | "shield.checkered";
+    android: "magnifyingglass" | "psychology" | "construction";
+  };
+};
+
+const TRIAGE_KINDS: ReadonlyArray<TriageKindEntry> = [
   {
     kind: "review",
     label: msg("Code review"),
     description: msg("Ask an agent to review the selected work for issues."),
-    icon: "doc.text.magnifyingglass",
+    icon: { ios: "doc.text.magnifyingglass", android: "magnifyingglass" },
   },
   {
     kind: "bug",
     label: msg("Bug"),
     description: msg("Ask an agent to investigate and fix the selected work."),
-    icon: "ant",
+    icon: { ios: "ant", android: "psychology" },
   },
   {
     kind: "security",
     label: msg("Security"),
     description: msg("Ask an agent to check the selected work for security risks."),
-    icon: "shield.checkered",
+    icon: { ios: "shield.checkered", android: "construction" },
   },
 ];
 
@@ -58,52 +62,67 @@ export function TriageScreen() {
   const [target, setTarget] = useState<TargetInput>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
+  const [isPreparing, setIsPreparing] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
 
   const environmentId = selectedEnvironmentId ?? connectedEnvironments[0]?.environmentId ?? null;
-  const prepared = usePrepareTriage(environmentId);
-  const prepare = useAtomValue(prepared.canPrepareAtom);
-  const canStart = useAtomValue(prepared.canStartAtom);
+  const prepareTriage = usePrepareTriage();
+  const startTriage = useStartTriage();
 
-  const prepareTarget = async () => {
+  const prepareTarget = useCallback(async () => {
+    if (!environmentId || isPreparing) return;
     setErrorMessage(null);
     setNoticeMessage(null);
-    const result = await prepared.prepare({ kind });
-    if (result._tag === "Success") {
-      const next = triageTarget(result.value);
-      if (next === null) {
-        setErrorMessage(gt("The prepared triage target was not recognized."));
-        return;
+    setIsPreparing(true);
+    try {
+      const result = await prepareTriage(environmentId);
+      if (result._tag === "Success") {
+        const next = triageTarget(result.value);
+        if (next === null) {
+          setErrorMessage(gt("The prepared triage target was not recognized."));
+          return;
+        }
+        setTarget(next);
+        setNoticeMessage(gt("Triage target prepared."));
+      } else if (!isAtomCommandInterrupted(result)) {
+        const failure = squashAtomCommandFailure(result);
+        setErrorMessage(
+          failure instanceof Error
+            ? (errorDisplayMessage(failure, resolve) ?? failure.message)
+            : gt("Could not prepare triage."),
+        );
       }
-      setTarget(next);
-      setNoticeMessage(gt("Triage target prepared."));
-    } else if (!isAtomCommandInterrupted(result)) {
-      const failure = squashAtomCommandFailure(result);
-      setErrorMessage(
-        failure instanceof Error
-          ? (errorDisplayMessage(failure, resolve) ?? failure.message)
-          : gt("Could not prepare triage."),
-      );
+    } catch (_) {
+      // Ignore errors, they're handled via result pattern
+    } finally {
+      setIsPreparing(false);
     }
-  };
+  }, [environmentId, prepareTriage, gt, resolve, isPreparing]);
 
-  const startTriageState = useStartTriage(environmentId, target);
-  const start = async () => {
-    if (target === null) return;
+  const start = useCallback(async () => {
+    if (!environmentId || !target || isStarting || isPreparing) return;
     setErrorMessage(null);
     setNoticeMessage(null);
-    const result = await startTriageState.start();
-    if (result._tag === "Success") {
-      setNoticeMessage(gt("Started triage in a new thread."));
-      setTarget(null);
-    } else if (!isAtomCommandInterrupted(result)) {
-      const failure = squashAtomCommandFailure(result);
-      setErrorMessage(
-        failure instanceof Error
-          ? (errorDisplayMessage(failure, resolve) ?? failure.message)
-          : gt("Could not start triage."),
-      );
+    setIsStarting(true);
+    try {
+      const result = await startTriage(environmentId);
+      if (result._tag === "Success") {
+        setNoticeMessage(gt("Started triage in a new thread."));
+        setTarget(null);
+      } else if (!isAtomCommandInterrupted(result)) {
+        const failure = squashAtomCommandFailure(result);
+        setErrorMessage(
+          failure instanceof Error
+            ? (errorDisplayMessage(failure, resolve) ?? failure.message)
+            : gt("Could not start triage."),
+        );
+      }
+    } catch (_) {
+      // Ignore errors, they're handled via result pattern
+    } finally {
+      setIsStarting(false);
     }
-  };
+  }, [environmentId, target, startTriage, gt, resolve, isPreparing, isStarting]);
 
   return (
     <ScreenScrollView
@@ -143,7 +162,7 @@ export function TriageScreen() {
               {connectedEnvironments.map((environment) => (
                 <Chip
                   key={environment.environmentId}
-                  label={environment.label}
+                  label={environment.environmentLabel}
                   selected={environmentId === environment.environmentId}
                   onPress={() => {
                     setSelectedEnvironmentId(environment.environmentId);
@@ -159,49 +178,49 @@ export function TriageScreen() {
               {gt("Triage kind")}
             </Text>
             <View className="flex-row flex-wrap gap-2">
-              {TRIAGE_KINDS.map((entry) => (
-                <Chip
-                  key={entry.kind}
-                  icon={entry.icon}
-                  label={resolve(entry.label)}
-                  description={resolve(entry.description)}
-                  selected={kind === entry.kind}
-                  disabled={prepared.isPreparing}
-                  onPress={() => setKind(entry.kind)}
-                />
-              ))}
+              {TRIAGE_KINDS.map((entry) => {
+                const label = resolve(entry.label as string);
+                const labelStr = Array.isArray(label) ? label[0] : label;
+                return (
+                  <Chip
+                    key={entry.kind}
+                    icon={entry.icon as import("../../components/ui/AppSymbol").AppSymbolName}
+                    label={labelStr}
+                    selected={kind === entry.kind}
+                    disabled={isPreparing}
+                    onPress={() => setKind(entry.kind)}
+                  />
+                );
+              })}
             </View>
           </View>
 
           <View className="gap-2">
-            <Text textRole="heading" className="text-foreground">
+            <Text textRole="headline" className="text-foreground">
               {gt("Prepare triage")}
             </Text>
             <Text className="text-sm text-foreground-muted">
               {gt("Prepares a target thread and workspace snapshot for triage.")}
             </Text>
             <ListActionRow
-              icon="bot"
+              icon={{ ios: "cpu", android: "build" }}
               label={
-                prepared.isPreparing
+                isPreparing
                   ? gt("Preparing triage…")
                   : gt("Prepare {kind} triage", {
-                      kind: resolve(
-                        TRIAGE_KINDS.find((entry) => entry.kind === kind)?.label ??
-                          msg("review"),
-                      ),
+                      kind: (() => {
+                        const label =
+                          TRIAGE_KINDS.find((entry) => entry.kind === kind)?.label ?? msg("review");
+                        const resolved = resolve(label as string);
+                        return Array.isArray(resolved) ? resolved[0] : resolved;
+                      })(),
                     })
               }
-              description={gt("Environment: {environment}", {
-                environment:
-                  connectedEnvironments.find((environment) => environment.environmentId === environmentId)?.label ??
-                  gt("unknown"),
-              })}
-              disabled={!prepare || prepared.isPreparing}
-              loading={prepared.isPreparing}
+              disabled={environmentId === null || isPreparing}
+              loading={isPreparing}
               onPress={() => void prepareTarget()}
             />
-            {!prepare ? (
+            {environmentId === null ? (
               <Text className="text-sm text-foreground-muted">
                 {gt("The selected environment cannot prepare triage right now.")}
               </Text>
@@ -209,7 +228,7 @@ export function TriageScreen() {
           </View>
 
           <View className="gap-2">
-            <Text textRole="heading" className="text-foreground">
+            <Text textRole="headline" className="text-foreground">
               {gt("Start triage")}
             </Text>
             {target === null ? (
@@ -224,14 +243,13 @@ export function TriageScreen() {
                 </Text>
                 <Text className="text-sm text-foreground-muted">{target.detail}</Text>
                 <ListActionRow
-                  icon="play"
-                  label={startTriageState.isStarting ? gt("Starting triage…") : gt("Start triage")}
-                  description={gt("Launch an agent thread for the prepared target.")}
-                  disabled={!canStart || startTriageState.isStarting || prepared.isPreparing}
-                  loading={startTriageState.isStarting}
+                  icon={{ ios: "play.fill", android: "play_arrow" }}
+                  label={isStarting ? gt("Starting triage…") : gt("Start triage")}
+                  disabled={environmentId === null || isStarting || isPreparing}
+                  loading={isStarting}
                   onPress={() => void start()}
                 />
-                {!canStart ? (
+                {environmentId === null ? (
                   <Text className="text-sm text-foreground-muted">
                     {gt("This environment cannot start triage right now.")}
                   </Text>

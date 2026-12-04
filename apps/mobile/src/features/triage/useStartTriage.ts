@@ -3,12 +3,15 @@ import { pipe } from "effect/Function";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
+  type AtomCommandResult,
 } from "@thesubject/client-runtime/state/runtime";
 import type { EnvironmentId } from "@thesubject/contracts";
 import { useNavigation } from "@react-navigation/native";
 import * as Clipboard from "expo-clipboard";
 import { useGT } from "gt-react-native";
 import { m } from "../../i18n/messages";
+import * as Cause from "effect/Cause";
+import { AsyncResult } from "effect/reactivity";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { projectEnvironment } from "../../state/projects";
@@ -63,7 +66,7 @@ export function useStartTriage() {
     return state?.routes[state.index];
   };
 
-  return async (environmentId: EnvironmentId) => {
+  return async (environmentId: EnvironmentId): Promise<AtomCommandResult<unknown, unknown>> => {
     // If the user goes elsewhere while this waits, the draft stays closed
     // instead of pulling them away. Split view changes params, not the route.
     const startRoute = activeRoute();
@@ -83,7 +86,7 @@ export function useStartTriage() {
           fail,
         );
       }
-      return;
+      return scratch;
     }
     const prepared = await prepare(environmentId);
     if (prepared._tag === "Failure") {
@@ -94,15 +97,17 @@ export function useStartTriage() {
           fail,
         );
       }
-      return;
+      return prepared;
     }
     try {
       await waitForComposerDraftsLoaded();
     } catch {
       fail(gt("Drafts could not be loaded."));
-      return;
+      return AsyncResult.failure(Cause.fail(new Error("Drafts could not be loaded.")));
     }
-    if (routeChanged()) return;
+    if (routeChanged()) {
+      return AsyncResult.failure(Cause.fail(new Error("Route changed")));
+    }
     const draftId = createNewTaskDraft({
       environmentId,
       projectId: scratch.value.id,
@@ -119,5 +124,6 @@ export function useStartTriage() {
         },
       },
     });
+    return AsyncResult.success(undefined);
   };
 }

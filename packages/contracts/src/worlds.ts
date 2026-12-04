@@ -63,12 +63,10 @@ export type WorldHomeSection = typeof WorldHomeSection.Type;
 
 export const CanonExplorerConfig = Schema.Struct({
   defaultWorld: Schema.Literals(["crayon", "sin-can", "mythos"]),
-  availableWorlds: Schema.NonEmptyArray(
-    Schema.Literals(["crayon", "sin-can", "mythos"]),
-  ),
+  availableWorlds: Schema.NonEmptyArray(Schema.Literals(["crayon", "sin-can", "mythos"])),
   defaultLens: Schema.Literals(["textual", "historical", "doctrinal", "comparative"]),
   enableCrossWorldComparison: Schema.Boolean,
-  maxPinnedSources: Schema.Number.pipe(Schema.int(), Schema.between(1, 100)),
+  maxPinnedSources: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 100 })),
 });
 export type CanonExplorerConfig = typeof CanonExplorerConfig.Type;
 
@@ -94,14 +92,14 @@ export type WorldHomeModel = typeof WorldHomeModel.Type;
 export const IntentRouteInput = Schema.Struct({
   utterance: TrimmedNonEmptyString,
   preferredWorld: Schema.optional(WorldId),
-  maxCandidates: Schema.optional(Schema.Number.pipe(Schema.int(), Schema.between(1, 10))),
+  maxCandidates: Schema.optional(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 10 }))),
 });
 export type IntentRouteInput = typeof IntentRouteInput.Type;
 
 export const IntentRouteResult = Schema.Struct({
   utterance: TrimmedNonEmptyString,
   targetWorld: WorldId,
-  confidence: Schema.Number.pipe(Schema.between(0, 1)),
+  confidence: Schema.Number.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
   rationale: TrimmedNonEmptyString,
   candidateWorlds: Schema.Array(WorldId),
   routedAt: IsoDateTime,
@@ -139,7 +137,7 @@ export const UniversalTaskPlanStep = Schema.Struct({
   requiresApproval: Schema.Boolean,
   approvalAction: Schema.optional(UniversalApprovalAction),
   dependsOn: Schema.Array(TrimmedNonEmptyString),
-  order: Schema.Number.pipe(Schema.int(), Schema.positive()),
+  order: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
 });
 export type UniversalTaskPlanStep = typeof UniversalTaskPlanStep.Type;
 
@@ -154,13 +152,55 @@ export const UniversalTaskPlan = Schema.Struct({
 });
 export type UniversalTaskPlan = typeof UniversalTaskPlan.Type;
 
-export const approvalActionForStep = (
-  stepId: string,
-  reason: string,
-): UniversalApprovalAction => ({
+export const approvalActionForStep = (stepId: string, reason: string): UniversalApprovalAction => ({
   id: `approve:${stepId}`,
   label: `Approve ${stepId}`,
   kind: "approve",
   description: reason,
   required: true,
 });
+
+export const WorldGatewayState = Schema.Struct({
+  availableWorlds: Schema.Array(WorldId),
+  recentWorlds: Schema.Array(WorldId),
+  pendingApprovals: Schema.Array(
+    Schema.Struct({
+      id: TrimmedNonEmptyString,
+      step: Schema.Struct({
+        id: TrimmedNonEmptyString,
+        title: TrimmedNonEmptyString,
+        description: TrimmedNonEmptyString,
+        kind: UniversalTaskStepKind,
+        world: WorldId,
+        involvedWorlds: Schema.NonEmptyArray(WorldId),
+        requiresApproval: Schema.Boolean,
+      }),
+      plan: UniversalTaskPlan,
+    }),
+  ),
+  universalTasks: Schema.Array(UniversalTaskPlan),
+});
+export type WorldGatewayState = typeof WorldGatewayState.Type;
+
+export const WorldGatewayAction = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("SUBMIT_UNIVERSAL_PROMPT"),
+    prompt: TrimmedNonEmptyString,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("ENTER_WORLD"),
+    worldId: WorldId,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("APPROVE_STEP"),
+    stepId: TrimmedNonEmptyString,
+    planId: TrimmedNonEmptyString,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("REJECT_STEP"),
+    stepId: TrimmedNonEmptyString,
+    planId: TrimmedNonEmptyString,
+    reason: TrimmedNonEmptyString,
+  }),
+]);
+export type WorldGatewayAction = typeof WorldGatewayAction.Type;

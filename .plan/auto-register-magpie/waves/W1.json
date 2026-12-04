@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "auto-register-magpie",
+  "wave_id": "W1",
+  "title": "Core: Hook LocalRouterDiscovery into server startup",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:auto-register-magpie:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Create startup service that discovers local routers and upserts them",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": ["apps/server/src/llmRouter/LocalRouterAutoRegister.ts"],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": ["Never modify files outside owner_files/owner_globs"]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [".plan/auto-register-magpie/specs/W1.md"],
+        "adr_files": [".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Service discovers Magpie at 127.0.0.1:3425/v1 on startup",
+          "registers provider+account with authType=none",
+          "customModels includes group/never-stuck"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:auto-register-magpie:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Wire LocalRouterAutoRegister into server startup layer",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": ["apps/server/src/server.ts"],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": ["Never modify files outside owner_files/owner_globs"]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [".plan/auto-register-magpie/specs/W1.md"],
+        "adr_files": [".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Server startup layer includes LocalRouterAutoRegister layer",
+          "runs discovery before accepting requests"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:auto-register-magpie:W1/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Add integration test for auto-registration",
+      "lifecycle": {
+        "status": "todo",
+        "delivery_stage": "local",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": ["apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts"],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": ["Never modify files outside owner_files/owner_globs"]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [".plan/auto-register-magpie/specs/W1.md"],
+        "adr_files": [".plan/auto-register-magpie/ADR-001-auto-register-magpie.md"],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun test apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Test mocks HttpClient",
+          "verifies provider created with locality=local, authType=none, models from /v1/models"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:subject-autonomous-phases:W1/T03",
+  "code": "T03",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "cd apps/server; npx vp test run src/taskos/TaskProofService.test.ts",
+      "exit_code": 0,
+      "duration_ms": 2037,
+      "stdout_sha256": "9afa64a98b2feffa5934d00d6a96ec4f14dad9a6bbcc457aa85a5c5e82c42469",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject/apps/server\n\n\n Test Files  1 passed (1)\n      Tests  5 passed (5)\n   Start at  19:39:05\n   Duration  417ms (setup 56%, import 28%, transform 7%, tests 7%, worker 1%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    ".plan/subject-autonomous-phases/waves/W1.json",
+    "apps/server/src/taskos/TaskLeaseService.ts",
+    ".plan/subject-autonomous-phases/subject-autonomous-phases.md",
+    "apps/server/src/taskos/TaskLeaseService.test.ts",
+    "apps/server/src/taskos/TaskProofService.ts"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T03 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-03T12:39:05.752Z",
+  "envelope_sha256": "fcc8f7d76e49b47a63ed3c01066c010ab69185feffdc25726f45f45d5268280e"
+}

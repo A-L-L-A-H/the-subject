@@ -1,12 +1,9 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import {
-  IsoDateTime,
-  NonNegativeInt,
-  PositiveInt,
-  TrimmedNonEmptyString,
-  Uuid,
-  JsonValue,
-} from "./baseSchemas.ts";
+import { IsoDateTime, NonNegativeInt, PositiveInt, TrimmedNonEmptyString } from "./baseSchemas.ts";
+
+const Uuid = Schema.String.check(Schema.isUUID());
+const JsonValue = Schema.Json;
 
 /**
  * TaskOS Wave identifiers - three waves W1, W2, W3
@@ -69,7 +66,7 @@ export const TaskOsWave = Schema.Struct({
   startedAt: IsoDateTime,
   completedAt: Schema.optional(IsoDateTime),
   status: Schema.Literals(["planned", "active", "completed", "archived"]),
-  metadata: Schema.Record({ key: Schema.String, value: JsonValue }),
+  metadata: Schema.Record(Schema.String, JsonValue),
 });
 export type TaskOsWave = typeof TaskOsWave.Type;
 
@@ -91,7 +88,7 @@ export const TaskOsTask = Schema.Struct({
   createdAt: IsoDateTime,
   startedAt: Schema.optional(IsoDateTime),
   completedAt: Schema.optional(IsoDateTime),
-  metadata: Schema.Record({ key: Schema.String, value: JsonValue }),
+  metadata: Schema.Record(Schema.String, JsonValue),
 });
 export type TaskOsTask = typeof TaskOsTask.Type;
 
@@ -105,13 +102,15 @@ export const TaskOsLease = Schema.Struct({
   agentId: Uuid,
   agentRuntime: TrimmedNonEmptyString,
   sessionId: TrimmedNonEmptyString,
-  ttlSec: Schema.withDefault(Schema.Int.pipe(Schema.between(60, 3600)), 900),
+  ttlSec: Schema.Int.check(Schema.isBetween({ minimum: 60, maximum: 3600 })).pipe(
+    Schema.withDecodingDefault(Effect.succeed(900)),
+  ),
   status: TaskOsLeaseStatus,
   acquiredAt: IsoDateTime,
   expiresAt: IsoDateTime,
   renewedAt: Schema.optional(IsoDateTime),
   releasedAt: Schema.optional(IsoDateTime),
-  metadata: Schema.Record({ key: Schema.String, value: JsonValue }),
+  metadata: Schema.Record(Schema.String, JsonValue),
 });
 export type TaskOsLease = typeof TaskOsLease.Type;
 
@@ -120,7 +119,7 @@ export type TaskOsLease = typeof TaskOsLease.Type;
  */
 export const ProofStep = Schema.Struct({
   stepId: ProofStepId,
-  ordinal: Schema.Int.pipe(Schema.between(1, 14)),
+  ordinal: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 14 })),
   name: TrimmedNonEmptyString,
   description: Schema.optional(TrimmedNonEmptyString),
   result: ProofStepResult,
@@ -138,12 +137,12 @@ export const TaskOsProof = Schema.Struct({
   proofId: Uuid,
   taskId: Uuid,
   waveId: TaskOsWaveId,
-  steps: Schema.Array(ProofStep).pipe(Schema.length(14)),
+  steps: Schema.Array(ProofStep).check(Schema.isBetweenLength(14, 14)),
   overallResult: Schema.Literals(["pass", "fail", "in_progress"]),
   startedAt: IsoDateTime,
   completedAt: Schema.optional(IsoDateTime),
   verifierAgentId: Schema.optional(Uuid),
-  metadata: Schema.Record({ key: Schema.String, value: JsonValue }),
+  metadata: Schema.Record(Schema.String, JsonValue),
 });
 export type TaskOsProof = typeof TaskOsProof.Type;
 
@@ -175,7 +174,7 @@ export const TaskOsEpisode = Schema.Struct({
   vector: Schema.optional(Schema.Array(Schema.Number)),
   timestamp: IsoDateTime,
   tags: Schema.Array(TrimmedNonEmptyString),
-  metadata: Schema.Record({ key: Schema.String, value: JsonValue }),
+  metadata: Schema.Record(Schema.String, JsonValue),
 });
 export type TaskOsEpisode = typeof TaskOsEpisode.Type;
 
@@ -198,7 +197,7 @@ export const TaskOsKgNode = Schema.Struct({
     "error",
   ]),
   label: TrimmedNonEmptyString,
-  properties: Schema.Record({ key: Schema.String, value: JsonValue }),
+  properties: Schema.Record(Schema.String, JsonValue),
   embedding: Schema.optional(Schema.Array(Schema.Number)),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
@@ -225,8 +224,8 @@ export const TaskOsKgEdge = Schema.Struct({
     "derived_from",
     "blocks",
   ]),
-  properties: Schema.Record({ key: Schema.String, value: JsonValue }),
-  weight: Schema.Number.pipe(Schema.between(0, 1)),
+  properties: Schema.Record(Schema.String, JsonValue),
+  weight: Schema.Number.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
   createdAt: IsoDateTime,
 });
 export type TaskOsKgEdge = typeof TaskOsKgEdge.Type;
@@ -250,18 +249,18 @@ export const TaskOsRecallQuery = Schema.Struct({
         Schema.Struct({
           start: IsoDateTime,
           end: IsoDateTime,
-        })
+        }),
       ),
       tags: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
-    })
+    }),
   ),
   limits: Schema.Struct({
-    maxEpisodes: Schema.withDefault(NonNegativeInt, 50),
-    maxNodes: Schema.withDefault(NonNegativeInt, 50),
-    maxEdges: Schema.withDefault(NonNegativeInt, 100),
-    vectorTopK: Schema.withDefault(PositiveInt, 10),
+    maxEpisodes: NonNegativeInt.pipe(Schema.withDecodingDefault(Effect.succeed(50))),
+    maxNodes: NonNegativeInt.pipe(Schema.withDecodingDefault(Effect.succeed(50))),
+    maxEdges: NonNegativeInt.pipe(Schema.withDecodingDefault(Effect.succeed(100))),
+    vectorTopK: PositiveInt.pipe(Schema.withDecodingDefault(Effect.succeed(10))),
   }),
-  includeVectors: Schema.withDefault(Schema.Boolean, false),
+  includeVectors: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
 });
 export type TaskOsRecallQuery = typeof TaskOsRecallQuery.Type;
 
@@ -273,7 +272,7 @@ export const TaskOsRecallResult = Schema.Struct({
   episodes: Schema.Array(TaskOsEpisode),
   nodes: Schema.Array(TaskOsKgNode),
   edges: Schema.Array(TaskOsKgEdge),
-  scores: Schema.Record({ key: Schema.String, value: Schema.Number }),
+  scores: Schema.Record(Schema.String, Schema.Number),
   totalHits: NonNegativeInt,
   tookMs: NonNegativeInt,
 });
@@ -305,7 +304,7 @@ export class TaskOsWaveNotFoundError extends Schema.TaggedError<TaskOsWaveNotFou
   "TaskOsWaveNotFoundError",
   {
     waveId: TaskOsWaveId,
-  }
+  },
 ) {}
 
 export class TaskOsTaskNotFoundError extends Schema.TaggedError<TaskOsTaskNotFoundError>()(
@@ -313,7 +312,7 @@ export class TaskOsTaskNotFoundError extends Schema.TaggedError<TaskOsTaskNotFou
   {
     taskId: Uuid,
     waveId: TaskOsWaveId,
-  }
+  },
 ) {}
 
 export class TaskOsLeaseNotFoundError extends Schema.TaggedError<TaskOsLeaseNotFoundError>()(
@@ -321,7 +320,7 @@ export class TaskOsLeaseNotFoundError extends Schema.TaggedError<TaskOsLeaseNotF
   {
     leaseId: Uuid,
     taskId: Uuid,
-  }
+  },
 ) {}
 
 export class TaskOsLeaseExpiredError extends Schema.TaggedError<TaskOsLeaseExpiredError>()(
@@ -330,7 +329,7 @@ export class TaskOsLeaseExpiredError extends Schema.TaggedError<TaskOsLeaseExpir
     leaseId: Uuid,
     taskId: Uuid,
     expiredAt: IsoDateTime,
-  }
+  },
 ) {}
 
 export class TaskOsLeaseConflictError extends Schema.TaggedError<TaskOsLeaseConflictError>()(
@@ -339,7 +338,7 @@ export class TaskOsLeaseConflictError extends Schema.TaggedError<TaskOsLeaseConf
     taskId: Uuid,
     existingLeaseId: Uuid,
     existingAgentId: Uuid,
-  }
+  },
 ) {}
 
 export class TaskOsProofNotFoundError extends Schema.TaggedError<TaskOsProofNotFoundError>()(
@@ -347,7 +346,7 @@ export class TaskOsProofNotFoundError extends Schema.TaggedError<TaskOsProofNotF
   {
     proofId: Uuid,
     taskId: Uuid,
-  }
+  },
 ) {}
 
 export class TaskOsProofVerificationFailedError extends Schema.TaggedError<TaskOsProofVerificationFailedError>()(
@@ -356,28 +355,28 @@ export class TaskOsProofVerificationFailedError extends Schema.TaggedError<TaskO
     proofId: Uuid,
     failedStep: ProofStepId,
     reason: TrimmedNonEmptyString,
-  }
+  },
 ) {}
 
 export class TaskOsEpisodeNotFoundError extends Schema.TaggedError<TaskOsEpisodeNotFoundError>()(
   "TaskOsEpisodeNotFoundError",
   {
     episodeId: Uuid,
-  }
+  },
 ) {}
 
 export class TaskOsKgNodeNotFoundError extends Schema.TaggedError<TaskOsKgNodeNotFoundError>()(
   "TaskOsKgNodeNotFoundError",
   {
     nodeId: Uuid,
-  }
+  },
 ) {}
 
 export class TaskOsKgEdgeNotFoundError extends Schema.TaggedError<TaskOsKgEdgeNotFoundError>()(
   "TaskOsKgEdgeNotFoundError",
   {
     edgeId: Uuid,
-  }
+  },
 ) {}
 
 export class TaskOsRecallQueryError extends Schema.TaggedError<TaskOsRecallQueryError>()(
@@ -385,7 +384,7 @@ export class TaskOsRecallQueryError extends Schema.TaggedError<TaskOsRecallQuery
   {
     queryId: Uuid,
     reason: TrimmedNonEmptyString,
-  }
+  },
 ) {}
 
 export class TaskOsDagCycleError extends Schema.TaggedError<TaskOsDagCycleError>()(
@@ -393,7 +392,7 @@ export class TaskOsDagCycleError extends Schema.TaggedError<TaskOsDagCycleError>
   {
     waveId: TaskOsWaveId,
     cycle: Schema.Array(Uuid),
-  }
+  },
 ) {}
 
 export class TaskOsConcurrencyError extends Schema.TaggedError<TaskOsConcurrencyError>()(
@@ -402,13 +401,13 @@ export class TaskOsConcurrencyError extends Schema.TaggedError<TaskOsConcurrency
     resource: TrimmedNonEmptyString,
     expectedVersion: PositiveInt,
     actualVersion: PositiveInt,
-  }
+  },
 ) {}
 
 /**
  * Union of all TaskOS tagged errors for exhaustive matching
  */
-export const TaskOsErrors = Schema.Union(
+export const TaskOsErrors = Schema.Union([
   TaskOsError,
   TaskOsWaveNotFoundError,
   TaskOsTaskNotFoundError,
@@ -422,6 +421,6 @@ export const TaskOsErrors = Schema.Union(
   TaskOsKgEdgeNotFoundError,
   TaskOsRecallQueryError,
   TaskOsDagCycleError,
-  TaskOsConcurrencyError
-);
+  TaskOsConcurrencyError,
+]);
 export type TaskOsErrors = typeof TaskOsErrors.Type;

@@ -9,14 +9,9 @@
   },
   "adr_file": ".plan/subject-autonomous-phases/ADR-001-subject-autonomous-phases.md",
   "execution_policy": {
-    "max_attempts_per_task": 3,
+    "max_attempts_per_task": 2,
     "default_model_tier": "fast",
-    "escalation_chain": [
-      "fast",
-      "standard",
-      "deep",
-      "human"
-    ],
+    "escalation_chain": ["fast", "standard", "deep", "human"],
     "require_clean_scope": true,
     "auto_commit": false
   },
@@ -30,6 +25,7 @@
       "id": "W0",
       "title": "Wave 0",
       "wave_file": ".plan/subject-autonomous-phases/waves/W0.json",
+      "spec_file": ".plan/subject-autonomous-phases/specs/W0.md",
       "depends_on": []
     },
     {
@@ -44,9 +40,7 @@
       "title": "Wave 2: Integration & Sync",
       "wave_file": ".plan/subject-autonomous-phases/waves/W2.json",
       "spec_file": ".plan/subject-autonomous-phases/specs/W2.md",
-      "depends_on": [
-        "W1"
-      ]
+      "depends_on": ["W1"]
     }
   ],
   "documents": []
