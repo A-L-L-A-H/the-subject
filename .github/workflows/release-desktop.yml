@@ -92,6 +92,9 @@ on:
       version:
         required: true
         type: string
+      parent_run_id:
+        required: true
+        type: string
       ref:
         required: true
         type: string
@@ -170,11 +173,11 @@ jobs:
       # pnpm checks the lockfile and policy before reusing this result. A missing
       # artifact leaves the cache empty, so installation runs the checks again.
       - name: Download dependency verification
-        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-dependency-verification
           path: ${{ runner.temp }}/pnpm-metadata
+          run-id: ${{ inputs.parent_run_id }}
 
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
