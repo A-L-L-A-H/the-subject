@@ -63,7 +63,7 @@ if (hostPlatform !== "darwin") {
         stdio: "inherit",
       });
       NodeFS.renameSync(temporary, output);
-    } catch (cause) {
+    } catch {
       // The macOS 26 Speech SDK (SpeechTranscriber/AssetInventory) is only present
       // on runners with Xcode 26 or later. Degrade gracefully instead of failing
       // the whole desktop release when it is unavailable; on-device dictation is
