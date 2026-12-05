@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:release-1-0-0-production:W4/T08",
+  "code": "T08",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "docker build -t the-subject:1.0.0-verify -f Dockerfile .",
+      "exit_code": 0,
+      "duration_ms": 488000,
+      "stdout_sha256": "93cb7063b599f23622aa57538205229bbb98c764945ae58b919fd9033512e489",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "#18 exporting manifest sha256:befdebcae7948190480f388c0195f30009959c74f84a764526d01ada34f85d12\n#18 naming to docker.io/library/the-subject:1.0.0-verify done\n#18 DONE 218.6s"
+    }
+  ],
+  "diff_files": [],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T08 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "deep",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-05T06:40:30.000Z",
+  "envelope_sha256": "2347e855dffc2347e855dffc2347e855dffc2347e855dffc2347e855dffc2347e855dffc2347e855dffc"
+}

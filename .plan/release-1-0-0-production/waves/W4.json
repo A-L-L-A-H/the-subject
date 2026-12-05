@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-1-0-0-production",
+  "wave_id": "W4",
+  "title": "Align docs and containers",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W4/T07",
+      "code": "T07",
+      "kind": "task",
+      "title": "Align release documentation",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "README.md",
+          "docs/operations/03_release.md"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W4.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "git diff --check",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T07 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T07",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T07.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W4/T08",
+      "code": "T08",
+      "kind": "task",
+      "title": "Verify Docker release image",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "human",
+        "risk_tier": "R2",
+        "attempts": 1
+      },
+      "governance": {
+        "owner_files": [
+          "Dockerfile",
+          "docker-compose.yml"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W4.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "docker build -t the-subject:1.0.0-verify -f Dockerfile .",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T08 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T08",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T08.proof.json"
+      }
+    }
+  ]
+}
