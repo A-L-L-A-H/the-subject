@@ -1103,9 +1103,24 @@ jobs:
             echo 'No release assets matched.' >&2
             exit 1
           fi
-          # Release may already exist (e.g., from Release Please). Use edit + upload instead of create.
-          if gh release view "$RELEASE_TAG" --json tagName -q .tagName 2>/dev/null; then
-            gh release edit "$RELEASE_TAG" "${flags[@]}"
+          # Release Please may have already created the tag and an empty release.
+          # `gh release create` then fails, so an existing release is edited and
+          # filled instead. `gh release edit` has no --generate-notes, so the
+          # generated notes are only used when the release is created.
+          if gh release view "$RELEASE_TAG" --json tagName -q .tagName >/dev/null 2>&1; then
+            edit_flags=(--verify-tag --title "$RELEASE_NAME" --target "$TARGET_COMMIT")
+            if [[ "$PRERELEASE" == "true" ]]; then
+              edit_flags+=(--prerelease)
+            fi
+            if [[ "$MAKE_LATEST" == "true" ]]; then
+              edit_flags+=(--latest)
+            else
+              edit_flags+=(--latest=false)
+            fi
+            if [[ -f release-notes.md ]]; then
+              edit_flags+=(--notes-file release-notes.md)
+            fi
+            gh release edit "$RELEASE_TAG" "${edit_flags[@]}"
             gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
           else
             gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
