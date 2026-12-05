@@ -88,6 +88,7 @@ export default defineConfig({
       "apps/mobile/modules/subject-highlights/cpp/generated/**",
       "apps/mobile/modules/subject-highlights/nitrogen/generated/**",
       "*.icon/**",
+      "CHANGELOG.md",
     ],
     sortPackageJson: {},
     overrides: [
