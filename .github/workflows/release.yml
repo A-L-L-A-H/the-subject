@@ -1047,36 +1047,80 @@ jobs:
 
       - name: Publish release
         if: needs.preflight.outputs.previous_tag != ''
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-        with:
-          tag_name: ${{ needs.preflight.outputs.tag }}
-          target_commitish: ${{ needs.preflight.outputs.ref }}
-          name: ${{ needs.preflight.outputs.release_name }}
-          generate_release_notes: ${{ hashFiles('release-notes.md') == '' }}
-          body_path: ${{ hashFiles('release-notes.md') != '' && 'release-notes.md' || '' }}
-          previous_tag: ${{ needs.preflight.outputs.previous_tag }}
-          prerelease: ${{ needs.preflight.outputs.is_prerelease }}
-          draft: ${{ needs.preflight.outputs.is_prerelease }}
-          make_latest: ${{ needs.preflight.outputs.make_latest }}
-          files: ${{ steps.release_files.outputs.files }}
-          fail_on_unmatched_files: true
-          token: ${{ github.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+          TARGET_COMMIT: ${{ needs.preflight.outputs.ref }}
+          RELEASE_NAME: ${{ needs.preflight.outputs.release_name }}
+          RELEASE_FILES: ${{ steps.release_files.outputs.files }}
+          PRERELEASE: ${{ needs.preflight.outputs.is_prerelease }}
+          MAKE_LATEST: ${{ needs.preflight.outputs.make_latest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--verify-tag --title "$RELEASE_NAME" --target "$TARGET_COMMIT")
+          if [[ "$PRERELEASE" == "true" ]]; then
+            flags+=(--prerelease --draft)
+          fi
+          if [[ "$MAKE_LATEST" == "true" ]]; then
+            flags+=(--latest)
+          else
+            flags+=(--latest=false)
+          fi
+          if [[ -f release-notes.md ]]; then
+            flags+=(--notes-file release-notes.md)
+          else
+            flags+=(--generate-notes)
+          fi
+          mapfile -t assets < <(printf '%s\n' "$RELEASE_FILES" | while IFS= read -r pattern; do
+            [[ -n "$pattern" ]] || continue
+            compgen -G "$pattern" || true
+          done | sort -u)
+          if [[ ${#assets[@]} -eq 0 ]]; then
+            echo 'No release assets matched.' >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
 
       - name: Publish first release
         if: needs.preflight.outputs.previous_tag == ''
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-        with:
-          tag_name: ${{ needs.preflight.outputs.tag }}
-          target_commitish: ${{ needs.preflight.outputs.ref }}
-          name: ${{ needs.preflight.outputs.release_name }}
-          generate_release_notes: ${{ needs.preflight.outputs.release_channel != 'preview' }}
-          body_path: ${{ needs.preflight.outputs.release_channel == 'preview' && 'release-notes.md' || '' }}
-          prerelease: ${{ needs.preflight.outputs.is_prerelease }}
-          draft: ${{ needs.preflight.outputs.is_prerelease }}
-          make_latest: ${{ needs.preflight.outputs.make_latest }}
-          files: ${{ steps.release_files.outputs.files }}
-          fail_on_unmatched_files: true
-          token: ${{ github.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+          TARGET_COMMIT: ${{ needs.preflight.outputs.ref }}
+          RELEASE_NAME: ${{ needs.preflight.outputs.release_name }}
+          RELEASE_FILES: ${{ steps.release_files.outputs.files }}
+          PRERELEASE: ${{ needs.preflight.outputs.is_prerelease }}
+          MAKE_LATEST: ${{ needs.preflight.outputs.make_latest }}
+          RELEASE_CHANNEL: ${{ needs.preflight.outputs.release_channel }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=(--verify-tag --title "$RELEASE_NAME" --target "$TARGET_COMMIT")
+          if [[ "$PRERELEASE" == "true" ]]; then
+            flags+=(--prerelease --draft)
+          fi
+          if [[ "$MAKE_LATEST" == "true" ]]; then
+            flags+=(--latest)
+          else
+            flags+=(--latest=false)
+          fi
+          if [[ "$RELEASE_CHANNEL" == "preview" ]]; then
+            flags+=(--notes-file release-notes.md)
+          else
+            flags+=(--generate-notes)
+          fi
+          mapfile -t assets < <(printf '%s\n' "$RELEASE_FILES" | while IFS= read -r pattern; do
+            [[ -n "$pattern" ]] || continue
+            compgen -G "$pattern" || true
+          done | sort -u)
+          if [[ ${#assets[@]} -eq 0 ]]; then
+            echo 'No release assets matched.' >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
 
       # The action keeps a stable release a draft until its assets finish uploading, but publishes a
       # prerelease first. Desktop clients update connected servers from the CLI archives as soon as
