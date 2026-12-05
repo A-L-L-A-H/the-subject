@@ -1103,7 +1103,13 @@ jobs:
             echo 'No release assets matched.' >&2
             exit 1
           fi
-          gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
+          # Release may already exist (e.g., from Release Please). Use edit + upload instead of create.
+          if gh release view "$RELEASE_TAG" --json tagName -q .tagName 2>/dev/null; then
+            gh release edit "$RELEASE_TAG" "${flags[@]}"
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
+          fi
 
       - name: Publish first release
         if: needs.preflight.outputs.previous_tag == ''
@@ -1142,6 +1148,7 @@ jobs:
             echo 'No release assets matched.' >&2
             exit 1
           fi
+          # First release won't exist yet, but use create for consistency
           gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
 
       # The action keeps a stable release a draft until its assets finish uploading, but publishes a
