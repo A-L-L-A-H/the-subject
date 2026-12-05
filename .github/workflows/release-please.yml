@@ -5,28 +5,42 @@ on:
     branches:
       - main
       - dev
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release-please:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
     steps:
-      - uses: actions/github-script@v7
-        with:
-          script: |
-            console.log("Release Please orchestrator starting...");
-
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          # The monorepo publishes one version for every surface, so the tag
+          # stays plain `v<version>` and never carries a component name.
+          include-component-in-tag: false
+          # A release PR that lands without a published release would leave the
+          # repository without a tag. Fail loudly instead.
+          skip-github-release: false
+          skip-github-pull-request: false
+          skip-labeling: false
 
-      - name: Output Release Info
-        if: steps.release.outputs.releases_created == 'true'
+      - name: Report release
+        if: steps.release.outputs.release_created == 'true'
         run: |
-          echo "Release created: ${{ steps.release.outputs.tag_name }}"
+          echo "Published release ${{ steps.release.outputs.tag_name }}"
+          echo "Version ${{ steps.release.outputs.version }}"

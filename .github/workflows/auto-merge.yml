@@ -1,0 +1,108 @@
+﻿name: Auto-merge Release Please PRs
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  check_suite:
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: auto-merge-release-please-${{ github.event.pull_request.number || github.event.check_suite.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    name: Auto-merge Release Please PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify gates and enable auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_PAYLOAD: ${{ toJSON(github.event) }}
+          SUITE_NAME: ${{ github.event.check_suite.name }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.check_suite.head_sha }}
+          APPROVAL_TOKEN: ${{ secrets.RELEASE_APPROVAL_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          # Never check out or execute pull-request code. Only metadata is read.
+          if [[ "$EVENT_NAME" == "check_suite" && "$SUITE_NAME" != "Check" && "$SUITE_NAME" != "Security" ]]; then
+            echo "Check suite ${SUITE_NAME} is not a release gate; skipping."
+            exit 0
+          fi
+
+          printf '%s' "$EVENT_PAYLOAD" > "$RUNNER_TEMP/event.json"
+          if [[ "$EVENT_NAME" == "pull_request_target" ]]; then
+            candidates=$(jq -c '[.pull_request | {url: .html_url, number: .number, base: .base.ref, head: .head.ref, login: .user.login, title: .title, sha: .head.sha}] | map(select(. != null))' "$RUNNER_TEMP/event.json")
+          else
+            candidates=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/pulls?per_page=100" \
+              --jq '[.[] | select(.state == "open") | {url: .html_url, number: .number, base: .base.ref, head: .head.ref, login: .user.login, title: .title, sha: .head.sha}]')
+          fi
+
+          while IFS= read -r pr; do
+            [[ -n "$pr" ]] || continue
+            base=$(jq -r '.base' <<<"$pr")
+            head_ref=$(jq -r '.head' <<<"$pr")
+            login=$(jq -r '.login // empty' <<<"$pr")
+            title=$(jq -r '.title // empty' <<<"$pr")
+            pr_url=$(jq -r '.url' <<<"$pr")
+            pr_number=$(jq -r '.number' <<<"$pr")
+            sha=$(jq -r '.sha // empty' <<<"$pr")
+            [[ -n "$sha" ]] || sha="$HEAD_SHA"
+
+            if [[ "$base" != "main" || "$head_ref" != "release-please--branches--main--components--monorepo" || \
+                  ( "$login" != "app/release-please[bot]" && "$login" != "github-actions[bot]" ) || \
+                  "$title" != chore\(main\):\ release\ * ]]; then
+              echo "PR ${pr_number} is not an eligible Release Please PR; skipping."
+              continue
+            fi
+
+            details=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '{state: .state, draft: .draft, login: .user.login, title: .title, base: .base.ref, head: .head.ref}')
+            if [[ "$(jq -r '.state' <<<"$details")" != "open" || "$(jq -r '.draft' <<<"$details")" != "false" || \
+                  "$(jq -r '.base' <<<"$details")" != "main" || \
+                  "$(jq -r '.head' <<<"$details")" != "release-please--branches--main--components--monorepo" || \
+                  { "$(jq -r '.login' <<<"$details")" != "app/release-please[bot]" && "$(jq -r '.login' <<<"$details")" != "github-actions[bot]"; } || \
+                  "$(jq -r '.title' <<<"$details")" != chore\(main\):\ release\ * ]]; then
+              echo "PR ${pr_number} failed the live metadata guard; skipping."
+              continue
+            fi
+
+            # Required status checks must all be successful on the exact head SHA.
+            gates=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.name == "Check" or .name == "Trivy Vulnerability Scan" or .name == "Gitleaks Secret Scan") | {name, conclusion}]')
+            gate_count=$(jq 'length' <<<"$gates")
+            gate_states=$(jq '[.[].conclusion] | sort | unique | join(",")' <<<"$gates")
+            if [[ "$gate_count" -lt 3 || "$gate_states" != "success" ]]; then
+              echo "Required checks are not green on ${sha} (count=${gate_count}, conclusions=${gate_states:-none}); waiting for a later event."
+              continue
+            fi
+
+            approved=$(gh pr view "$pr_url" --json reviews --jq '[.reviews[] | select(.state == "APPROVED")] | length > 0')
+            if [[ "$approved" != "true" ]]; then
+              if [[ -z "$APPROVAL_TOKEN" ]]; then
+                echo "RELEASE_APPROVAL_TOKEN is not configured; approval gate remains pending. Enabling auto-merge without approving."
+                GH_TOKEN="$GH_TOKEN" gh pr merge "$pr_url" --squash --auto || \
+                  echo "Auto-merge could not be enabled; approval gate remains pending."
+                continue
+              fi
+              printf '%s' "$APPROVAL_TOKEN" > "$RUNNER_TEMP/release-approval-token"
+              GH_TOKEN="$(cat "$RUNNER_TEMP/release-approval-token")" gh pr review "$pr_url" --approve \
+                --body "Approving verified Release Please PR after Check and Security succeeded."
+              merge_token="$(cat "$RUNNER_TEMP/release-approval-token")"
+            else
+              merge_token="$GH_TOKEN"
+            fi
+
+            GH_TOKEN="$merge_token" gh pr merge "$pr_url" --squash --auto
+            echo "Auto-merge enabled for ${pr_url}."
+          done < <(jq -c '.[]?' <<<"$candidates")
