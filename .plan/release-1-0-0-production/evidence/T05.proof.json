@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:release-1-0-0-production:W3/T05",
+  "code": "T05",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "node --test .github/scripts/workflow-credentials.test.cjs",
+      "exit_code": 0,
+      "duration_ms": 77357,
+      "stdout_sha256": "b36edaf321b1630665002d622ccf3826f934cd3d0107965950431787829d491c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "✔ npm publishing is bound to the environment that admits only main and v* tags (5.0405ms)\n✔ the build record tags the named commit only when it is on the workflow's ref (76550.8289ms)\n✔ release deploys give the Vercel token to the deploy step only (2.0969ms)\n✔ the release version bump is pushed by a job that installs nothing, with a token for this repository only (0.9073ms)\n✔ the Vite+ toolchain i"
+    }
+  ],
+  "diff_files": [
+    ".github/scripts/workflow-credentials.test.cjs",
+    ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md",
+    ".plan/release-1-0-0-production/manifest.json",
+    ".plan/release-1-0-0-production/specs/W0.md",
+    ".plan/release-1-0-0-production/specs/W1.md",
+    ".plan/release-1-0-0-production/specs/W2.md",
+    ".plan/release-1-0-0-production/specs/W3.md",
+    ".plan/release-1-0-0-production/specs/W4.md",
+    ".plan/release-1-0-0-production/specs/W5.md",
+    ".plan/release-1-0-0-production/waves/W0.json",
+    ".plan/release-1-0-0-production/waves/W1.json",
+    ".plan/release-1-0-0-production/waves/W2.json",
+    ".plan/release-1-0-0-production/waves/W3.json",
+    ".plan/release-1-0-0-production/waves/W4.json",
+    ".plan/release-1-0-0-production/waves/W5.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T05 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "standard",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T19:00:05.337Z",
+  "envelope_sha256": "7f3af0ad9543cdd872d94486edfb32f51317598d056f716f4b95e95ed7847153"
+}

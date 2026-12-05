@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-1-0-0-production",
+  "wave_id": "W1",
+  "title": "Reconcile source diff",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Reconcile release manifests",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R1",
+        "attempts": 1
+      },
+      "governance": {
+        "owner_files": [
+          "package.json",
+          "bun.lock",
+          "apps/mobile/package.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun install --lockfile-only --ignore-scripts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git diff --check",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Root mobile and lockfile align to 1.0.0",
+          "git diff check passes"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T01.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W1/T02",
+      "code": "T02",
+      "kind": "task",
+      "title": "Reconcile server and client manifests",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/server/package.json",
+          "apps/desktop/package.json",
+          "apps/web/package.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node -e \"for (const f of ['apps/server/package.json','apps/desktop/package.json','apps/web/package.json']) { const p=require('./'+f); if(p.version!=='1.0.0') process.exit(1); console.log(f+': '+p.version) }\"",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "Server Desktop and Web manifests declare 1.0.0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T02",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T02.proof.json"
+      }
+    }
+  ]
+}

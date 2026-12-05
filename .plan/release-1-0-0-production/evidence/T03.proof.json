@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:release-1-0-0-production:W2/T03",
+  "code": "T03",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "vp test run apps/mobile/app.config.test.ts",
+      "exit_code": 0,
+      "duration_ms": 39500,
+      "stdout_sha256": "0c5980174e57e2d870880ccdf9a62b6519d6585d0cd6262bc253f7f306790fc4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "\n RUN  v5.1.1 Z:/RZ/repository/ecosystem/A-L-L-A-H/the-subject\n\n\n Test Files  1 passed (1)\n      Tests  6 passed (6)\n   Start at  03:05:05\n   Duration  8.00s (transform 67%, setup 28%, import 3%, tests 3%)\n\n\n"
+    }
+  ],
+  "diff_files": [
+    ".plan/memory/episodes.jsonl",
+    "apps/mobile/app.config.test.ts",
+    "apps/mobile/app.config.ts",
+    "apps/mobile/eas.json",
+    ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md",
+    ".plan/release-1-0-0-production/evidence/T01.proof.json",
+    ".plan/release-1-0-0-production/evidence/T02.proof.json",
+    ".plan/release-1-0-0-production/evidence/T05.proof.json",
+    ".plan/release-1-0-0-production/manifest.json",
+    ".plan/release-1-0-0-production/specs/W0.md",
+    ".plan/release-1-0-0-production/specs/W1.md",
+    ".plan/release-1-0-0-production/specs/W2.md",
+    ".plan/release-1-0-0-production/specs/W3.md",
+    ".plan/release-1-0-0-production/specs/W4.md",
+    ".plan/release-1-0-0-production/specs/W5.md",
+    ".plan/release-1-0-0-production/waves/W0.json",
+    ".plan/release-1-0-0-production/waves/W1.json",
+    ".plan/release-1-0-0-production/waves/W2.json",
+    ".plan/release-1-0-0-production/waves/W3.json",
+    ".plan/release-1-0-0-production/waves/W4.json",
+    ".plan/release-1-0-0-production/waves/W5.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T03 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T20:05:25.867Z",
+  "envelope_sha256": "5bf977e0570ac3dbf0844d97e449a833925a0a4d1558f5575e33a4b016015431"
+}

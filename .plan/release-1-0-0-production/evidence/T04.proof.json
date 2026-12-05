@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:release-1-0-0-production:W2/T04",
+  "code": "T04",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "node --test .github/scripts/relay-state-output.test.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; bun scripts/release-smoke.ts",
+      "exit_code": 0,
+      "duration_ms": 27156,
+      "stdout_sha256": "a105d2542692691c2b63356faf31ee7845bea54c33d1e1ca23faf0427138458b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "✔ extracts tracing config from plain JSON (10303.699ms)\n✔ extracts tracing config after progress output (2072.4906ms)\n✔ rejects failed CLI even with valid JSON without writing config (626.1116ms)\n✔ rejects missing JSON without writing config (604.8066ms)\n✔ rejects malformed JSON without writing config (331.7491ms)\n✔ rejects missing token without writing config (640.1093ms)\nℹ tests 6\nℹ suites 0\nℹ p"
+    }
+  ],
+  "diff_files": [
+    ".github/scripts/relay-state-output.test.cjs",
+    ".plan/memory/episodes.jsonl",
+    "scripts/release-smoke.ts",
+    ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md",
+    ".plan/release-1-0-0-production/evidence/T01.proof.json",
+    ".plan/release-1-0-0-production/evidence/T02.proof.json",
+    ".plan/release-1-0-0-production/evidence/T03.proof.json",
+    ".plan/release-1-0-0-production/evidence/T05.proof.json",
+    ".plan/release-1-0-0-production/manifest.json",
+    ".plan/release-1-0-0-production/specs/W0.md",
+    ".plan/release-1-0-0-production/specs/W1.md",
+    ".plan/release-1-0-0-production/specs/W2.md",
+    ".plan/release-1-0-0-production/specs/W3.md",
+    ".plan/release-1-0-0-production/specs/W4.md",
+    ".plan/release-1-0-0-production/specs/W5.md",
+    ".plan/release-1-0-0-production/waves/W0.json",
+    ".plan/release-1-0-0-production/waves/W1.json",
+    ".plan/release-1-0-0-production/waves/W2.json",
+    ".plan/release-1-0-0-production/waves/W3.json",
+    ".plan/release-1-0-0-production/waves/W4.json",
+    ".plan/release-1-0-0-production/waves/W5.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T04 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-04T20:07:49.987Z",
+  "envelope_sha256": "dd2559ba08d8d620b03488fb8b920edee0d7bc9d985200615dc98a7a91c62211"
+}

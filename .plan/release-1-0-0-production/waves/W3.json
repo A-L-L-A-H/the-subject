@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-1-0-0-production",
+  "wave_id": "W3",
+  "title": "Complete release workflows",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W3/T05",
+      "code": "T05",
+      "kind": "task",
+      "title": "Repair workflow credentials tests",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "standard",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          ".github/scripts/workflow-credentials.test.cjs",
+          ".github/scripts/set-release-version.cjs",
+          ".github/scripts/set-mobile-version.cjs"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W3.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node --test .github/scripts/workflow-credentials.test.cjs",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T05 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T05",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T05.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W3/T06",
+      "code": "T06",
+      "kind": "task",
+      "title": "Complete release workflow",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "deep",
+        "risk_tier": "R2",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          ".github/workflows/release.yml",
+          ".github/workflows/release-desktop.yml"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": [
+          "T05"
+        ]
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W3.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node --test .github/scripts/workflow-credentials.test.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git diff --check",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T06 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T06",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T06.proof.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "release-1-0-0-production",
+  "wave_id": "W2",
+  "title": "Repair release tests",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W2/T03",
+      "code": "T03",
+      "kind": "task",
+      "title": "Repair mobile release tests",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          "apps/mobile/app.config.test.ts",
+          "apps/mobile/app.config.ts",
+          "apps/mobile/eas.json"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W2.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "vp test run apps/mobile/app.config.test.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T03 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T03",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T03.proof.json"
+      }
+    },
+    {
+      "urn": "urn:mw:work:local/repo:release-1-0-0-production:W2/T04",
+      "code": "T04",
+      "kind": "task",
+      "title": "Repair relay and smoke tests",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [
+          ".github/scripts/relay-state-output.test.cjs",
+          "scripts/release-smoke.ts"
+        ],
+        "owner_globs": [],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/release-1-0-0-production/specs/W2.md"
+        ],
+        "adr_files": [
+          ".plan/release-1-0-0-production/ADR-001-release-1-0-0-production.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "node --test .github/scripts/relay-state-output.test.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; bun scripts/release-smoke.ts",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T04 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T04",
+        "evidence_ref": ".plan/release-1-0-0-production/evidence/T04.proof.json"
+      }
+    }
+  ]
+}
