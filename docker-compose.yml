@@ -3,7 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ghcr.io/a-l-l-a-h/the-subject:latest
+    image: ghcr.io/a-l-l-a-h/the-subject:1.0.0
+    pull_policy: missing
     container_name: thesubject
     restart: unless-stopped
     ports:

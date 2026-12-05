@@ -16,6 +16,11 @@ RUN bun install --frozen-lockfile \
   && mkdir -p /app/apps/server/node_modules
 
 FROM oven/bun:1-debian AS runtime
+
+LABEL org.opencontainers.image.title="The Subject" \
+  org.opencontainers.image.description="Self-hosted The Subject server and Web UI" \
+  org.opencontainers.image.source="https://github.com/A-L-L-A-H/the-subject" \
+  org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 
 RUN apt-get update \

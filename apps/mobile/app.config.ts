@@ -244,7 +244,7 @@ const config: ExpoConfig = {
   slug: "the-subject",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.THESUBJECT_MOBILE_VERSION ?? "2.4.0",
+  version: repoEnv.THESUBJECT_MOBILE_VERSION ?? "1.0.0",
   runtimeVersion: {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,

@@ -4,108 +4,185 @@
   <strong>Self-hosted, anti-mainstream control plane for coding agents across Desktop, Web, CLI, and Mobile.</strong>
 </p>
 
-The Subject is a unified cockpit for driving local or remote coding agents (`Codex`, `Claude Code`, `Cursor`, `OpenCode`, `Grok Build`, `Antigravity`, `Kiro`, `Pi`, `Muse Code`, `fx`, and any [ACP](./docs/user/providers-acp.md) agent) behind a single event-sourced WebSocket/Effect runtime — **bring your own subscriptions/keys**, zero mandatory SaaS lock-in, and zero external auth bloat.
+The Subject is a unified cockpit for driving local or remote coding agents (`Codex`, `Claude Code`, `Cursor`, `OpenCode`, `Grok Build`, `Antigravity`, `Kiro`, `Pi`, `Muse Code`, `fx`, and any [ACP](./docs/user/providers-acp.md) agent) behind a single event-sourced WebSocket/Effect runtime — bring your own subscriptions or keys, with no mandatory SaaS lock-in.
+
+**Production release: `1.0.0`**
 
 ---
 
-## What The Subject Does (End-to-End Flow)
+## What The Subject Does
 
-Think of **The Subject Server** as the host runtime running where your code and agent CLIs live (your Windows/macOS/Linux PC, home server, or VPS), while **Desktop**, **Web**, **CLI**, and **Mobile** act as fast synchronized cockpits connected to one or more environments.
+The **Subject Server** runs where repositories and coding-agent CLIs live. Desktop, Web, CLI, and Mobile are synchronized clients for one or more environments.
 
-```
+```text
 Your Host (Code + Git + Agent CLIs)
-  └── The Subject Server (Bun 1.4.5 LTS · SQLite WAL · WebSocket/Effect)
-        ├── Desktop App (Electron · native terminal, preview browser, snapshots)
-        ├── Web UI (served locally or self-hosted at port 3773)
-        ├── CLI (`thesubject` · server, pairing, workflows, doctor)
-        └── Mobile App (iOS & Android · approve, steer, inspect diffs remotely)
+  └── The Subject Server (Bun 1.4.5+ · SQLite WAL · WebSocket/Effect)
+        ├── Desktop App (Electron · terminal, preview browser, snapshots)
+        ├── Web UI (local or self-hosted at port 3773)
+        ├── CLI (`t3` · server, pairing, workflows, diagnostics)
+        └── Mobile App (iOS & Android · approval, steering, diffs)
 ```
 
 ---
 
-## Onboarding to Daily Mastery
+## Install and Use 1.0.0
 
-### 1. Install & Launch
+Choose the intended surface below. A successful workflow configuration or package manifest is not proof that a registry or store endpoint is already public.
 
-Choose the surface that fits your setup:
+### Server and Docker
 
-- **Windows / macOS / Linux Desktop App:** Run `bun run dist:desktop:win:x64` (or `bun run --cwd apps/desktop start` during development) to launch the Electron cockpit with bundled server, native terminal, and built-in preview browser.
-- **Self-Hosted Docker Server:**
-  ```bash
-  cp .env.example .env
-  docker compose up -d --build
-  ```
-  Listens on `http://localhost:3773` (`GET /health`) and persists state in `/data`.
-- **From Source CLI (Requires `bun@1.4.5` LTS):**
-  ```bash
-  bun install
-  bun x vp run --filter thesubject build
-  bun apps/server/dist/bin.mjs --host 0.0.0.0 --port 3773 --no-browser
-  ```
-  Or for monorepo development: `bun run dev`.
+**Source build (local):** Build and run The Subject directly from this checkout:
 
-### 2. First-Run Onboarding & Theme DNA
+```bash
+cp .env.example .env
+docker compose build thesubject
+docker compose up -d thesubject
+curl http://localhost:3773/health
+```
 
-1. **Welcome Screen:** On first launch, The Subject scans your machine for installed coding-agent CLIs and lets you import existing **Claude Code**, **Codex**, or **Pi** sessions (see [Welcome page](./docs/user/welcome-page.md)).
-2. **Choose Your Visual DNA (`@thesubject/design-tokens`):** Pick between built-in **`tactical-hud`** (high-contrast dark cockpit) or **`zine-riot`** (ink-on-cream editorial), plus `"subtle"` motion defaults that avoid idle GPU spikes ([Appearance & themes](./docs/user/appearance.md)).
-3. **Local Auth (Headless / Remote):** When exposing the server beyond `127.0.0.1`, configure local accounts verified with `argon2id` + HMAC sessions via `thesubject auth` — zero Clerk or external identity SaaS required.
+Or run the server directly with Bun `1.4.5` or newer:
 
-### 3. Connect Your Coding Agents (BYOS)
+```bash
+bun install
+bun x vp run --filter thesubject build
+bun apps/server/dist/bin.mjs --host 0.0.0.0 --port 3773 --no-browser
+```
 
-Open **Settings -> Providers** (or authenticate in your terminal) for at least one installed agent:
+For local development, `bun run dev` starts the monorepo development server and web UI.
 
-- **Direct Sign-In / Auto-Detect:** Codex (`codex login`), Claude Code (`claude auth login`), Antigravity, Cursor, OpenCode, Kiro, Pi, Grok Build, Muse Code, fx, or custom **ACP** binaries.
-- Your source code and prompts go directly from your host machine to your chosen provider — never through third-party The Subject cloud servers.
+**Release GHCR image (when a stable workflow run has actually published it):**
 
-### 4. Daily Coding Workflow
+```bash
+cp .env.example .env
+docker pull ghcr.io/a-l-l-a-h/the-subject:1.0.0
+docker compose up -d --no-build thesubject
+curl http://localhost:3773/health
+```
 
-1. **Add a Project:** Point to a Git repo, a multi-repo workspace folder, or start a scratch thread without a folder ([Projects](./docs/user/multi-repo-projects.md)).
-2. **Spawn Threads & Isolated Worktrees:** Open a thread in the main checkout, or select **New worktree** so multiple agents implement features in parallel on isolated branches without file conflicts ([Working with threads](./docs/user/thread-sidebar.md)).
-3. **Steer & Control Permissions:** Set per-thread safety modes (**Supervised**, **Auto-accept edits**, **Auto**, or **Full access**), queue follow-ups mid-turn, or delegate subtasks to parallel subagents ([Permission modes](./docs/user/permission-modes.md)).
-4. **Inspect Live Diffs, Terminal & Preview:** Review turn-by-turn diffs with inline comments, open integrated host terminals, capture desktop window **SnapShots**, or inspect live web apps inside the built-in preview browser ([Diffs](./docs/user/diffs.md), [Built-in browser](./docs/user/browser.md)).
-5. **Create & Watch Pull Requests:** Push commits and review/create PRs directly with **GitHub**, **GitLab**, or **Forgejo** ([Source control](./docs/user/source-control.md)).
+The release workflow is configured to publish stable `ghcr.io/a-l-l-a-h/the-subject:1.0.0` and move `latest`; it is configured to publish nightlies under immutable `nightly-<YYYYMMDD>-<run>-<short-sha>` tags. These are workflow intentions, not evidence that a registry is accessible. Verify availability with `docker pull` and do not treat this as proof until the pull succeeds. Compose also supports `docker compose build thesubject` for a local source build, so the GHCR and source paths are separate.
 
-### 5. Remote Access & Mobile Pairing
+The compose service listens on `http://localhost:${THESUBJECT_PORT:-3773}`, stores persistent host state in `/data`, and exposes the Web UI and API. Review [docker-compose.yml](./docker-compose.yml) and [.env.example](./.env.example) before exposing the host beyond localhost.
 
-Control long-running tasks away from your desk:
+### Desktop
 
-- Start the background host daemon (`thesubject up`) and generate a one-time pairing token / QR code (`thesubject pair`).
-- Connect from another browser or the **iOS / Android** app over LAN, **Tailscale Serve**, or self-hosted relay ([Remote access](./docs/user/remote-access.md)).
+Desktop source and development launch:
 
-### 6. Automation, Diagnostics & Maintenance
+```bash
+bun run start:desktop
+```
 
-- **Durable Workflows & Schedules:** Run multi-stage automated workflows, scheduled prompts, and webhook triggers ([Workflows](./docs/user/workflows.md), [`subject.json`](./docs/user/t3-json.md)).
-- **Health & Repairs:** Run `thesubject doctor` to inspect/repair SQLite WAL state or `thesubject trace` for diagnostics ([CLI reference](./docs/user/cli.md)).
+This repository's release workflow builds platform installers and attaches them to GitHub Releases. Download a Desktop installer from [GitHub Releases](https://github.com/A-L-L-A-H/the-subject/releases) only after confirming that the desired `1.0.0` assets are listed. Desktop includes the Electron cockpit, bundled server, native terminal, preview browser, and project/worktree controls. Desktop installs the host runtime automatically. Other machines and browser/mobile clients can connect after [remote access](./docs/user/remote-access.md) is configured.
+
+### CLI / npm
+
+The CLI launcher package name is **`t3`**. The release workflow is configured to publish stable/nightly launcher packages with npm trusted publishing, but this repository does not independently prove that `t3@1.0.0` is currently resolvable. Verify the registry first:
+
+```bash
+npm view t3@1.0.0 version
+npx t3@1.0.0 --help
+npx t3@1.0.0 serve
+```
+
+Use the platform installer endpoints only when their availability is verified externally:
+
+```bash
+# macOS / Linux, after verifying https://t3.codes/install.sh
+curl -fsSL https://t3.codes/install.sh | sh
+
+# Windows PowerShell, after verifying https://t3.codes/install.ps1
+irm https://t3.codes/install.ps1 | iex
+```
+
+Common commands: `t3`, `t3 serve`, `t3 up`, `t3 pair`, `t3 status`, `t3 update`, `t3 service`, `t3 doctor`, and `t3 thread`. The complete command list is in the [CLI reference](./docs/user/cli.md).
+
+### Web
+
+Open `http://localhost:3773` after starting the server, Desktop, or Docker host. The web UI is the same project/thread/workflow surface available in Desktop. For access outside the host, configure [remote access](./docs/user/remote-access.md), then open the server URL or pairing link on the other device.
+
+### Mobile
+
+The mobile source is an Expo / React Native iOS and Android client. Run it from the source checkout with the normal Expo/React Native tooling:
+
+```bash
+bun install
+cd apps/mobile
+bun run ios       # macOS with Xcode configured
+bun run android   # Android SDK/emulator configured
+```
+
+`apps/mobile/package.json` defaults the mobile app to display version `1.0.0`, and `apps/mobile/eas.json` defines development, preview, TestFlight, and production build profiles. Those files configure local/EAS builds only; they do not establish an App Store or Google Play listing. No repository workflow in this checkout is evidence of store approval or publication. Pair a phone with a running server over LAN, Tailscale, or The Subject Connect, then approve, steer, and inspect threads remotely.
+
+---
+
+## First-Run Onboarding
+
+1. **Welcome:** Add at least one provider under **Settings → Providers** or import an existing Claude Code, Codex, or Pi session ([Welcome page](./docs/user/welcome-page.md)).
+2. **Visual DNA:** Choose `tactical-hud` or `zine-riot`; motion defaults to `subtle` ([Appearance](./docs/user/appearance.md)).
+3. **Add a project:** Point to a Git repository or folder, or start a scratch thread ([Projects](./docs/user/multi-repo-projects.md)).
+4. **Start a thread:** Select a provider and permission mode, then review diffs and terminal output ([Working with threads](./docs/user/thread-sidebar.md), [Permission modes](./docs/user/permission-modes.md)).
+5. **Pair remotely:** Start `t3 up`, create a pairing link with `t3 pair`, or configure **Settings → Sharing & access** ([Remote access](./docs/user/remote-access.md)).
+
+---
+
+## Coding-Agent Providers
+
+Open **Settings → Providers** and authenticate at least one installed coding agent:
+
+- Codex: `codex login`
+- Claude Code: `claude auth login`
+- Cursor: `agent login`
+- OpenCode: `opencode auth login`
+- Kiro: `kiro-cli login`
+- Grok Build: `grok login`
+- Pi: run `pi`, then `/login`
+- Muse Code: `muse login`
+- fx: `fx login`
+- Antigravity and custom ACP agents: configure them through the provider UI
+
+You can also connect provider instances from the UI. Provider authentication happens on the machine or environment that runs the agent; The Subject does not resell tokens or require a hosted account for local use.
+
+---
+
+## Daily Workflows
+
+- **Parallel work:** Start threads in the main checkout or isolate changes in Git worktrees ([Working with threads](./docs/user/thread-sidebar.md)).
+- **Control:** Queue follow-ups, switch providers, and choose Supervised, Auto-accept edits, Auto, or Full access ([Permission modes](./docs/user/permission-modes.md)).
+- **Review:** Inspect turn diffs, integrated terminals, source-control changes, and live preview pages ([Diffs](./docs/user/diffs.md), [Built-in browser](./docs/user/browser.md)).
+- **Automate:** Run workflows and schedules or add repository actions in `subject.json` ([Workflows](./docs/user/workflows.md), [Project configuration](./docs/user/t3-json.md)).
+- **Maintain:** Run `t3 doctor` for database checks or `t3 trace summary` for diagnostics ([CLI reference](./docs/user/cli.md)).
 
 See the complete [User Guide Index](./docs/user/README.md) for feature-by-feature documentation.
 
 ---
 
-## Core Architecture & Design DNA
+## Architecture and Design
 
-- **Self-Hosted by Default:** Local session verification (`argon2id` under Bun with `scrypt` fallback + HMAC), zero external auth dependencies, clean multi-stage `oven/bun:1-debian` Docker runtime on `/data` with `/health` probes.
-- **Anti-Mainstream DNA (`@thesubject/design-tokens` & `@thesubject/design-ui`):** `tactical-hud` dark cockpit and `zine-riot` ink/cream themes (`shonen-anime` and `cozy-story` presets supported), paired with `"subtle"` motion defaults.
-- **Focused Source Control:** Supports GitHub, GitLab, and Forgejo.
-- **Moonwitness Ready (`@thesubject/intelligence`):** Contract landing zone for local AI runtimes, hybrid model routing, and provenance-backed knowledge/corpus indexing. See [MIGRATION_CONTRACTS.md](./docs/architecture/MIGRATION_CONTRACTS.md).
+- **Self-hosted by default:** Local auth uses `argon2id` with an `scrypt` fallback and HMAC sessions. SQLite WAL state persists under The Subject's host data directory.
+- **Docker runtime:** The production image uses Bun 1.x on Debian and serves `/health` while persisting `/data`.
+- **Anti-mainstream visual DNA:** `tactical-hud`, `zine-riot`, and motion presets are supplied through the design packages.
+- **Provider agnostic:** Support includes provider CLIs and [ACP](./docs/user/providers-acp.md) agents.
+- **Source control:** GitHub, GitLab, and Forgejo integrations cover diffs and pull/merge-request workflows.
 
 ## Workspace Structure
 
-- `apps/server` — Event-sourced Effect orchestration server, local auth, MCP/ACP bridges, WebSocket transport, and static web bundle host.
-- `apps/web` — Modular React + Vite UI (`src/{branding,theme,stores,workspace,components,routes}`).
-- `apps/desktop` — Electron desktop wrapper with single-instance coordination, SnapShots, and native preview browser.
-- `apps/mobile` — Expo / React Native client for iOS and Android.
-- `packages/design-tokens` — `@thesubject/design-tokens`: DNA presets, Riot palette, `--ts-*` / `--mw-*` CSS tokens.
-- `packages/design-ui` — `@thesubject/design-ui`: `applyGenreDna`, `BrandMark`, `InkPanel`, `RiotBadge`, `GenreDnaBadge`.
-- `packages/intelligence` — `@thesubject/intelligence`: Local AI runtime, routing policy, knowledge/corpus & research contracts.
-- `packages/contracts`, `packages/shared`, `packages/client-runtime` — Shared schemas, pure helpers, and multi-surface client state.
+- `apps/server` — Effect orchestration server, auth, MCP/ACP bridges, WebSocket transport, and web bundle host.
+- `apps/web` — React + Vite web UI.
+- `apps/desktop` — Electron desktop shell and native integrations.
+- `apps/mobile` — Expo / React Native iOS and Android client.
+- `packages/design-tokens` — `@thesubject/design-tokens` DNA palettes and CSS tokens.
+- `packages/design-ui` — `@thesubject/design-ui` shared branded components.
+- `packages/intelligence` — `@thesubject/intelligence` local-runtime and knowledge contracts.
+- `packages/contracts`, `packages/shared`, `packages/client-runtime` — Shared schemas, helpers, and client state.
 
-## Verification & CI
+## Verification and Releases
 
-- **Check Pipeline (`.github/workflows/check.yml`):** Formatting (`vp fmt --check`), linting (`vp lint`), self-host brand/auth guardrails (`check-brand-auth.cjs`), dead-file check (`knip:check:files`), unit tests, production bundle build (`thesubject`), and live `/health` smoke test.
-- **Security Pipeline (`.github/workflows/security.yml`):** Secret scanning (`gitleaks`), filesystem vulnerability scan (`trivy`), and dependency audit (`bun audit`).
-- **Release Pipeline (`.github/workflows/release.yml`):** Builds server/web tarballs, SHA256 checksums, Docker image verification, and GitHub Releases (`v*.*.*`).
+- **Check pipeline:** Formatting, linting, brand/auth guards, dead-file checks, tests, production builds, and `/health` smoke tests.
+- **Security pipeline:** Secret scanning, filesystem vulnerability scanning, and dependency auditing.
+- **Release pipeline:** Server and web artifacts, desktop installers, checksums, Docker verification, npm launcher publishing, and GitHub Releases.
 
-## License & Trademarks
+For maintainers, use [03_release.md](./docs/operations/03_release.md).
+
+## License and Trademarks
 
 - Source code is licensed under the [MIT License](./LICENSE).
 - Brand assets, wordmarks, and trademarks remain governed by [TRADEMARK.md](./TRADEMARK.md).
