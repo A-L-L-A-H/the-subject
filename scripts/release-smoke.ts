@@ -13,6 +13,7 @@ const workspaceFiles = [
   "package.json",
   "bun.lock",
   "bunfig.toml",
+  "evals/package.json",
   "apps/server/package.json",
   "apps/desktop/package.json",
   "apps/web/package.json",
@@ -27,9 +28,12 @@ const workspaceFiles = [
   "packages/design-tokens/package.json",
   "packages/design-ui/package.json",
   "packages/intelligence/package.json",
+  "packages/llm-router/package.json",
+  "packages/provider-subject-agent/package.json",
   "packages/shared/package.json",
   "packages/ssh/package.json",
   "packages/tailscale/package.json",
+  "packages/vite-config/package.json",
   "packages/provider-core/package.json",
   "packages/provider-testing/package.json",
   "packages/provider-pi/package.json",
@@ -87,13 +91,13 @@ function writeMacManifestFixtures(targetRoot: string): { arm64Path: string; x64P
     arm64Path,
     `version: 9.9.9-smoke.0
 files:
-  - url: T3-Code-9.9.9-smoke.0-arm64.zip
+  - url: The-Subject-9.9.9-smoke.0-arm64.zip
     sha512: arm64zip
     size: 125621344
-  - url: T3-Code-9.9.9-smoke.0-arm64.dmg
+  - url: The-Subject-9.9.9-smoke.0-arm64.dmg
     sha512: arm64dmg
     size: 131754935
-path: T3-Code-9.9.9-smoke.0-arm64.zip
+path: The-Subject-9.9.9-smoke.0-arm64.zip
 sha512: arm64zip
 releaseDate: '2026-03-08T10:32:14.587Z'
 `,
@@ -103,13 +107,13 @@ releaseDate: '2026-03-08T10:32:14.587Z'
     x64Path,
     `version: 9.9.9-smoke.0
 files:
-  - url: T3-Code-9.9.9-smoke.0-x64.zip
+  - url: The-Subject-9.9.9-smoke.0-x64.zip
     sha512: x64zip
     size: 132000112
-  - url: T3-Code-9.9.9-smoke.0-x64.dmg
+  - url: The-Subject-9.9.9-smoke.0-x64.dmg
     sha512: x64dmg
     size: 138148807
-path: T3-Code-9.9.9-smoke.0-x64.zip
+path: The-Subject-9.9.9-smoke.0-x64.zip
 sha512: x64zip
 releaseDate: '2026-03-08T10:36:07.540Z'
 `,
@@ -132,13 +136,13 @@ function writeWindowsManifestFixtures(
     arm64Path,
     `version: 9.9.9-smoke.0
 files:
-  - url: T3-Code-9.9.9-smoke.0-arm64.exe
+  - url: The-Subject-9.9.9-smoke.0-arm64.exe
     sha512: arm64exe
     size: 126621344
-  - url: T3-Code-9.9.9-smoke.0-arm64.exe.blockmap
+  - url: The-Subject-9.9.9-smoke.0-arm64.exe.blockmap
     sha512: arm64blockmap
     size: 152344
-path: T3-Code-9.9.9-smoke.0-arm64.exe
+path: The-Subject-9.9.9-smoke.0-arm64.exe
 sha512: arm64exe
 releaseDate: '2026-03-08T10:32:14.587Z'
 `,
@@ -148,13 +152,13 @@ releaseDate: '2026-03-08T10:32:14.587Z'
     x64Path,
     `version: 9.9.9-smoke.0
 files:
-  - url: T3-Code-9.9.9-smoke.0-x64.exe
+  - url: The-Subject-9.9.9-smoke.0-x64.exe
     sha512: x64exe
     size: 132000112
-  - url: T3-Code-9.9.9-smoke.0-x64.exe.blockmap
+  - url: The-Subject-9.9.9-smoke.0-x64.exe.blockmap
     sha512: x64blockmap
     size: 160112
-path: T3-Code-9.9.9-smoke.0-x64.exe
+path: The-Subject-9.9.9-smoke.0-x64.exe
 sha512: x64exe
 releaseDate: '2026-03-08T10:36:07.540Z'
 `,
@@ -213,11 +217,41 @@ function assertMissing(path: string, message: string): void {
   }
 }
 
+function findNodeExecutable(): string {
+  if (process.env.OS !== "Windows_NT") return "node";
+
+  try {
+    const output = NodeChildProcess.execFileSync("where.exe", ["node.exe"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    for (const candidate of output
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)) {
+      try {
+        const resolved = NodeChildProcess.execFileSync(candidate, ["-p", "process.execPath"], {
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "ignore"],
+        }).trim();
+        if (/\\node(?:\.exe)?$/i.test(resolved) || /node\/bin\/node$/i.test(resolved)) {
+          return candidate;
+        }
+      } catch {}
+    }
+  } catch {}
+
+  throw new Error(
+    "A Node.js executable is required to run release smoke checks; Bun cannot replace Node for .cjs/.ts scripts.",
+  );
+}
+
+const nodeExecutable = findNodeExecutable();
 const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-release-smoke-"));
 
 try {
   NodeChildProcess.execFileSync(
-    process.execPath,
+    nodeExecutable,
     ["--test", NodePath.resolve(repoRoot, ".github/scripts/relay-state-output.test.cjs")],
     { stdio: "inherit" },
   );
@@ -225,7 +259,7 @@ try {
   copyWorkspaceManifestFixture(tempRoot);
 
   NodeChildProcess.execFileSync(
-    process.execPath,
+    nodeExecutable,
     [
       NodePath.resolve(repoRoot, "scripts/update-release-package-versions.ts"),
       "9.9.9-smoke.0",
@@ -256,7 +290,7 @@ try {
   }
 
   const nightlyReleaseMetadata = NodeChildProcess.execFileSync(
-    process.execPath,
+    nodeExecutable,
     [
       NodePath.resolve(repoRoot, "scripts/resolve-nightly-release.ts"),
       "--date",
@@ -304,7 +338,7 @@ try {
   const { arm64Path: winDebugArm64Path, x64Path: winDebugX64Path } =
     writeWindowsBuilderDebugFixtures(tempRoot);
   NodeChildProcess.execFileSync(
-    process.execPath,
+    nodeExecutable,
     [
       NodePath.resolve(repoRoot, "scripts/merge-release-update-manifests.ts"),
       NodePath.resolve(tempRoot, "release-assets"),
@@ -318,12 +352,12 @@ try {
   const mergedManifest = NodeFS.readFileSync(arm64Path, "utf8");
   assertContains(
     mergedManifest,
-    "T3-Code-9.9.9-smoke.0-arm64.zip",
+    "The-Subject-9.9.9-smoke.0-arm64.zip",
     "Merged manifest is missing the arm64 asset.",
   );
   assertContains(
     mergedManifest,
-    "T3-Code-9.9.9-smoke.0-x64.zip",
+    "The-Subject-9.9.9-smoke.0-x64.zip",
     "Merged manifest is missing the x64 asset.",
   );
   assertMissing(x64Path, "Release smoke unexpectedly kept the x64 macOS updater manifest.");
@@ -331,12 +365,12 @@ try {
   const mergedWindowsManifest = NodeFS.readFileSync(mergedWindowsManifestPath, "utf8");
   assertContains(
     mergedWindowsManifest,
-    "T3-Code-9.9.9-smoke.0-arm64.exe",
+    "The-Subject-9.9.9-smoke.0-arm64.exe",
     "Merged Windows manifest is missing the arm64 asset.",
   );
   assertContains(
     mergedWindowsManifest,
-    "T3-Code-9.9.9-smoke.0-x64.exe",
+    "The-Subject-9.9.9-smoke.0-x64.exe",
     "Merged Windows manifest is missing the x64 asset.",
   );
   const mergedNightlyWindowsManifest = NodeFS.readFileSync(
@@ -345,12 +379,12 @@ try {
   );
   assertContains(
     mergedNightlyWindowsManifest,
-    "T3-Code-9.9.9-smoke.0-arm64.exe",
+    "The-Subject-9.9.9-smoke.0-arm64.exe",
     "Merged nightly Windows manifest is missing the arm64 asset.",
   );
   assertContains(
     mergedNightlyWindowsManifest,
-    "T3-Code-9.9.9-smoke.0-x64.exe",
+    "The-Subject-9.9.9-smoke.0-x64.exe",
     "Merged nightly Windows manifest is missing the x64 asset.",
   );
   const mergedPreviewWindowsManifest = NodeFS.readFileSync(
@@ -359,12 +393,12 @@ try {
   );
   assertContains(
     mergedPreviewWindowsManifest,
-    "T3-Code-9.9.9-smoke.0-arm64.exe",
+    "The-Subject-9.9.9-smoke.0-arm64.exe",
     "Merged preview Windows manifest is missing the arm64 asset.",
   );
   assertContains(
     mergedPreviewWindowsManifest,
-    "T3-Code-9.9.9-smoke.0-x64.exe",
+    "The-Subject-9.9.9-smoke.0-x64.exe",
     "Merged preview Windows manifest is missing the x64 asset.",
   );
   assertMissing(
