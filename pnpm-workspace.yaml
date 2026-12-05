@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+  - "evals"
+  - "oxlint-plugin-thesubject"
+  - "packages/*"
+  - "scripts"
