@@ -1,0 +1,12 @@
+# Trivy ignore list.
+#
+# Keep this list as small as possible and shrink it whenever a dependency fix
+# lands. Each entry must name the advisory and why it is not actionable yet.
+#
+# Transitive build/dev toolchain advisories already covered by the explicit
+# GHSA allowlist on `bun audit` in .github/workflows/security.yml
+# (cross-spawn 7.0.6, ws 8.22.0). Trivy reports the same packages under CVE
+# identifiers, so they are listed here by CVE.
+CVE-2026-137199
+CVE-2026-137198
+CVE-2026-140009
