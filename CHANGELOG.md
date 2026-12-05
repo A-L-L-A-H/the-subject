@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/A-L-L-A-H/the-subject/compare/v1.1.0...v1.1.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **ci:** tolerate missing dependency-verification artifact in build_bundle ([a4757f4](https://github.com/A-L-L-A-H/the-subject/commit/a4757f4c096a2b1c6d26307ac615c562973241e6))
+
 ## [1.1.0](https://github.com/A-L-L-A-H/the-subject/compare/v1.0.0...v1.1.0) (2026-12-05)
 
 
