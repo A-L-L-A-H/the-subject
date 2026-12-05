@@ -28,13 +28,11 @@ on:
 # Serialize nightlies (scheduled and manual) so overlapping runs cannot build
 # the same commit twice or publish out of order. Stable tag releases get their
 # own group so a nightly never blocks them. Running publishers are never
-# canceled, and queue: max keeps every pending run instead of the default
-# newest-wins single slot, so a queued stable tag can never be silently
-# dropped. Automatic nightlies recheck the release gap after leaving the queue.
+# canceled, so a queued stable tag can never be silently dropped. Automatic
+# nightlies recheck the release gap after leaving the queue.
 concurrency:
   group: release-${{ (github.event_name == 'schedule' || inputs.channel == 'nightly' || inputs.channel == 'preview') && 'nightly' || 'stable' }}
   cancel-in-progress: false
-  queue: max
 
 permissions:
   # The Windows desktop jobs read this run's artifact list to wait for the
@@ -907,13 +905,12 @@ jobs:
         with:
           install-args: --filter=@thesubject/scripts...
 
-      # Overlaps the artifact downloads. The wait below ends it before any
-      # workspace script runs, so the Play key lives only in this process.
+      # The Android APK is fetched before the release uploads so it can be
+      # included in the published assets. The Play key lives only in this process.
       # `exec` lets the runner's stop signals reach node directly.
       - id: android_apk
         name: Download nightly Android APK
         if: needs.preflight.outputs.release_channel == 'nightly'
-        background: true
         continue-on-error: true
         timeout-minutes: 5
         env:
@@ -954,10 +951,6 @@ jobs:
           fi
           sha256sum "${archives[@]}" > SHA256SUMS
           cat SHA256SUMS
-
-      # Always runs, even after a failed step, and keeps that failure.
-      - name: Wait for nightly Android APK
-        wait: android_apk
 
       # The desktop build omits the publish config for preview versions, so
       # electron-builder emits no updater manifests for them. Refuse to publish
