@@ -329,11 +329,21 @@ jobs:
           if [[ "${{ inputs.version }}" =~ -nightly\.[0-9]{8}\.[0-9]+$ ]]; then brand=nightly; fi
           node scripts/apply-web-brand-assets.ts "$brand" apps/server/dist/client
 
+      # tsdown needs an exact version, while package.json declares a supported
+      # range. Use the range minimum so the download URL and SEA target are valid.
       - name: Resolve target Node.js for the CLI executable
         id: target_node
         if: inputs.cli_archive && inputs.platform == 'win'
         shell: bash
-        run: echo "version=$(node -p 'require("semver").minVersion(require("./package.json").engines.node).version')" >> "$GITHUB_OUTPUT"
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+          const range = JSON.parse(fs.readFileSync('package.json', 'utf8')).engines?.node?.trim() ?? '';
+          const match = /^(?:>=|~|\^)?v?(\d+)\.(\d+)\.(\d+)$/.exec(range);
+          if (!match) throw new Error(`Unsupported Node range in package.json: ${range}`);
+          const version = `${match[1]}.${match[2]}.${match[3]}`;
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          EOF
 
       # The download only changes with engines.node, so a cached copy keeps
       # releases off nodejs.org, which stalls on the runners some days.
@@ -344,6 +354,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/node-download
           key: node-download-v${{ steps.target_node.outputs.version }}-win-${{ inputs.arch }}
+          enableCrossOsArchive: true
 
       # tsdown downloads the target Node with one fetch and no retry, and
       # nodejs.org drops that download often enough to fail releases. Seed
