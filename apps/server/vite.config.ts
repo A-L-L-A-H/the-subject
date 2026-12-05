@@ -54,7 +54,16 @@ const SEA_TARGETS = {
 } as const;
 const packExecutableTarget = process.env.THESUBJECT_PACK_EXE_TARGET?.trim();
 const cliNodeVersion = rootPackageJson.engines.node;
-if (packExecutable && !packExecutableTarget && process.versions.node !== cliNodeVersion) {
+const [major, minor, patch] = cliNodeVersion.replace(/^\D+/, "").split(".").map(Number);
+const currentVersion = process.versions.node.split(".").map(Number);
+const currentMajor = currentVersion[0];
+const currentMinor = currentVersion[1];
+const currentPatch = currentVersion[2];
+const isVersionSatisfied =
+  currentMajor > major ||
+  (currentMajor === major && currentMinor > minor) ||
+  (currentMajor === major && currentMinor === minor && currentPatch >= patch);
+if (packExecutable && !packExecutableTarget && !isVersionSatisfied) {
   throw new Error(
     `Native CLI executables must be built with Node ${cliNodeVersion}; running ${process.versions.node}.`,
   );
