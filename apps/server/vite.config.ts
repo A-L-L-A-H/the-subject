@@ -54,11 +54,19 @@ const SEA_TARGETS = {
 } as const;
 const packExecutableTarget = process.env.THESUBJECT_PACK_EXE_TARGET?.trim();
 const cliNodeVersion = rootPackageJson.engines.node;
-const [major, minor, patch] = cliNodeVersion.replace(/^\D+/, "").split(".").map(Number);
-const currentVersion = process.versions.node.split(".").map(Number);
-const currentMajor = currentVersion[0];
-const currentMinor = currentVersion[1];
-const currentPatch = currentVersion[2];
+const parseNodeVersion = (value: string) => {
+  const [major = NaN, minor = NaN, patch = NaN] = value.replace(/^\D+/, "").split(".").map(Number);
+  if (!Number.isFinite(major) || !Number.isFinite(minor) || !Number.isFinite(patch)) {
+    throw new Error(`Could not parse Node version "${value}".`);
+  }
+  return { major, minor, patch };
+};
+const { major, minor, patch } = parseNodeVersion(cliNodeVersion);
+const {
+  major: currentMajor,
+  minor: currentMinor,
+  patch: currentPatch,
+} = parseNodeVersion(process.versions.node);
 const isVersionSatisfied =
   currentMajor > major ||
   (currentMajor === major && currentMinor > minor) ||
@@ -177,9 +185,8 @@ export default mergeConfig(
       // Parallel sqlite/git/worktree/orchestration tests introduce load-sensitive flakes.
       fileParallelism: false,
       sequence: { sequencer: WeightedShardSequencer },
-      // Use threads pool instead of forks to avoid Node 24 + vitest 5.1.1 incompatibility
-      // (child.channel?.unref is not a function in forks pool)
-      pool: "threads",
+      // Use forks pool so native addons and node:sqlite isolate per process without thread-exit segfaults.
+      pool: "forks",
       setupFiles: [
         "./src/testUtils/gitConfig.setup.ts",
         "./src/testUtils/managedServiceEnv.setup.ts",

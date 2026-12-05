@@ -179,7 +179,7 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --filter=@thesubject/desktop... --filter=t3... --filter=@thesubject/scripts...
+          install-args: --filter=@thesubject/desktop... --filter=thesubject... --filter=@thesubject/scripts...
           save-pnpm-store: ${{ inputs.save_pnpm_store }}
         env:
           pnpm_config_cache_dir: ${{ runner.temp }}/pnpm-metadata
@@ -333,7 +333,7 @@ jobs:
         id: target_node
         if: inputs.cli_archive && inputs.platform == 'win'
         shell: bash
-        run: echo "version=$(node -p 'require("./package.json").engines.node')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p 'require("semver").minVersion(require("./package.json").engines.node).version')" >> "$GITHUB_OUTPUT"
 
       # The download only changes with engines.node, so a cached copy keeps
       # releases off nodejs.org, which stalls on the runners some days.

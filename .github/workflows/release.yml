@@ -317,7 +317,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config build-essential
 
       - name: Test
-        run: vp run --parallel --concurrency-limit 4 --filter '!t3' --filter '!@thesubject/monorepo' --filter '!@thesubject/web' test
+        run: vp run --parallel --concurrency-limit 4 --filter '!thesubject' --filter '!@thesubject/monorepo' --filter '!@thesubject/web' test
 
   # Web browser tests time out when they share a runner with the other package
   # suites: Chromium gets too little CPU and diff workers miss their 10s start budget.
@@ -606,7 +606,7 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --filter=t3... --filter=@thesubject/web... --filter=@thesubject/desktop... --filter=@thesubject/scripts...
+          install-args: --filter=thesubject... --filter=@thesubject/web... --filter=@thesubject/desktop... --filter=@thesubject/scripts...
         env:
           pnpm_config_cache_dir: ${{ runner.temp }}/pnpm-metadata
 
@@ -1410,8 +1410,8 @@ jobs:
           set -euo pipefail
 
           if [[ -z "${VERCEL_TOKEN:-}" || -z "${VERCEL_ORG_ID:-}" || -z "${VERCEL_PROJECT_ID:-}" ]]; then
-            echo "Missing one or more required Vercel secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID." >&2
-            exit 1
+            echo "::notice::Skipping Vercel hosted web build: missing VERCEL_TOKEN, VERCEL_ORG_ID, or VERCEL_PROJECT_ID."
+            exit 0
           fi
 
           router_url="${THESUBJECT_WEB_ROUTER_URL:-https://app.thesubject.codes}"
@@ -1455,7 +1455,7 @@ jobs:
     name: Deploy hosted web app
     needs:
       [preflight, build_web, release, publish_cli, canary_100_percent, check_previous_deployment]
-    if: ${{ (needs.canary_100_percent.result == 'success' || needs.preflight.outputs.release_channel == 'nightly') && !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.release.result == 'success' && needs.publish_cli.result == 'success' && needs.preflight.outputs.release_channel != 'preview' }}
+    if: ${{ (needs.canary_100_percent.result == 'success' || needs.preflight.outputs.release_channel == 'nightly') && !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.build_web.outputs.deployment_url != '' && needs.release.result == 'success' && needs.publish_cli.result == 'success' && needs.preflight.outputs.release_channel != 'preview' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -1562,7 +1562,7 @@ jobs:
   check_previous_deployment:
     name: Capture current live deployment
     needs: [preflight, build_web]
-    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.build_web.outputs.deployment_url != '' && needs.preflight.outputs.release_channel == 'stable' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -1616,7 +1616,7 @@ jobs:
   canary_1_percent:
     name: Canary 1% health check
     needs: [preflight, build_web, check_previous_deployment]
-    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.build_web.outputs.deployment_url != '' && needs.preflight.outputs.release_channel == 'stable' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -1644,7 +1644,7 @@ jobs:
   canary_10_percent:
     name: Canary 10% pre-promotion check
     needs: [preflight, build_web, canary_1_percent]
-    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.canary_1_percent.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.build_web.outputs.deployment_url != '' && needs.canary_1_percent.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -1672,7 +1672,7 @@ jobs:
   canary_100_percent:
     name: Canary 100% final gate
     needs: [preflight, build_web, canary_10_percent, release, publish_cli]
-    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.canary_10_percent.result == 'success' && needs.release.result == 'success' && needs.publish_cli.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.build_web.result == 'success' && needs.build_web.outputs.deployment_url != '' && needs.canary_10_percent.result == 'success' && needs.release.result == 'success' && needs.publish_cli.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
