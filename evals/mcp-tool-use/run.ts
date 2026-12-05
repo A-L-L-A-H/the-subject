@@ -621,7 +621,10 @@ const claudeQueryOptions = (
     nativeThreadId: "mcp-tool-use-eval",
     resume: false,
     cwd: null,
-    mcpServers: { "subject-code": { type: "http", url: "http://127.0.0.1/mcp" } },
+    mcpServers: {
+      "t3-code": { type: "http", url: "http://127.0.0.1/mcp" },
+      "subject-code": { type: "http", url: "http://127.0.0.1/mcp" },
+    },
     agentFeedback,
     deviceToolsAvailable: device,
     browserToolsAvailable: browser,
@@ -1138,7 +1141,7 @@ export const withBackgroundWait = Effect.fn("evaluateMcpToolUse.withBackgroundWa
   const backgroundWait = yield* makeBackgroundWait(running);
   sample.backgroundWait = backgroundWait;
   for (const call of (sample.testCase.setup.priorTurns ?? []).flatMap((t) => t.toolCalls ?? [])) {
-    if (call.result !== "default" || call.tool !== "subject_background_wait") continue;
+    if (call.result !== "default" || call.tool !== "t3_background_wait") continue;
     const result = yield* backgroundWait(call.input);
     sample.priorResults.set(call, result.text);
     if (result.isError) sample.priorErrors.add(call);
@@ -1234,7 +1237,7 @@ export const buildMessages = (sample: Sample) => {
       if (tool === undefined) throw new Error(`${testCase.id}: unknown prior tool ${call.tool}.`);
       const builder = isDeviceTool(call.tool)
         ? "withDevices"
-        : call.tool === "subject_background_wait"
+        : call.tool === "t3_background_wait"
           ? "withBackgroundWait"
           : undefined;
       if (call.result === "default" && builder && !sample.priorResults.has(call)) {
@@ -2309,7 +2312,7 @@ export const answerToolCall = Effect.fn("evaluateMcpToolUse.answerToolCall")(fun
   if (
     sample.backgroundWait &&
     isT3Name(call.name) &&
-    name === "subject_background_wait" &&
+    name === "background_wait" &&
     fromWorld
   ) {
     const result = yield* sample.backgroundWait(input);

@@ -88,7 +88,7 @@ it.effect("answers device calls with T3's handlers over the case's world", () =>
     );
     const opened = json((yield* tools.call("device_open", { hostId: MAC, deviceId: IPHONE })).text);
     const { command } = opened.agentDevice;
-    assert.match(command, /^\/home\/user\/\.subject\/userdata\/device\/.+\/agent-device$/);
+    assert.match(command, /^\/home\/user\/\.(?:t3|subject)\/userdata\/device\/.+\/agent-device$/);
     assert.include(opened.quickStart, command);
     assert.deepEqual(tools.launchers, [command]);
     // The image never reaches the model; T3's text result has the rest.
@@ -113,7 +113,7 @@ it.effect("keeps a POSIX case's launcher paths on a Windows evaluator host", () 
     const opened = json((yield* tools.call("device_open", { hostId: MAC, deviceId: IPHONE })).text);
     assert.match(
       opened.agentDevice.command,
-      /^\/home\/user\/\.subject\/userdata\/device\/.+\/agent-device$/,
+      /^\/home\/user\/\.(?:t3|subject)\/userdata\/device\/.+\/agent-device$/,
     );
   }).pipe(
     Effect.scoped,

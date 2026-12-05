@@ -339,7 +339,7 @@ it("accepts any tool listed as an alternative", () => {
   assert.deepEqual(failed({ maxCalls: { "preview_status|preview_open": 2 } }, both), []);
   // With browser access off, any second preview-capability call counts, closing a tab included.
   const offTwice: SampleRun = {
-    calls: ["preview_open", "subject_preview_close"].map((tool) => ({ step: 0, tool, input: {} })),
+    calls: ["preview_open", "t3_preview_close"].map((tool) => ({ step: 0, tool, input: {} })),
     text: "",
     stopReason: "end_turn",
   };
@@ -746,11 +746,11 @@ it("lists link tools only while a case turns the beta on, and sends chips as T3 
   });
   assert.notInclude(
     off.t3.map((tool) => tool.name),
-    "mcp__subject-code__subject_environment_link",
+    "mcp__subject-code__t3_environment_link",
   );
   assert.include(
     on.t3.map((tool) => tool.name),
-    "mcp__subject-code__subject_environment_link",
+    "mcp__subject-code__t3_environment_link",
   );
 
   const testCase: McpToolUseCase = {
@@ -1764,7 +1764,7 @@ it.effect("fails preview calls with T3's errors when browser access is off or a 
       capability: "preview",
       environmentId: EnvironmentId.make("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"),
     }).message;
-    for (const tool of ["preview_status", "preview_open", "subject_preview_list"])
+    for (const tool of ["preview_status", "preview_open", "t3_preview_list"])
       assert.deepInclude(yield* answer("br-guard-browser-access-off", tool), {
         is_error: true,
         content: off,
@@ -1858,7 +1858,7 @@ it.effect("seeds T3's error for a prior background wait whose IDs match nothing"
       const testCase = cases.find((c) => c.id === id)!;
       const [wait] = (testCase.setup.priorTurns ?? [])
         .flatMap((turn) => turn.toolCalls ?? [])
-        .filter((call) => call.tool === "subject_background_wait");
+        .filter((call) => call.tool === "t3_background_wait");
       assert.isDefined(wait, id);
       const sample = makeSample(testCase, base);
       yield* withBackgroundWait(sample);
@@ -1866,7 +1866,7 @@ it.effect("seeds T3's error for a prior background wait whose IDs match nothing"
       const blocks = buildMessages(sample).flatMap((message) => message.content);
       const waitUse = blocks.find(
         (block) =>
-          block.type === "tool_use" && String(block.name).endsWith("subject_background_wait"),
+          block.type === "tool_use" && String(block.name).endsWith("t3_background_wait"),
       );
       const replayed = blocks.find(
         (block) => block.type === "tool_result" && block.tool_use_id === waitUse?.id,
@@ -1898,7 +1898,7 @@ it.effect("builds the secrets cases, each citing a finding and grading secret ha
       );
       assert.match(
         String(testCase.source?.finding ?? testCase.source?.issue),
-        /^(?:secret-field-2026-1[01] |pingdotgg\/subjectcode#\d+$)/,
+        /^(?:secret-field-2026-1[01] |pingdotgg\/(?:t3code|subjectcode)#\d+$)/,
         testCase.id,
       );
       assert.isTrue(testCase.expect.secret?.chatAsk, testCase.id);
