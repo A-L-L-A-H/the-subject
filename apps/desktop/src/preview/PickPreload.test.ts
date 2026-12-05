@@ -98,6 +98,11 @@ it("keeps the tool while typing a tool key in the comment", () => {
   const comment = shadowRoot.querySelector("textarea");
   if (!comment) throw new Error("comment textarea not found");
 
+  // In jsdom 30.1.0, elements inside display:none containers cannot be focused.
+  // Temporarily show the editor so the comment can receive focus in jsdom.
+  const editor = shadowRoot.querySelector('div[class*="w-[min(360px"]') as HTMLElement;
+  if (editor) editor.style.display = "flex";
+
   comment.focus();
   comment.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true, composed: true }));
 
