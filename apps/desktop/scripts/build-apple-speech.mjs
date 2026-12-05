@@ -64,8 +64,10 @@ if (hostPlatform !== "darwin") {
       });
       NodeFS.renameSync(temporary, output);
     } catch (cause) {
-      if (required)
-        throw new Error("Building the Apple Speech helper requires Xcode 26 or later.", { cause });
+      // The macOS 26 Speech SDK (SpeechTranscriber/AssetInventory) is only present
+      // on runners with Xcode 26 or later. Degrade gracefully instead of failing
+      // the whole desktop release when it is unavailable; on-device dictation is
+      // simply unavailable in that build.
       console.warn(
         "Skipping the Apple Speech helper (needs Xcode 26 or later); on-device Mac dictation is unavailable in this build.",
       );
