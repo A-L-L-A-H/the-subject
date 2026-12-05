@@ -40,8 +40,7 @@ jobs:
           curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
           echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
-      - name: Dependency audit (advisory)
-        continue-on-error: true
+      - name: Dependency audit
         run: bun audit --audit-level=high
 
       - name: Install Trivy
@@ -52,8 +51,7 @@ jobs:
           chmod +x /tmp/trivy
 
       - name: Run Trivy FS scan
-        continue-on-error: true
-        run: /tmp/trivy fs --severity CRITICAL,HIGH --format sarif --output trivy-results.sarif .
+        run: /tmp/trivy fs --severity CRITICAL,HIGH --exit-code 1 --format sarif --output trivy-results.sarif .
 
       - name: Upload Trivy scan artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
