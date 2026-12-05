@@ -15,7 +15,7 @@
     },
     "apps/desktop": {
       "name": "@thesubject/desktop",
-      "version": "0.1.13",
+      "version": "1.0.0",
       "dependencies": {
         "@crowecawcaw/xa11y": "0.15.4",
         "@effect/platform-node": "catalog:",
@@ -50,7 +50,7 @@
     },
     "apps/mobile": {
       "name": "@thesubject/mobile",
-      "version": "0.0.0",
+      "version": "1.0.0",
       "dependencies": {
         "@effect/atom-react": "catalog:",
         "@exodus/bytes": "1.15.1",
@@ -160,7 +160,7 @@
     },
     "apps/server": {
       "name": "thesubject",
-      "version": "0.1.13",
+      "version": "1.0.0",
       "bin": {
         "thesubject": "./dist/bin.mjs",
       },
@@ -230,7 +230,7 @@
     },
     "apps/web": {
       "name": "@thesubject/web",
-      "version": "0.1.13",
+      "version": "1.0.0",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@betteroffice/docx": "0.6.1",
@@ -393,7 +393,7 @@
     },
     "packages/contracts": {
       "name": "@thesubject/contracts",
-      "version": "0.1.13",
+      "version": "1.0.0",
       "dependencies": {
         "effect": "catalog:",
       },
