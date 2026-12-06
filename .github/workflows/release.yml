@@ -1767,8 +1767,8 @@ jobs:
           set -euo pipefail
 
           if [[ -z "${VERCEL_TOKEN:-}" || -z "${VERCEL_ORG_ID:-}" ]]; then
-            echo "Missing one or more required Vercel secrets: VERCEL_TOKEN, VERCEL_ORG_ID." >&2
-            exit 1
+            echo "::notice::Skipping Vercel marketing build: missing VERCEL_TOKEN or VERCEL_ORG_ID."
+            exit 0
           fi
 
           VERCEL_PROJECT_ID="$(
