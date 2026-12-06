@@ -913,7 +913,7 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
       ) : null}
       <SharedTooltipTrigger
         render={<p className="text-muted-foreground text-xs tabular-nums" />}
-        label={formatChatTimestampTooltip(row.message.createdAt, ctx.timestampFormat, m)}
+        label={formatChatTimestampTooltip(row.message.createdAt, ctx.timestampFormat)}
       >
         {formatDayAwareTimestamp(
           row.message.createdAt,
