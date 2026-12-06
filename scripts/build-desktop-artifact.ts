@@ -137,19 +137,31 @@ export const readWorkspaceConfig = Effect.fn("readWorkspaceConfig")(function* ()
   const path = yield* Path.Path;
   const repoRoot = yield* RepoRoot;
   const pnpmWorkspacePath = path.join(repoRoot, "pnpm-workspace.yaml");
+  let workspaceYamlCatalog: Record<string, string> | undefined;
+  let workspaceYamlOverrides: Record<string, string> | undefined;
+  let workspaceYamlPatchedDependencies: Record<string, string> | undefined;
+  let workspaceYamlAllowBuilds: Record<string, boolean> | undefined;
+
   if (yield* fs.exists(pnpmWorkspacePath)) {
     const workspaceYaml = yield* fs.readFileString(pnpmWorkspacePath);
-    return yield* decodeWorkspaceConfig(workspaceYaml);
+    const parsed = yield* decodeWorkspaceConfig(workspaceYaml);
+    workspaceYamlCatalog = parsed.catalog;
+    workspaceYamlOverrides = parsed.overrides;
+    workspaceYamlPatchedDependencies = parsed.patchedDependencies;
+    workspaceYamlAllowBuilds = parsed.allowBuilds;
   }
   const rootPackageJsonRaw = yield* fs.readFileString(path.join(repoRoot, "package.json"));
   const rootPkg = yield* decodeRootWorkspacePackageJson(rootPackageJsonRaw);
   return {
-    catalog: rootPkg.workspaces?.catalog,
-    overrides: rootPkg.overrides,
-    patchedDependencies: rootPkg.patchedDependencies,
+    catalog: { ...rootPkg.workspaces?.catalog, ...workspaceYamlCatalog },
+    overrides: { ...rootPkg.overrides, ...workspaceYamlOverrides },
+    patchedDependencies: {
+      ...rootPkg.patchedDependencies,
+      ...workspaceYamlPatchedDependencies,
+    },
     allowBuilds:
       rootPkg.trustedDependencies === undefined
-        ? undefined
+        ? (workspaceYamlAllowBuilds ?? undefined)
         : Object.fromEntries(rootPkg.trustedDependencies.map((name) => [name, true])),
   } satisfies WorkspaceConfig;
 });

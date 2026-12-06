@@ -6,7 +6,7 @@ import { defineConfig, mergeConfig } from "vite-plus";
 import baseConfig from "../../vite.config.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version.ts";
-import { resolveMinNodeVersion } from "../../scripts/lib/node-version.ts";
+import { resolveMinNodeVersion, SEA_NODE_VERSION } from "../../scripts/lib/node-version.ts";
 import rootPackageJson from "../../package.json" with { type: "json" };
 import packageJson from "./package.json" with { type: "json" };
 import { WeightedShardSequencer } from "./src/testUtils/weightedShardSequencer.ts";
@@ -57,6 +57,8 @@ const packExecutableTarget = process.env.THESUBJECT_PACK_EXE_TARGET?.trim();
 const cliNodeVersion = rootPackageJson.engines.node;
 // tsdown's SEA target needs one exact version; engines.node is a range.
 const cliNodeVersionExact = resolveMinNodeVersion(cliNodeVersion);
+// SEA builds require Node >= 25.7.0 (tsdown constant NODE_SEA_MIN_VERSION)
+const seaNodeVersion = SEA_NODE_VERSION;
 const parseNodeVersion = (value: string) => {
   const [major = NaN, minor = NaN, patch = NaN] = value.replace(/^\D+/, "").split(".").map(Number);
   if (!Number.isFinite(major) || !Number.isFinite(minor) || !Number.isFinite(patch)) {
@@ -88,7 +90,7 @@ const packExecutableTargets = packExecutableTarget
   ? [
       {
         ...SEA_TARGETS[packExecutableTarget as keyof typeof SEA_TARGETS],
-        nodeVersion: cliNodeVersionExact,
+        nodeVersion: seaNodeVersion,
       },
     ]
   : undefined;

@@ -9,6 +9,14 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+function parseNodeVersion(value: string): { major: number; minor: number; patch: number } {
+  const [major = NaN, minor = NaN, patch = NaN] = value.replace(/^\D+/, "").split(".").map(Number);
+  if (!Number.isFinite(major) || !Number.isFinite(minor) || !Number.isFinite(patch)) {
+    throw new Error(`Could not parse Node version "${value}".`);
+  }
+  return { major, minor, patch };
+}
+
 class LinuxArm64SeaError extends Schema.TaggedError<LinuxArm64SeaError>()("LinuxArm64SeaError", {
   message: Schema.String,
 }) {}
@@ -38,9 +46,25 @@ export const injectLinuxArm64Sea = Effect.fn("LinuxArm64Sea.inject")(function* (
   verbose: boolean;
 }) {
   // The copied execPath is the shipped runtime; vp pack only checks its own Node.
-  if (process.versions.node !== input.nodeVersion) {
+  const {
+    major: runningMajor,
+    minor: runningMinor,
+    patch: runningPatch,
+  } = parseNodeVersion(process.versions.node);
+  const {
+    major: requiredMajor,
+    minor: requiredMinor,
+    patch: requiredPatch,
+  } = parseNodeVersion(input.nodeVersion);
+  const isRunningAtLeastRequired =
+    runningMajor > requiredMajor ||
+    (runningMajor === requiredMajor && runningMinor > requiredMinor) ||
+    (runningMajor === requiredMajor &&
+      runningMinor === requiredMinor &&
+      runningPatch >= requiredPatch);
+  if (!isRunningAtLeastRequired) {
     return yield* new LinuxArm64SeaError({
-      message: `Linux ARM64 executables must be built with Node ${input.nodeVersion}; running ${process.versions.node}.`,
+      message: `Linux ARM64 executables must be built with Node >= ${input.nodeVersion}; running ${process.versions.node}.`,
     });
   }
   const fs = yield* FileSystem.FileSystem;

@@ -12,6 +12,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { DEVELOPMENT_ICON_OVERRIDES } from "../../../scripts/lib/brand-assets.ts";
 import { findEsmImportsOfExternalPackages } from "../../../scripts/lib/cli-executable-imports.ts";
 import { injectLinuxArm64Sea } from "../../../scripts/lib/linux-arm64-sea.ts";
+import { SEA_NODE_VERSION } from "../../../scripts/lib/node-version.ts";
 import rootPackageJson from "../../../package.json" with { type: "json" };
 import * as HostProcess from "@thesubject/shared/HostProcess";
 import { resolveSpawnCommand } from "@thesubject/shared/shell";
@@ -175,7 +176,7 @@ const buildExeCmd = Command.make(
           bundlePath: bootstrapPath,
           cliAssetPath: cliMainPath,
           outputPath: path.join(serverDir, "dist-exe/t3"),
-          nodeVersion: rootPackageJson.engines.node,
+          nodeVersion: SEA_NODE_VERSION,
           verbose: config.verbose,
         });
       }

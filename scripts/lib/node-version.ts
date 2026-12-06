@@ -20,9 +20,16 @@ export function resolveMinNodeVersion(enginesNode: string): string {
   return minimum;
 }
 
+/**
+ * The exact Node.js version required for SEA (Single Executable Applications) builds.
+ * tsdown enforces a minimum SEA version of 25.7.0.
+ * This is separate from the runtime engine minimum.
+ */
+export const SEA_NODE_VERSION = "25.7.0";
+
 function parseAlternative(alternative: string): string | undefined {
   const version = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(
-    alternative.replace(/^[\^~><=]+/, "").trim(),
+    alternative.replace(/^[\^~\u003e\u003c=]+/, "").trim(),
   );
   if (version === null) return undefined;
   return `${version[1]}.${version[2] ?? "0"}.${version[3] ?? "0"}`;

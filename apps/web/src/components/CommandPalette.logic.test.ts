@@ -282,7 +282,7 @@ describe("buildThreadActionItems", () => {
       ["New thread in subjectcode"],
     ]);
     expect(search("new thread", false).map(([label]) => label)).not.toContain("Suggestions");
-    expect(search("t3", true)).toEqual([["Projects", ["subjectcode"]]]);
+    expect(search("subject", true)).toEqual([["Projects", ["subjectcode"]]]);
     expect(search("add project", true)).toEqual([["Actions", ["Add project"]]]);
   });
 
