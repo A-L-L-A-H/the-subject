@@ -11,7 +11,7 @@ const FILE_NAMES = Array.from(
 );
 
 /** Seeds a project with enough files to overflow the menu and opens a thread in it. */
-export async function openThreadWithManyFiles(t3: T3) {
+export async function openThreadWithManyFiles(_t3: T3) {
   const files = Object.fromEntries(FILE_NAMES.map((name) => [`src/${name}`, `export {};\n`]));
   const project = await thesubject.project("demo", files);
   const thread = await thesubject.thread({ project, title: "Short window", messages: ["hello"] });
