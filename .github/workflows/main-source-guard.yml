@@ -1,0 +1,41 @@
+name: Main source guard
+
+# Only the `dev` integration branch (or a Release Please release PR) may merge
+# into `main`. Every other head branch is rejected so feature branches cannot
+# land directly and leave `main` messy.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  source:
+    name: Only dev may merge into main
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the pull request source
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$HEAD_REPO" != "$BASE_REPO" ]]; then
+            echo "::error::Only branches from ${BASE_REPO} may merge into main; ${HEAD_REF} comes from ${HEAD_REPO}." >&2
+            exit 1
+          fi
+          case "$HEAD_REF" in
+            dev)
+              echo "Allowing dev -> main." ;;
+            release-please--branches--main--components--monorepo)
+              echo "Allowing Release Please -> main." ;;
+            release-please--branches--main)
+              echo "Allowing Release Please -> main." ;;
+            *)
+              echo "::error::Only the dev branch (or a Release Please release PR) may merge into main. Found: ${HEAD_REF}." >&2
+              exit 1 ;;
+          esac
