@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -44,3 +45,13 @@ jobs:
         run: |
           echo "Published release ${{ steps.release.outputs.tag_name }}"
           echo "Version ${{ steps.release.outputs.version }}"
+
+      # The release-please action creates the tag with GITHUB_TOKEN, which does
+      # not fire `on: push: tags`. Dispatch the pipeline explicitly so a release
+      # PR landing always builds its binaries, npm launcher, and Docker image.
+      - name: Trigger release pipeline
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: gh workflow run release.yml --ref main -f channel=stable -f version="$VERSION"
