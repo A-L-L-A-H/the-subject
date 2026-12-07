@@ -246,7 +246,7 @@ jobs:
         with:
           name: release-dependency-verification
           path: ${{ runner.temp }}/pnpm-metadata/lockfile-verified.jsonl
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 1
 
   quality:
