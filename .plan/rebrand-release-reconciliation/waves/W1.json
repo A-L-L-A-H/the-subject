@@ -118,9 +118,9 @@
       "lifecycle": {
         "status": "todo",
         "delivery_stage": "local",
-        "model_tier": "fast",
+        "model_tier": "standard",
         "risk_tier": "R1",
-        "attempts": 0
+        "attempts": 1
       },
       "governance": {
         "owner_files": [
