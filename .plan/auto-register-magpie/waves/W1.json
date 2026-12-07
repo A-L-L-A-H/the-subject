@@ -42,7 +42,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "bun test apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
+            "cmd": "bun x vp test run apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
             "expected_exit_code": 0
           }
         ],
@@ -65,7 +65,7 @@
       "lifecycle": {
         "status": "todo",
         "delivery_stage": "local",
-        "model_tier": "standard",
+        "model_tier": "deep",
         "risk_tier": "R1",
         "attempts": 0
       },
@@ -95,7 +95,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "bun test apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
+            "cmd": "bun x vp test run apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
             "expected_exit_code": 0
           }
         ],
@@ -116,7 +116,7 @@
       "lifecycle": {
         "status": "todo",
         "delivery_stage": "local",
-        "model_tier": "standard",
+        "model_tier": "deep",
         "risk_tier": "R1",
         "attempts": 0
       },
@@ -146,7 +146,7 @@
       "verification": {
         "commands": [
           {
-            "cmd": "bun test apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
+            "cmd": "bun x vp test run apps/server/src/llmRouter/LocalRouterAutoRegister.test.ts",
             "expected_exit_code": 0
           }
         ],

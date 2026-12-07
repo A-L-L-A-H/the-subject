@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "task_urn": "urn:mw:work:local/repo:rebrand-release-reconciliation:W1/T01",
+  "code": "T01",
+  "parent_proof_hashes": [],
+  "commands": [
+    {
+      "cmd": "bun x vp run --filter thesubject build",
+      "exit_code": 0,
+      "duration_ms": 78560,
+      "stdout_sha256": "162e00beeb48a4cd7528b80a6477ed57f24af359beee7c549599714c231a5ddd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_excerpt": "~/apps/web$ vp build ⊘ cache disabled\ntransforming...\n✓ 7224 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/assets/chunk-6ROE7FHL-D1L56Vt0.js                                                            0.08 kB\ndist/assets/wasm-edit-B9YgROZW.js                                                                 0.08 kB\ndist/assets/sql-wasm-C8ovPZE-.js                               "
+    }
+  ],
+  "diff_files": [
+    "assets/prod/thesubject-black-web-apple-touch-180.png",
+    "assets/prod/thesubject-black-web-favicon-16x16.png",
+    "assets/prod/thesubject-black-web-favicon-32x32.png",
+    "assets/prod/thesubject-black-web-favicon.ico",
+    "assets/prod/thesubject-black-web-icon-192x192.png",
+    "assets/prod/thesubject-black-web-icon-512x512.png",
+    "assets/prod/thesubject-black-windows.ico",
+    ".plan/memory/episodes.jsonl",
+    ".plan/rebrand-release-reconciliation/ADR-001-rebrand-release-reconciliation.md",
+    ".plan/rebrand-release-reconciliation/manifest.json",
+    ".plan/rebrand-release-reconciliation/specs/W0.md",
+    ".plan/rebrand-release-reconciliation/specs/W1.md",
+    ".plan/rebrand-release-reconciliation/waves/W0.json",
+    ".plan/rebrand-release-reconciliation/waves/W1.json"
+  ],
+  "owner_files_verified": true,
+  "acceptance_criteria_state": [
+    {
+      "criterion": "T01 verification command exits 0",
+      "satisfied": true
+    }
+  ],
+  "commit_sha": null,
+  "model_tier": "fast",
+  "agent_runtime": "cli",
+  "verified_at": "2026-12-07T18:59:34.663Z",
+  "envelope_sha256": "e89d9cd5abcd1ee414a15408292f78274de36fe5a14e8bde493ae988829af834"
+}
