@@ -13,8 +13,8 @@ const decodeSettings = Schema.decodeSync(
 test(
   "Maintenance reflects edits to a symlinked settings file after restoring its directory",
   WEB,
-  async ({ t3, app, screen }) => {
-    await t3.project("settings-restore");
+  async ({ thesubject, app, screen }) => {
+    await thesubject.project("settings-restore");
     const settingsPath = `${T3_HOME}/userdata/settings.json`;
     const active = `${T3_HOME}/active-settings`;
     const previous = `${T3_HOME}/old-settings`;
@@ -44,7 +44,7 @@ test(
       }),
     );
     try {
-      await t3.open("/settings/maintenance");
+      await thesubject.open("/settings/maintenance");
       const days = screen.getByLabel("Delete old rotated logs in days");
       await days.scrollIntoView();
       await expect(days).toHaveValue("5");

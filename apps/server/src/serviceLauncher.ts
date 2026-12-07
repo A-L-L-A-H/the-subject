@@ -335,6 +335,8 @@ async function pathExists(target: string): Promise<boolean> {
 const MANAGED_SERVICE_ENV_NAMES = new Set([
   "PATH",
   "THESUBJECT_HOME",
+  // The name before the rebrand, so a service.env written then cannot override the current home.
+  "THESUBJECT_HOME",
   "T3_BOOT_SERVICE_UNIT",
   SERVICE_LAUNCHER_CONTEXT_ENV,
 ]);

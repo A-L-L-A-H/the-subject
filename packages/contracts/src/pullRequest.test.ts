@@ -50,10 +50,10 @@ const LIST_RESULT: PullRequestListResult = {
       host: "github.com",
       projectId: "project-1" as PullRequestListResult["entries"][number]["projectId"],
       projectTitle: "subjectcode",
-      repository: "pingdotgg/subjectcode",
+      repository: "A-L-L-A-H/the-subject",
       number: 1,
       title: "Add a pull requests page",
-      url: "https://github.com/pingdotgg/subjectcode/pull/1",
+      url: "https://github.com/A-L-L-A-H/the-subject/pull/1",
       author: { login: "octocat", name: null, avatarUrl: null },
       headBranch: "feat/page",
       baseBranch: "main",
@@ -70,7 +70,7 @@ const LIST_RESULT: PullRequestListResult = {
   ],
   errors: [],
   truncated: false,
-  nextCursors: { "github.com pingdotgg/subjectcode": "2026-07-02T00:00:00Z|1|1" },
+  nextCursors: { "github.com A-L-L-A-H/the-subject": "2026-07-02T00:00:00Z|1|1" },
 };
 
 describe("PullRequestListResult", () => {
@@ -164,7 +164,7 @@ describe("resolvePullRequestAuthorFilter", () => {
 
 describe("PullRequestOperationError", () => {
   // Cloudflare swaps an origin 502 for its own body without CORS headers, so a
-  // client behind a T3 Connect tunnel sees a transport error instead of this error.
+  // client behind a The Subject Connect tunnel sees a transport error instead of this error.
   it.effect("answers with a status a Cloudflare tunnel passes through", () =>
     Effect.gen(function* () {
       const error = new PullRequestOperationError({

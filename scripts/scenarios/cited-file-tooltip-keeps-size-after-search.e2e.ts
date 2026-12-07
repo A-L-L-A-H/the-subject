@@ -7,14 +7,14 @@ const FILE = "quarterly-figures.md";
 test(
   "The file citation tooltip shows the size even after workspace search finds the file",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", { [FILE]: "x".repeat(2048) });
-    const thread = await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", { [FILE]: "x".repeat(2048) });
+    const thread = await thesubject.thread({
       project,
       title: "Review figures",
       messages: [`See :codex-file-citation{path="${FILE}" line_range_start="1"}`],
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
 
     await screen.getByRole("textbox").pressSequentially(`@${FILE}`);
     await screen.getByRole("option", FILE, { exact: false }).hover();

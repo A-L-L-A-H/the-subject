@@ -761,8 +761,8 @@ describe("V2 environment commands", () => {
     Effect.gen(function* () {
       const link = {
         host: "github.com",
-        repository: "pingdotgg/subjectcode",
-        url: "https://github.com/pingdotgg/subjectcode/pull/7",
+        repository: "A-L-L-A-H/the-subject",
+        url: "https://github.com/A-L-L-A-H/the-subject/pull/7",
         source: "agent" as const,
         linkedAt: "2026-10-05T00:00:00.000Z",
         snapshot: null,
@@ -803,7 +803,7 @@ describe("V2 environment commands", () => {
           commandId: expect.any(String),
           threadId: v2ThreadId,
           host: "github.com",
-          repository: "pingdotgg/subjectcode",
+          repository: "A-L-L-A-H/the-subject",
           number: 7,
           watching: false,
         },

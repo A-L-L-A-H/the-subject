@@ -18,7 +18,7 @@ declare global {
 test(
   "Saving a queued edit leaves keyboard focus in the thread just opened",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     // Returns the previous mode so the shared scenario server can be put back afterwards.
     const setRuntimeMode = (mode: RuntimeMode) =>
       runPromise(
@@ -32,14 +32,14 @@ test(
     // Supervised mode makes the approval recording wait for an answer, which keeps the run queued.
     const previousMode = await setRuntimeMode("approval-required");
     try {
-      const project = await t3.project("demo");
-      const source = await t3.thread({
+      const project = await thesubject.project("demo");
+      const source = await thesubject.thread({
         project,
         title: "Queued work",
         messages: ["Change the file"],
         model: "approval",
       });
-      await t3.thread({ project, title: "Other work", messages: ["Second thread prompt"] });
+      await thesubject.thread({ project, title: "Other work", messages: ["Second thread prompt"] });
       const { cli } = makeState(T3_HOME);
       await runPromise(cli(["thread", "send", source.threadId, "Queued message"]));
 
@@ -80,7 +80,7 @@ test(
         };
       });
 
-      await t3.open(source);
+      await thesubject.open(source);
       const editQueued = screen.getByRole("button", "Edit queued message");
       await expect(editQueued).toBeEnabled({ timeout: 60_000 });
       await editQueued.tap();

@@ -5,17 +5,17 @@ import { test, WEB } from "./t3.ts";
 test(
   "A moved draft loads the workspace default of a project it has never opened",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("checkout-project", {
+  async ({ thesubject, app, browser, screen }) => {
+    await thesubject.project("checkout-project", {
       "subject.json": JSON.stringify({ defaultThreadEnvMode: "local" }),
     });
-    await t3.open();
+    await thesubject.open();
     const picker = browser.locator("[data-draft-project-trigger]");
     const workspace = browser.locator('[data-composer-shortcut="composer.workspace"]');
     await picker.filter({ hasText: "checkout-project" }).waitFor();
     await screen.getByRole("textbox").fill("Plan the implementation");
 
-    await t3.project("worktree-project", {
+    await thesubject.project("worktree-project", {
       "subject.json": JSON.stringify({ defaultThreadEnvMode: "worktree" }),
     });
     await picker.tap();

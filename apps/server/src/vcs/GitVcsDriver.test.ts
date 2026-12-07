@@ -107,8 +107,8 @@ runVcsDriverContractSuite<GitVcsDriver.GitVcsDriver, GitContractError>({
 
 it.effect.each([
   {
-    fetchUrl: "https://github.com/pingdotgg/t3code.git",
-    pushUrl: "git@github.com:octocat/t3code.git",
+    fetchUrl: "https://github.com/A-L-L-A-H/the-subject.git",
+    pushUrl: "git@github.com:octocat/subjectcode.git",
     lineEnding: "\n",
   },
   { fetchUrl: "../team repos/shared.git", pushUrl: "../team repos/push.git", lineEnding: "\n" },
@@ -690,7 +690,7 @@ it.effect.each(["failure", "interrupt"] as const)(
       assert.strictEqual((yield* git(["show-ref"])).stdout, previous);
       assert.deepEqual(
         (yield* fs.readDirectory(path.join(cwd, ".git/objects"))).filter((name) =>
-          name.startsWith("tmp_objdir-t3-checkpoint-"),
+          name.startsWith("tmp_objdir-thesubject-checkpoint-"),
         ),
         [],
       );
@@ -1089,7 +1089,7 @@ it.effect.each([
     reuses: false,
     change: ({ fs, path, cwd }: CaptureIndexChange) =>
       Effect.gen(function* () {
-        const root = path.join(cwd, ".git", "t3-checkpoint-indexes");
+        const root = path.join(cwd, ".git", "thesubject-checkpoint-indexes");
         for (const scope of yield* fs.readDirectory(root)) {
           for (const entry of yield* fs.readDirectory(path.join(root, scope))) {
             if (entry.startsWith("index."))
@@ -1102,14 +1102,14 @@ it.effect.each([
     name: "the kept index is missing",
     reuses: false,
     change: ({ fs, path, cwd }: CaptureIndexChange) =>
-      fs.remove(path.join(cwd, ".git", "t3-checkpoint-indexes"), { recursive: true }),
+      fs.remove(path.join(cwd, ".git", "thesubject-checkpoint-indexes"), { recursive: true }),
   },
   {
     name: "the kept index uses another index version",
     reuses: true,
     change: ({ gitWithIndex, fs, path, cwd }: CaptureIndexChange) =>
       Effect.gen(function* () {
-        const root = path.join(cwd, ".git", "t3-checkpoint-indexes");
+        const root = path.join(cwd, ".git", "thesubject-checkpoint-indexes");
         for (const scope of yield* fs.readDirectory(root)) {
           for (const entry of yield* fs.readDirectory(path.join(root, scope))) {
             if (!entry.startsWith("index.")) continue;
@@ -1345,7 +1345,7 @@ it.effect.each([
       yield* git([...args, "worktrees/nested"]);
       yield* driver.checkpoints.captureCheckpoint({ cwd, checkpointRef });
       // In the file's second, the kept index leaves the file's entry racy.
-      const keptIndexes = path.join(cwd, ".git", "t3-checkpoint-indexes");
+      const keptIndexes = path.join(cwd, ".git", "thesubject-checkpoint-indexes");
       const keptIndex = yield* fs.glob("*/index.*", { root: keptIndexes });
       assert.strictEqual(keptIndex.length, 1);
       yield* fs.utimes(path.join(keptIndexes, keptIndex[0]!), past, past);
@@ -2808,7 +2808,7 @@ it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
       assert.deepEqual(yield* fileSystem.readFile(path.join(cwd, ".git", "index")), originalIndex);
       assert.deepStrictEqual(
         (yield* fileSystem.readDirectory(path.join(cwd, ".git"))).filter((name) =>
-          name.startsWith("t3-checkpoint-index-"),
+          name.startsWith("thesubject-checkpoint-index-"),
         ),
         [],
       );
@@ -3109,14 +3109,14 @@ it.effect("restores and deletes checkpoints inside populated submodules", () =>
       yield* git(cwd, ["commit", "-m", "initial"]);
       return cwd;
     });
-    const nested = yield* makeRepository("t3-submodule-nested-");
-    const library = yield* makeRepository("t3-submodule-library-");
+    const nested = yield* makeRepository("thesubject-submodule-nested-");
+    const library = yield* makeRepository("thesubject-submodule-library-");
     const addSubmodule = (cwd: string, url: string, name: string) =>
       git(cwd, ["-c", "protocol.file.allow=always", "submodule", "add", url, name]).pipe(
         Effect.andThen(git(cwd, ["commit", "-m", `add ${name}`])),
       );
     yield* addSubmodule(library, nested, "nested");
-    const root = yield* makeRepository("t3-submodule-root-");
+    const root = yield* makeRepository("thesubject-submodule-root-");
     yield* addSubmodule(root, library, "library");
     yield* git(root, [
       "-c",

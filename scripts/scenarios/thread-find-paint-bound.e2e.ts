@@ -15,8 +15,8 @@ const findTotal = `(() => {
 })()`;
 
 const paint = `(() => {
-  const inactive = CSS.highlights.get("t3-thread-find");
-  const active = CSS.highlights.get("t3-thread-find-active");
+  const inactive = CSS.highlights.get("thesubject-thread-find");
+  const active = CSS.highlights.get("thesubject-thread-find-active");
   let onScreen = 0;
   for (const highlight of [inactive, active])
     for (const range of highlight ?? []) {
@@ -33,14 +33,14 @@ const paint = `(() => {
 test(
   "Find paints only matches near the viewport of a message with 30,000 matches",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("find-paint");
-    const thread = await t3.thread({
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("find-paint");
+    const thread = await thesubject.thread({
       project,
       title: "Paint bound proof",
       messages: [LONG_MESSAGE],
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
     await expect(screen.getByText("first fixture turn complete", { exact: false })).toBeVisible({
       timeout: 120_000,
     });

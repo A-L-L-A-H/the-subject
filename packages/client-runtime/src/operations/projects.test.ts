@@ -38,10 +38,10 @@ describe("add project shared logic", () => {
 
   it("asks for a repository name when GitHub input is only an owner path", () => {
     const github = SourceControlProviderKind.make("github");
-    expect(githubIncompleteOwnerRepositoryMessage(github, "pingdotgg/")).toBe(
+    expect(githubIncompleteOwnerRepositoryMessage(github, "A-L-L-A-H/")).toBe(
       "Enter the full owner/repository name.",
     );
-    expect(githubIncompleteOwnerRepositoryMessage(github, "  pingdotgg//  ")).toBe(
+    expect(githubIncompleteOwnerRepositoryMessage(github, "  A-L-L-A-H//  ")).toBe(
       "Enter the full owner/repository name.",
     );
     expect(githubIncompleteOwnerRepositoryMessage(github, "mona-cat_octo/")).toBe(
@@ -49,11 +49,11 @@ describe("add project shared logic", () => {
     );
 
     for (const input of [
-      "pingdotgg/subjectcode",
+      "A-L-L-A-H/the-subject",
       "mona-cat_octo/repo",
       "pingdotgg",
-      "https://github.com/pingdotgg/subjectcode.git",
-      "git@github.com:pingdotgg/subjectcode.git",
+      "https://github.com/A-L-L-A-H/the-subject.git",
+      "git@github.com:A-L-L-A-H/the-subject.git",
     ]) {
       expect(githubIncompleteOwnerRepositoryMessage(github, input)).toBeNull();
     }
@@ -70,8 +70,8 @@ describe("add project shared logic", () => {
     expect(normalizePastedCloneUrl("imputnet/helium")).toBe(
       "https://github.com/imputnet/helium.git",
     );
-    expect(normalizePastedCloneUrl("  pingdotgg/subjectcode  ")).toBe(
-      "https://github.com/pingdotgg/subjectcode.git",
+    expect(normalizePastedCloneUrl("  A-L-L-A-H/the-subject  ")).toBe(
+      "https://github.com/A-L-L-A-H/the-subject.git",
     );
   });
 
@@ -97,12 +97,12 @@ describe("add project shared logic", () => {
 
   it("clones the repository when given a page URL copied from the browser", () => {
     for (const [pageUrl, pageRoute, repository] of [
-      ["https://github.com/pingdotgg/subjectcode/tree/main", "/tree/", "subjectcode"],
+      ["https://github.com/A-L-L-A-H/the-subject/tree/main", "/tree/", "subjectcode"],
       ["https://gitlab.com/gitlab-org/gitlab-runner/-/tree/main", "/-/", "gitlab-runner"],
-      ["https://git.cafe/pingdotgg/subjectcode/tree/main", "/tree/", "subjectcode"],
+      ["https://git.cafe/A-L-L-A-H/the-subject/tree/main", "/tree/", "subjectcode"],
       ["https://gitlab.example.test/g/p/-/blob/main/src/branch/x", "/-/", "p"],
       ["https://code.company.test/g/p/-/tree/main", "/-/", "p"],
-      ["https://github.com/pingdotgg/subjectcode/tree/release.git", "/tree/", "subjectcode"],
+      ["https://github.com/A-L-L-A-H/the-subject/tree/release.git", "/tree/", "subjectcode"],
     ] as const) {
       const cloneUrl = normalizePastedCloneUrl(pageUrl);
       expect(cloneUrl).not.toContain(pageRoute);

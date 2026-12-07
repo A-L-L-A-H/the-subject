@@ -6,10 +6,10 @@ import { test, WEB } from "./t3.ts";
 test(
   "Adding a folder does not take over the thread opened while it was pending",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", { "next/README.md": "" });
-    const thread = await t3.thread({ project, title: "Current work", messages: ["Start"] });
-    const other = await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", { "next/README.md": "" });
+    const thread = await thesubject.thread({ project, title: "Current work", messages: ["Start"] });
+    const other = await thesubject.thread({
       project,
       title: "Other work",
       messages: ["Keep this thread open"],
@@ -73,7 +73,7 @@ test(
       } as typeof WebSocket.prototype.addEventListener;
     });
 
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByText("Start", { exact: true }).waitFor({ timeout: 30_000 });
     const palette = screen.getByRole("dialog", "Command palette");
     await browser.keyboard.press("Control+k");
@@ -84,7 +84,7 @@ test(
     await browser.keyboard.press("Enter");
     const reply = browser.locator("html[data-scenario-create-reply=ready]");
     await reply.waitFor();
-    t3.trackProject((await reply.getAttribute("data-scenario-create-project-id"))!);
+    thesubject.trackProject((await reply.getAttribute("data-scenario-create-project-id"))!);
     await browser.keyboard.press("Escape");
     await palette.waitFor({ state: "hidden" });
     await browser.keyboard.press("Control+k");

@@ -90,7 +90,7 @@ const repositoryIdentity = {
   provider: SourceControlProviderKind.make("github"),
   owner: "t3tools",
   name: "subjectcode",
-  displayName: "T3 Code",
+  displayName: "The Subject",
 };
 
 function makeProject(
@@ -349,7 +349,7 @@ describe("buildProjectGroups", () => {
 
     const label = (projects: ReadonlyArray<EnvironmentProject>) =>
       buildProjectGroups({ projects, settings: settings("repository") })[0]?.label;
-    expect(label(folderTitles)).toBe("T3 Code");
+    expect(label(folderTitles)).toBe("The Subject");
     expect(label(renamed)).toBe("subjectcode");
   });
 
@@ -373,7 +373,7 @@ describe("buildProjectGroups", () => {
     const label = (projects: ReadonlyArray<EnvironmentProject>) =>
       buildProjectGroups({ projects, settings: settings("repository") })[0]?.label;
     expect(label([renamed, joined])).toBe("T3");
-    expect(label([joined, renamedSubfolder])).toBe("T3 Code");
+    expect(label([joined, renamedSubfolder])).toBe("The Subject");
     // An older server may not send the repository root; like grouping, read that as the root.
     expect(label([{ ...renamed, repositoryIdentity }, joined])).toBe("T3");
 
@@ -404,7 +404,7 @@ describe("buildProjectGroups", () => {
       preferredEnvironmentId: environmentId,
     });
     expect(groups).toHaveLength(1);
-    expect(groups[0]?.label).toBe("T3 Code");
+    expect(groups[0]?.label).toBe("The Subject");
 
     // A subfolder group in repository_path mode keeps its own title.
     const localIdentity = { ...repositoryIdentity, rootPath: "/work/subjectcode" };

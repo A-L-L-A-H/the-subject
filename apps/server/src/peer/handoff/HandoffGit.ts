@@ -257,7 +257,7 @@ const make = Effect.gen(function* () {
     });
     const branch = branchName.exitCode === 0 ? branchName.stdout.trim() : null;
     const gitDir = yield* out(input.cwd, ["rev-parse", "--path-format=absolute", "--git-dir"]);
-    const indexPath = path.join(gitDir, `t3-handoff-index-${input.handoffId}`);
+    const indexPath = path.join(gitDir, `thesubject-handoff-index-${input.handoffId}`);
     // The working tree as a commit on top of the tip, in a private index so
     // the user's staging is untouched. Ignored files stay behind.
     const snapshot = yield* Effect.gen(function* () {

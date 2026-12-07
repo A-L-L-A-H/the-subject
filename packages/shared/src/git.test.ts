@@ -49,19 +49,19 @@ describe("normalizeGitRemoteUrl", () => {
 
   it("canonicalizes equivalent GitHub remotes across protocol variants", () => {
     expect(normalizeGitRemoteUrl("git@github.com:T3Tools/T3Code.git")).toBe(
-      "github.com/t3tools/subjectcode",
+      "github.com/t3tools/t3code",
     );
     expect(normalizeGitRemoteUrl("https://github.com/T3Tools/T3Code.git")).toBe(
-      "github.com/t3tools/subjectcode",
+      "github.com/t3tools/t3code",
     );
     expect(normalizeGitRemoteUrl("ssh://git@github.com/T3Tools/T3Code")).toBe(
-      "github.com/t3tools/subjectcode",
+      "github.com/t3tools/t3code",
     );
     expect(normalizeGitRemoteUrl("https://github.com/T3Tools/T3Code.git?view=compact")).toBe(
-      "github.com/t3tools/subjectcode",
+      "github.com/t3tools/t3code",
     );
     expect(normalizeGitRemoteUrl("https://github.com/T3Tools/T3Code.git#section")).toBe(
-      "github.com/t3tools/subjectcode",
+      "github.com/t3tools/t3code",
     );
     expect(normalizeGitRemoteUrl("https://code.example.test/team/%C3%84pp.git")).toBe(
       normalizeGitRemoteUrl("git@code.example.test:team/Äpp.git"),
@@ -83,10 +83,10 @@ describe("normalizeGitRemoteUrl", () => {
 
   it("preserves nested group paths for providers like GitLab", () => {
     expect(normalizeGitRemoteUrl("git@gitlab.com:T3Tools/platform/T3Code.git")).toBe(
-      "gitlab.com/t3tools/platform/subjectcode",
+      "gitlab.com/t3tools/platform/t3code",
     );
     expect(normalizeGitRemoteUrl("https://gitlab.com/T3Tools/platform/T3Code.git")).toBe(
-      "gitlab.com/t3tools/platform/subjectcode",
+      "gitlab.com/t3tools/platform/t3code",
     );
   });
 
@@ -242,12 +242,12 @@ describe("parseOriginUrlFromGitConfig", () => {
       '[remote "upstream"]',
       "\turl = https://github.com/other/repo.git",
       '[remote "origin"]',
-      "\turl = git@github.com:pingdotgg/subjectcode.git",
+      "\turl = git@github.com:A-L-L-A-H/the-subject.git",
       "\tfetch = +refs/heads/*:refs/remotes/origin/*",
       '[branch "main"]',
       "\tremote = origin",
     ].join("\n");
-    expect(parseOriginUrlFromGitConfig(config)).toBe("git@github.com:pingdotgg/subjectcode.git");
+    expect(parseOriginUrlFromGitConfig(config)).toBe("git@github.com:A-L-L-A-H/the-subject.git");
   });
 
   it("strips inline comments and quotes from the url value", () => {
@@ -379,7 +379,7 @@ describe("isTemporaryWorktreeBranch", () => {
     );
   });
 
-  it("matches the flat fallback used when a plain t3 branch exists", () => {
+  it("matches the flat fallback used when a plain thesubject branch exists", () => {
     const flat = flattenTemporaryWorktreeBranchName(`${WORKTREE_BRANCH_PREFIX}/deadbeef`);
     expect(flat).toBe(`${WORKTREE_BRANCH_PREFIX}-deadbeef`);
     expect(isTemporaryWorktreeBranch(flat)).toBe(true);

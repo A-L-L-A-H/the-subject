@@ -89,7 +89,7 @@ export class DesktopAppActivationBroker {
           failure(
             pending.request.requestId,
             "renderer-unavailable",
-            "The The Subject window closed before it opened the project.",
+            "The Subject window closed before it opened the project.",
           ),
         );
       }

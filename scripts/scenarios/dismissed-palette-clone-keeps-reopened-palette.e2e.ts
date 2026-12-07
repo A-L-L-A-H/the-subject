@@ -8,9 +8,9 @@ import { test, WEB } from "./t3.ts";
 test(
   "A clone reply leaves a newly opened command palette open",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Current work", messages: ["Start"] });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Current work", messages: ["Start"] });
     const remote = NodeHttp.createServer();
     await new Promise<void>((resolve) => remote.listen(0, "127.0.0.1", resolve));
     try {
@@ -92,7 +92,7 @@ test(
         } as typeof WebSocket.prototype.addEventListener;
       });
 
-      await t3.open(thread);
+      await thesubject.open(thread);
       await screen.getByText("Start", { exact: true }).waitFor({ timeout: 30_000 });
       const palette = screen.getByRole("dialog", "Command palette");
       await browser.keyboard.press("Control+k");

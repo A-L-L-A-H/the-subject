@@ -47,12 +47,12 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      // A stale `t3` earlier on PATH (an old npm/nvm global) makes `thesubject service install`
+      // A stale `thesubject` earlier on PATH (an old npm/nvm global) makes `thesubject service install`
       // reinstall itself and report success, so name the exact install and the path check.
       reason: [
         `The installed service launcher speaks protocol ${launcherProtocol}, but t3@${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
-        `On the server machine, install this exact CLI: \`curl -fsSL https://t3.codes/install.sh | THESUBJECT_VERSION=${version} sh\`.`,
-        `Check that \`t3 --version\` prints ${version} and that \`which -a t3\` lists no older t3 (such as an npm or nvm install) first, then run \`~/.local/bin/thesubject service install\` (the installer's default path).`,
+        `On the server machine, install this exact CLI: \`curl -fsSL https://thesubject.codes/install.sh | THESUBJECT_VERSION=${version} sh\`.`,
+        `Check that \`thesubject --version\` prints ${version} and that \`which -a thesubject\` lists no older thesubject (such as an npm or nvm install) first, then run \`~/.local/bin/thesubject service install\` (the installer's default path).`,
         "Updating the desktop app does not update this CLI, and `thesubject service update` only repairs the service with whichever CLI runs it.",
       ].join(" "),
     };

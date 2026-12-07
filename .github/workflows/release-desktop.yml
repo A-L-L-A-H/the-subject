@@ -174,6 +174,7 @@ jobs:
       # artifact leaves the cache empty, so installation runs the checks again.
       - name: Download dependency verification
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
         with:
           name: release-dependency-verification
           path: ${{ runner.temp }}/pnpm-metadata
@@ -342,10 +343,28 @@ jobs:
           node --input-type=module <<'EOF'
           import fs from 'node:fs';
           const range = JSON.parse(fs.readFileSync('package.json', 'utf8')).engines?.node?.trim() ?? '';
-          const match = /^(?:>=|~|\^)?v?(\d+)\.(\d+)\.(\d+)$/.exec(range);
-          if (!match) throw new Error(`Unsupported Node range in package.json: ${range}`);
-          const version = `${match[1]}.${match[2]}.${match[3]}`;
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          // Handle compound ranges like "^22.16 || ^23.11 || >=24.10"
+          // Return the minimum satisfying version (semver.minVersion behavior)
+          let minimum;
+          for (const alternative of range.split('||')) {
+            const version = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(
+              alternative.trim().replace(/^[\^~><=]+/, ''),
+            );
+            if (!version) continue;
+            const candidate = `${version[1]}.${version[2] ?? '0'}.${version[3] ?? '0'}`;
+            if (minimum === undefined || compare(candidate, minimum) < 0) minimum = candidate;
+          }
+          function compare(left, right) {
+            const a = left.split('.').map(Number);
+            const b = right.split('.').map(Number);
+            for (let i = 0; i < 3; i += 1) {
+              const difference = (a[i] ?? 0) - (b[i] ?? 0);
+              if (difference !== 0) return difference;
+            }
+            return 0;
+          }
+          if (minimum === undefined) throw new Error(`Unsupported Node range in package.json: ${range}`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${minimum}\n`);
           EOF
 
       # The download only changes with engines.node, so a cached copy keeps
@@ -459,7 +478,7 @@ jobs:
       - uses: ./.github/actions/setup-apt-mirrors
         if: inputs.platform == 'linux'
 
-      # The Linux archive ships libatomic.so.1 and points t3's RUNPATH at it.
+      # The Linux archive ships libatomic.so.1 and points thesubject's RUNPATH at it.
       - name: Install patchelf
         if: inputs.cli_archive && inputs.platform == 'linux'
         shell: bash
@@ -673,7 +692,12 @@ jobs:
           elif [[ "${{ inputs.platform }}" == "win" ]]; then
             # Embed the Linux CLI archive built by the same-arch Linux job as
             # the WSL runtime. Required for a working WSL backend on Windows.
-            args+=(--wsl-runtime "$GITHUB_WORKSPACE"/wsl-runtime/thesubject-$1-linux-${{ inputs.arch }}.tar.gz)
+            wsl_archive="$(compgen -G "$GITHUB_WORKSPACE/wsl-runtime"/*.tar.gz | head -n 1)"
+            if [[ -z "$wsl_archive" ]]; then
+              echo "::error::Missing Linux CLI archive for the WSL runtime." >&2
+              exit 1
+            fi
+            args+=(--wsl-runtime "$wsl_archive")
             if has_all \
               "$AZURE_TENANT_ID" \
               "$AZURE_CLIENT_ID" \
@@ -732,7 +756,9 @@ jobs:
         shell: bash
         run: |
           dir="${{ steps.stage_pnpm.outputs.dir }}"
-          new=$(find "$dir/cache/v12" "$dir/store/v11/files" -type f -newer "$RUNNER_TEMP/desktop-stage-pnpm.marker" 2>/dev/null | wc -l | tr -d ' ')
+          # Bun stages under cache/v12 and store/v11, but a cold cache never
+          # creates them; count from the root so a missing store doesn't abort.
+          new=$( (find "$dir" -type f -newer "$RUNNER_TEMP/desktop-stage-pnpm.marker" 2>/dev/null || true) | wc -l | tr -d ' ')
           echo "Staged installs added $new cached files."
           echo "changed=$([[ "$new" -gt 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 

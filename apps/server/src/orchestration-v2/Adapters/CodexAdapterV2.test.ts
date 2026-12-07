@@ -1417,7 +1417,7 @@ describe("CodexAdapterV2 session initialize", () => {
       assert.instanceOf(failure.cause, ProviderSetupError);
       assert.equal(
         failure.cause.message,
-        "Codex 0.144.3 does not work with this The Subject release. Update Codex to >=0.159.0, then retry.",
+        "Codex 0.144.3 does not work with this release of The Subject. Update Codex to >=0.159.0, then retry.",
       );
     }).pipe(
       Effect.scoped,
@@ -1915,11 +1915,11 @@ describe("CodexAdapterV2 post-settle continuation", () => {
     });
 
   it.effect.each([
-    { serverName: "t3-code", asked: true, expected: { own: true } },
-    { serverName: "t3-code-direct", asked: true, expected: { own: true } },
+    { serverName: "thesubject-code", asked: true, expected: { own: true } },
+    { serverName: "thesubject-code-direct", asked: true, expected: { own: true } },
     // A server The Subject did not register, or a request The Subject did not make: named as ever.
     { serverName: "deploys", asked: true, expected: { own: false } },
-    { serverName: "t3-code", asked: false, expected: { own: false } },
+    { serverName: "thesubject-code", asked: false, expected: { own: false } },
   ] as const)(
     "shows an approval from $serverName (asked by The Subject: $asked) as The Subject's own: $expected.own",
     ({ serverName, asked, expected }) =>
@@ -2062,7 +2062,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
                   params: {
                     threadId: nativeThreadId,
                     turnId: nativeTurnId,
-                    serverName: "t3-code",
+                    serverName: "thesubject-code",
                     mode: "form",
                     message,
                     requestedSchema: { type: "object", properties: {} },
@@ -3149,13 +3149,13 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             "features.concurrent_reasoning_summaries": true,
             "shell_environment_policy.set.THESUBJECT_THREAD_ID": `thread-${scenario}`,
             "mcp_servers.envprobe.env.THESUBJECT_THREAD_ID": `thread-${scenario}`,
-            "mcp_servers.t3-code": {
+            "mcp_servers.thesubject-code": {
               url: "http://127.0.0.1:43123/mcp",
               tool_timeout_sec: 3_900,
               http_headers: { Authorization: "Bearer secret-codex-token" },
               disabled_tools: ["t3_thread_wait", "delegate_task"],
             },
-            "mcp_servers.t3-code-direct": {
+            "mcp_servers.thesubject-code-direct": {
               url: "http://127.0.0.1:43123/mcp",
               tool_timeout_sec: 3_900,
               http_headers: { Authorization: "Bearer secret-codex-token" },
@@ -3478,7 +3478,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           }),
       );
       const config = requests[0]?.config ?? {};
-      // One key per server, so launch-argument servers survive like with t3-code.
+      // One key per server, so launch-argument servers survive like with thesubject-code.
       assert.deepEqual(config["mcp_servers.linear"], {
         url: "https://mcp.linear.app/mcp",
         http_headers: { Authorization: "Bearer lin" },
@@ -3498,7 +3498,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
     ),
   );
 
-  // regression: #15839 launch-arg MCP servers survive the thread's t3-code server
+  // regression: #15839 launch-arg MCP servers survive the thread's thesubject-code server
   it.effect("replays historical and dotted MCP config while enforcing other thread config", () =>
     Effect.gen(function* () {
       const recordedServer = {
@@ -3507,15 +3507,15 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       };
       const currentConfig = {
         "tools.update_plan.enabled": true,
-        "mcp_servers.t3-code": {
+        "mcp_servers.thesubject-code": {
           url: "http://127.0.0.1:42000/mcp",
           http_headers: { Authorization: "Bearer current-token" },
         },
         "mcp_servers.extra.command": "cat",
       };
       for (const recordedMcp of [
-        { mcp_servers: { "t3-code": recordedServer } },
-        { "mcp_servers.t3-code": recordedServer, "mcp_servers.extra.command": "echo" },
+        { mcp_servers: { "thesubject-code": recordedServer } },
+        { "mcp_servers.thesubject-code": recordedServer, "mcp_servers.extra.command": "echo" },
       ]) {
         const entries = codexReplayPreamble({
           nativeThreadId: "replayed-mcp-thread",
@@ -11269,7 +11269,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             item: {
               type: "mcpToolCall",
               id: COMPLETED_WAIT_ITEM,
-              server: "t3-code",
+              server: "thesubject-code",
               tool: "t3_thread_wait",
               status: "inProgress",
               arguments: { threadId: "thread:completed-wait", timeoutMs: 30000 },
@@ -11289,7 +11289,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             item: {
               type: "mcpToolCall",
               id: COMPLETED_WAIT_ITEM,
-              server: "t3-code",
+              server: "thesubject-code",
               tool: "t3_thread_wait",
               status: "completed",
               arguments: { threadId: "thread:completed-wait", timeoutMs: 30000 },
@@ -11310,7 +11310,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             item: {
               type: "mcpToolCall",
               id: ORPHAN_WAIT_ITEM,
-              server: "t3-code",
+              server: "thesubject-code",
               tool: "t3_thread_wait",
               status: "inProgress",
               arguments: {
@@ -12954,9 +12954,9 @@ describe("CodexAdapterV2 post-settle continuation", () => {
   it.effect.each([
     {
       name: "to thread start keeps imported history",
-      nativeTurns: ["imported-turn", "first-t3-turn"],
+      nativeTurns: ["imported-turn", "first-thesubject-turn"],
       target: "thread_start" as const,
-      turns: [{ id: "first-t3", ordinal: 1, nativeId: "first-t3-turn" }],
+      turns: [{ id: "first-t3", ordinal: 1, nativeId: "first-thesubject-turn" }],
       expected: ["imported-turn"],
     },
     {

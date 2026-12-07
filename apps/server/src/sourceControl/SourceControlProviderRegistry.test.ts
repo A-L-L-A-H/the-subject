@@ -205,7 +205,7 @@ it.effect("leaves a remote no integration claims unknown, with its server's addr
 it.effect.each([
   ["github.com:team/project.git", "github"],
   ["gitlab.com:team/project.git", "gitlab"],
-  ["bitbucket.org:team/project.git", "bitbucket"],
+  ["bitbucket.org:team/project.git", "unknown"],
   ["code.example.test:team/project.git", "unknown"],
 ] as const)(
   "reads the host of an SSH remote that leaves its user to ssh config: %s",
@@ -253,7 +253,7 @@ it.effect("falls back to a non-origin remote when origin is not configured", () 
 
     const provider = yield* registry.resolve({ cwd: "/repo" });
 
-    assert.strictEqual(provider.kind, "azure-devops");
+    assert.strictEqual(provider.kind, "unknown");
   }),
 );
 

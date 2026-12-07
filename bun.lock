@@ -75,8 +75,8 @@
         "@thesubject/contracts": "workspace:*",
         "@thesubject/design-tokens": "workspace:*",
         "@thesubject/mobile-highlights-native": "file:./modules/subject-highlights",
-        "@thesubject/mobile-review-diff-native": "file:./modules/t3-review-diff",
-        "@thesubject/mobile-source-text": "file:./modules/t3-source-text",
+        "@thesubject/mobile-review-diff-native": "file:./modules/thesubject-review-diff",
+        "@thesubject/mobile-source-text": "file:./modules/thesubject-source-text",
         "@thesubject/mobile-terminal-native": "file:./modules/subject-terminal",
         "@thesubject/shared": "workspace:*",
         "clsx": "^2.1.1",
@@ -4715,9 +4715,9 @@
 
     "@thesubject/mobile/@thesubject/mobile-highlights-native": ["@thesubject/mobile-highlights-native@file:apps/mobile/modules/subject-highlights", { "peerDependencies": { "react-native-nitro-modules": "*" } }],
 
-    "@thesubject/mobile/@thesubject/mobile-review-diff-native": ["@thesubject/mobile-review-diff-native@file:apps/mobile/modules/t3-review-diff", {}],
+    "@thesubject/mobile/@thesubject/mobile-review-diff-native": ["@thesubject/mobile-review-diff-native@file:apps/mobile/modules/thesubject-review-diff", {}],
 
-    "@thesubject/mobile/@thesubject/mobile-source-text": ["@thesubject/mobile-source-text@file:apps/mobile/modules/t3-source-text", { "peerDependencies": { "react": "*", "react-native": "*" } }],
+    "@thesubject/mobile/@thesubject/mobile-source-text": ["@thesubject/mobile-source-text@file:apps/mobile/modules/thesubject-source-text", { "peerDependencies": { "react": "*", "react-native": "*" } }],
 
     "@thesubject/mobile/@thesubject/mobile-terminal-native": ["@thesubject/mobile-terminal-native@file:apps/mobile/modules/subject-terminal", {}],
 

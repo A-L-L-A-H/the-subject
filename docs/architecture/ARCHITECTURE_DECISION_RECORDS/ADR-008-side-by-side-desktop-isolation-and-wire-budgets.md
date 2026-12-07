@@ -5,7 +5,7 @@
 
 ## Context
 
-Running rebuilt The Subject desktop binaries alongside an active upstream `T3 Code (Beta).exe` caused Electron `SingletonLock` crashes until full path/protocol isolation (`e367daeb`). Simultaneously, raw tool stdout and unpaged thread snapshots risk saturating WebSockets and spiking React/Hermes CPU (`docs/internals/16_performance-regressions.md`).
+Running rebuilt The Subject desktop binaries alongside an active upstream `The Subject (Beta).exe` caused Electron `SingletonLock` crashes until full path/protocol isolation (`e367daeb`). Simultaneously, raw tool stdout and unpaged thread snapshots risk saturating WebSockets and spiking React/Hermes CPU (`docs/internals/16_performance-regressions.md`).
 
 ## Options Considered
 

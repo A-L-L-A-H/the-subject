@@ -56,8 +56,8 @@ for await (const line of createInterface({ input: process.stdin })) {
 test(
   "Files an agent read and edited in the home folder show their ~/ paths, not paths under the project",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo");
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo");
     const script = NodePath.join(project, "home-path-acp.mjs");
     const settingsPath = NodePath.join(T3_HOME, "userdata/settings.json");
     const originalSettings = await NodeFSP.readFile(settingsPath, "utf8");
@@ -99,7 +99,7 @@ test(
       }
       if (threadId === undefined) throw new Error("Could not start the home path turn.");
 
-      await t3.open({ threadId });
+      await thesubject.open({ threadId });
       await screen.getByText(REPLY, { exact: true }).waitFor({ timeout: 60_000 });
       await screen.getByRole("button", "Worked for", { exact: false }).tap();
       await screen.getByRole("button", "Read 1 file and changed 1 file").tap();

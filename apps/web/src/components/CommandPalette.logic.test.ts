@@ -282,7 +282,7 @@ describe("buildThreadActionItems", () => {
       ["New thread in subjectcode"],
     ]);
     expect(search("new thread", false).map(([label]) => label)).not.toContain("Suggestions");
-    expect(search("t3", true)).toEqual([["Projects", ["subjectcode"]]]);
+    expect(search("subject", true)).toEqual([["Projects", ["subjectcode"]]]);
     expect(search("add project", true)).toEqual([["Actions", ["Add project"]]]);
   });
 
@@ -843,8 +843,8 @@ describe("filterPinnedBrowseEntries", () => {
 it.each([
   "#10839",
   "10839",
-  "pingdotgg/subjectcode#10839",
-  "https://github.com/pingdotgg/subjectcode/pull/10839",
+  "A-L-L-A-H/the-subject#10839",
+  "https://github.com/A-L-L-A-H/the-subject/pull/10839",
 ])("finds linked threads from PR query %s", (query) => {
   const items = buildThreadActionItems({
     threads: [
@@ -853,9 +853,9 @@ it.each([
         pullRequests: [
           {
             host: "github.com",
-            repository: "pingdotgg/subjectcode",
+            repository: "A-L-L-A-H/the-subject",
             number: 10839,
-            url: "https://github.com/pingdotgg/subjectcode/pull/10839",
+            url: "https://github.com/A-L-L-A-H/the-subject/pull/10839",
             source: "manual",
             linkedAt: "2026-09-08T00:00:00Z",
             snapshot: null,

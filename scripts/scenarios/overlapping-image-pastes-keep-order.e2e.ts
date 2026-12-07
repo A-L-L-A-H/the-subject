@@ -30,11 +30,11 @@ const copyWidePng = (browser: Browser, noise: boolean) =>
 test(
   "An image pasted while an earlier pasted image prepares lands after it before a space in the prompt",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     await holdImageCompression(browser);
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Screenshots", messages: ["first"] });
-    await t3.open(thread);
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Screenshots", messages: ["first"] });
+    await thesubject.open(thread);
     await expect(screen.getByText("first fixture turn complete", { exact: false })).toBeVisible();
 
     const composer = screen.getByRole("textbox");

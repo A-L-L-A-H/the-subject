@@ -45,7 +45,7 @@ describe("ResourceMonitorBinary", () => {
       const baseDir = yield* fileSystem.makeTempDirectoryScoped({
         prefix: "thesubject-resource-monitor-binary-",
       });
-      const binaryPath = `${baseDir}/t3-resource-monitor`;
+      const binaryPath = `${baseDir}/thesubject-resource-monitor`;
       yield* fileSystem.writeFileString(binaryPath, "binary");
       yield* fileSystem.chmod(binaryPath, 0o644);
 
@@ -106,7 +106,7 @@ describe("ResourceMonitorBinary", () => {
           "target",
           profile,
         );
-        const binaryPath = path.join(binaryDirectory, "t3-resource-monitor.exe");
+        const binaryPath = path.join(binaryDirectory, "thesubject-resource-monitor.exe");
         yield* fileSystem.makeDirectory(distDirectory, { recursive: true });
         yield* fileSystem.makeDirectory(binaryDirectory, { recursive: true });
         yield* fileSystem.writeFileString(binaryPath, "binary");

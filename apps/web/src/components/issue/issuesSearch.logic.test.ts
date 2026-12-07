@@ -72,7 +72,7 @@ describe("issueFilterProjects", () => {
         environmentId,
         title: "subjectcode",
         workspaceRoot: `/work/${id}`,
-        repositoryIdentity: { canonicalKey: "github.com/pingdotgg/subjectcode" },
+        repositoryIdentity: { canonicalKey: "github.com/A-L-L-A-H/the-subject" },
         isScratch,
       }) as unknown as EnvironmentProject;
     const choices = issueFilterProjects(

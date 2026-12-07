@@ -83,6 +83,7 @@ jobs:
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         env:
           DISPATCH_CHANNEL: ${{ inputs.channel }}
+          DISPATCH_VERSION: ${{ inputs.version }}
         with:
           # Every call here is a read; retry GitHub's transient 5xx and dropped connections.
           retries: 3
@@ -106,7 +107,7 @@ jobs:
             if (context.eventName === 'schedule') {
               core.setOutput('has_changes', await shouldReleaseNightly({ github, context, core }));
               core.setOutput('ref', context.sha);
-            } else if (context.eventName === 'workflow_dispatch' && dispatchChannel === 'stable') {
+            } else if (context.eventName === 'workflow_dispatch' && dispatchChannel === 'stable' && !process.env.DISPATCH_VERSION) {
               const { tag, sha, version } = await resolveLatestNightlyCommit({ github, context, core });
               await assertCommitOnDefaultBranch({ github, context, sha });
               core.notice(`Stable release builds ${sha}, the commit shipped by ${tag}.`);
@@ -214,10 +215,6 @@ jobs:
               echo "Invalid stable release version: $raw (expected MAJOR.MINOR.PATCH with no leading zeroes)" >&2
               exit 1
             fi
-            if [[ "$version" != "1.0.0" ]]; then
-              echo "Stable Docker releases for this production path publish only version 1.0.0; received $version" >&2
-              exit 1
-            fi
 
             echo "release_channel=stable" >> "$GITHUB_OUTPUT"
             echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -242,8 +239,10 @@ jobs:
             --github-output
 
       # Share only the verification results, not the large registry metadata cache.
+      # A missing verification file leaves the cache empty; installation re-runs the checks.
       - name: Upload dependency verification
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
         with:
           name: release-dependency-verification
           path: ${{ runner.temp }}/pnpm-metadata/lockfile-verified.jsonl
@@ -406,7 +405,7 @@ jobs:
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 
-      # No Electron setup here: `t3` (apps/server) has no Electron dependency
+      # No Electron setup here: `thesubject` (apps/server) has no Electron dependency
       # and none of its tests touch the runtime. Only the non-server `test`
       # job, which covers @thesubject/desktop, needs the download.
       - name: Install Chromium for server browser integration tests
@@ -599,6 +598,7 @@ jobs:
       # artifact leaves the cache empty, so installation runs the checks again.
       - name: Download dependency verification
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
         with:
           name: release-dependency-verification
           path: ${{ runner.temp }}/pnpm-metadata
@@ -643,7 +643,7 @@ jobs:
         if: steps.bundle_build.outputs.script == 'build:desktop'
         run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
 
-      # Runs t3#build (which depends on @thesubject/web#build) and the desktop
+      # Runs thesubject#build (which depends on @thesubject/web#build) and the desktop
       # bundle, so apps/server/dist holds the server bundle plus the web client
       # and apps/desktop/dist-electron the Electron main. build:desktop:bundle
       # skips the Linux browser secret helper, which this artifact does not
@@ -711,7 +711,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-launcher
-          path: npm-packages/t3.tgz
+          path: npm-packages/thesubject.tgz
           if-no-files-found: error
           retention-days: 30
 
@@ -964,7 +964,7 @@ jobs:
           set -euo pipefail
           cd release-assets
           shopt -s nullglob
-          archives=(t3-*.tar.gz t3-*.zip)
+          archives=(thesubject-*.tar.gz thesubject-*.zip)
           if [[ ${#archives[@]} -eq 0 ]]; then
             echo "No CLI archives were produced." >&2
             exit 1
@@ -1101,7 +1101,28 @@ jobs:
             echo 'No release assets matched.' >&2
             exit 1
           fi
-          gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
+          # Release Please may have already created the tag and an empty release.
+          # `gh release create` then fails, so an existing release is edited and
+          # filled instead. `gh release edit` has no --generate-notes, so the
+          # generated notes are only used when the release is created.
+          if gh release view "$RELEASE_TAG" --json tagName -q .tagName >/dev/null 2>&1; then
+            edit_flags=(--verify-tag --title "$RELEASE_NAME" --target "$TARGET_COMMIT")
+            if [[ "$PRERELEASE" == "true" ]]; then
+              edit_flags+=(--prerelease)
+            fi
+            if [[ "$MAKE_LATEST" == "true" ]]; then
+              edit_flags+=(--latest)
+            else
+              edit_flags+=(--latest=false)
+            fi
+            if [[ -f release-notes.md ]]; then
+              edit_flags+=(--notes-file release-notes.md)
+            fi
+            gh release edit "$RELEASE_TAG" "${edit_flags[@]}"
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
+          fi
 
       - name: Publish first release
         if: needs.preflight.outputs.previous_tag == ''
@@ -1140,6 +1161,7 @@ jobs:
             echo 'No release assets matched.' >&2
             exit 1
           fi
+          # First release won't exist yet, but use create for consistency
           gh release create "$RELEASE_TAG" "${assets[@]}" "${flags[@]}"
 
       # The action keeps a stable release a draft until its assets finish uploading, but publishes a
@@ -1189,13 +1211,9 @@ jobs:
           image="ghcr.io/a-l-l-a-h/the-subject"
 
           if [[ "$CHANNEL" == "stable" ]]; then
-            if [[ "$VERSION" != "1.0.0" ]]; then
-              echo "Refusing to publish Docker stable tag for non-production version $VERSION" >&2
-              exit 1
-            fi
             docker buildx build --pull --push --platform linux/amd64 \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-              --tag "$image:1.0.0" --tag "$image:latest" .
+              --tag "$image:$VERSION" --tag "$image:latest" .
           elif [[ "$CHANNEL" == "nightly" ]]; then
             if [[ -z "$IMMUTABLE_TAG" || ! "$IMMUTABLE_TAG" =~ ^nightly-[0-9]{8}-[1-9][0-9]*-[0-9a-f]{12}$ ]]; then
               echo "Refusing to publish invalid immutable nightly tag: $IMMUTABLE_TAG" >&2
@@ -1280,7 +1298,7 @@ jobs:
           echo "::error::The first nightly in releases.atom is not $RELEASE_TAG. Nightly installs older than 0.1.10-nightly.20261112.4603 cannot reach it, and neither can later builds that do not read the pointer when the feed names an older nightly. A preview from a branch not rebased onto main is the usual cause. See docs/operations/03_release.md#update-feed."
           exit 1
 
-  # The `t3` npm package is a launcher that downloads this version's CLI
+  # The `thesubject` npm package is a launcher that downloads this version's CLI
   # archive from the GitHub Release, so it publishes only once that release
   # exists. A preview release stays a draft, whose files are not public, so
   # a preview never publishes the launcher.
@@ -1290,7 +1308,7 @@ jobs:
     if: ${{ !failure() && !cancelled() && needs.preflight.result == 'success' && needs.release.result == 'success' && needs.preflight.outputs.release_channel != 'preview' }}
     runs-on: ubuntu-24.04 # blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 15
-    # npm's trusted publisher for `t3` names this environment, which admits only
+    # npm's trusted publisher for `thesubject` names this environment, which admits only
     # main and v* tags.
     environment: production
     permissions:
@@ -1336,9 +1354,9 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
         run: |
-          built="$(tar -xzOf npm-packages/t3.tgz package/package.json | jq -r .version)"
+          built="$(tar -xzOf npm-packages/thesubject.tgz package/package.json | jq -r .version)"
           if [[ "$built" != "$RELEASE_VERSION" ]]; then
-            echo "::error::npm-launcher holds t3@$built, expected t3@$RELEASE_VERSION." >&2
+            echo "::error::npm-launcher holds thesubject@$built, expected thesubject@$RELEASE_VERSION." >&2
             exit 1
           fi
 
@@ -1347,8 +1365,8 @@ jobs:
           DIST_TAG: ${{ needs.preflight.outputs.cli_dist_tag }}
         run: |
           # The ./ keeps npm from reading the path as a GitHub owner/repo spec.
-          if ! npm publish --access public --tag "$DIST_TAG" --provenance ./npm-packages/t3.tgz; then
-            echo "::error::npm publish failed. Make sure package t3 has a trusted publisher registered for .github/workflows/release.yml (see docs/operations/03_release.md)." >&2
+          if ! npm publish --access public --tag "$DIST_TAG" --provenance ./npm-packages/thesubject.tgz; then
+            echo "::error::npm publish failed. Make sure package thesubject has a trusted publisher registered for .github/workflows/release.yml (see docs/operations/03_release.md)." >&2
             exit 1
           fi
 
@@ -1738,8 +1756,8 @@ jobs:
           set -euo pipefail
 
           if [[ -z "${VERCEL_TOKEN:-}" || -z "${VERCEL_ORG_ID:-}" ]]; then
-            echo "Missing one or more required Vercel secrets: VERCEL_TOKEN, VERCEL_ORG_ID." >&2
-            exit 1
+            echo "::notice::Skipping Vercel marketing build: missing VERCEL_TOKEN or VERCEL_ORG_ID."
+            exit 0
           fi
 
           VERCEL_PROJECT_ID="$(
@@ -1817,21 +1835,43 @@ jobs:
   # dependency code, so that token never shares a runner with any.
   finalize:
     name: Finalize release
-    if: ${{ !failure() && !cancelled() && needs.preflight.result == 'success' && needs.release.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    # `secrets` is not available in `jobs.<job_id>.if`, so the credential check
+    # lives in a step that exports an output the later steps gate on.
+    if: |
+      ${{ !failure() && !cancelled() &&
+      needs.preflight.result == 'success' &&
+      needs.release.result == 'success' &&
+      needs.preflight.outputs.release_channel == 'stable' }}
     needs: [preflight, release]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      RELEASE_APP_ID: ${{ secrets.RELEASE_APP_ID }}
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     steps:
+      - id: release_app
+        name: Check release app credentials
+        shell: bash
+        run: |
+          if [[ -n "$RELEASE_APP_ID" && -n "$RELEASE_APP_PRIVATE_KEY" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::RELEASE_APP_ID and RELEASE_APP_PRIVATE_KEY are not configured; skipping the version bump commit."
+          fi
+
       # No owner input: the token covers this repository only, with contents write.
       - id: app_token
         name: Mint release app token
+        if: steps.release_app.outputs.available == 'true'
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
-          app-id: ${{ secrets.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          app-id: ${{ env.RELEASE_APP_ID }}
+          private-key: ${{ env.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
 
       - name: Checkout
+        if: steps.release_app.outputs.available == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
@@ -1845,6 +1885,7 @@ jobs:
 
       - id: app_bot
         name: Resolve GitHub App bot identity
+        if: steps.release_app.outputs.available == 'true'
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
           APP_SLUG: ${{ steps.app_token.outputs.app-slug }}
@@ -1856,11 +1897,13 @@ jobs:
       # Rewrites the version string in place: the manifests stay formatted, and
       # the lockfile records no workspace package version.
       - name: Update version strings
+        if: steps.release_app.outputs.available == 'true'
         env:
           RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
         run: node .github/scripts/set-release-version.cjs "$RELEASE_VERSION"
 
       - name: Commit and push version bump
+        if: steps.release_app.outputs.available == 'true'
         shell: bash
         env:
           RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
@@ -1896,7 +1939,7 @@ jobs:
       needs.preflight.outputs.release_channel != 'preview' &&
       needs.relay_public_config.result == 'success' &&
       needs.release.result == 'success' &&
-      needs.deploy_web.result == 'success' &&
+      (needs.deploy_web.result == 'success' || needs.deploy_web.result == 'skipped') &&
       (needs.finalize.result == 'success' || needs.finalize.result == 'skipped')
     needs: [preflight, relay_public_config, release, deploy_web, finalize]
     runs-on: ubuntu-24.04

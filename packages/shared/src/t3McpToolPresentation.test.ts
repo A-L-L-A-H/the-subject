@@ -22,7 +22,7 @@ describe("resolveSubjectMcpToolPresentation", () => {
         "subject_code/",
         "subjectcode:",
         "mcp_subject-code_",
-        "T3 Code ",
+        "The Subject ",
         "subject-code · ",
       ]) {
         expect(resolveSubjectMcpToolPresentation(`${prefix}${tool} completed`), tool).toEqual(

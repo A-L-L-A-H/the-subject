@@ -9,9 +9,9 @@ const QUERY = `${KEPT} 😀 and the rest of the search`;
 test(
   "A long pull request search that matches nothing ends without a broken character or a stray space",
   WEB,
-  async ({ t3, app, screen }) => {
-    await t3.project("demo");
-    await t3.open(`/pull-requests?${new URLSearchParams({ q: QUERY })}`);
+  async ({ thesubject, app, screen }) => {
+    await thesubject.project("demo");
+    await thesubject.open(`/pull-requests?${new URLSearchParams({ q: QUERY })}`);
 
     const title = screen.getByText(/^Nothing matches/);
     await title.waitFor({ timeout: 60_000 });

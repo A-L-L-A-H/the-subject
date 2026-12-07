@@ -17,7 +17,7 @@ const WASM2C_VERSION = "1.0.42";
 const THEMES = { light: "pierre-light", dark: "pierre-dark" } as const;
 
 const mobileRoot = NodePath.resolve(import.meta.dirname, "..");
-const moduleRoot = NodePath.join(mobileRoot, "modules/t3-highlights");
+const moduleRoot = NodePath.join(mobileRoot, "modules/thesubject-highlights");
 const generatedDataPath = NodePath.join(mobileRoot, "src/lib/highlights.generated.ts");
 
 interface ThemeStyle {
@@ -145,7 +145,7 @@ function resolveWasm2c(): { readonly binary: string; readonly prefix: string } {
 async function generate() {
   const source = resolveHighlightsPackage();
   const wasm2c = resolveWasm2c();
-  const scratch = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-highlights-"));
+  const scratch = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "thesubject-highlights-"));
   try {
     NodeChildProcess.execFileSync(wasm2c.binary, [
       NodePath.join(source.root, "dist/highlights.wasm"),

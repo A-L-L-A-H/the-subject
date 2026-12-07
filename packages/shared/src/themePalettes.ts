@@ -2,7 +2,7 @@ import { RIOT_PALETTE } from "@thesubject/design-tokens";
 
 export const BUILT_IN_THEME_IDS = [
   "thesubject-riot",
-  "t3-chat",
+  "thesubject-chat",
   "grove",
   "ocean",
   "ember",
@@ -21,11 +21,11 @@ export const RESERVED_THEME_IDS: ReadonlySet<string> = new Set([
   "thesubject",
   "subject-code",
   ...BUILT_IN_THEME_IDS,
-  "t3-chat-dark",
-  "t3-grove",
-  "t3-ocean",
-  "t3-ember",
-  "t3-iris",
+  "thesubject-chat-dark",
+  "thesubject-grove",
+  "thesubject-ocean",
+  "thesubject-ember",
+  "thesubject-iris",
 ]);
 
 /** The mobile default id is valid in saved themes but cannot be published because web/desktop cannot resolve it. */
@@ -247,7 +247,7 @@ export const T3_CODE_DARK_THEME_COLORS: ThemeColors = {
 };
 
 export const T3_CHAT_THEME: ThemeDefinition = {
-  id: "t3-chat",
+  id: "thesubject-chat",
   label: "T3 Chat",
   appearance: "light",
   colors: {

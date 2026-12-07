@@ -1,4 +1,4 @@
-// `test` for iOS scenarios: e2e's mobile test plus `t3`, which seeds state like the web one and
+// `test` for iOS scenarios: e2e's mobile test plus `thesubject`, which seeds state like the web one and
 // opens the dev client paired with the scenario's server.
 import { test as base } from "@e2e-dev/mobile";
 import * as HostProcess from "@thesubject/shared/HostProcess";
@@ -11,7 +11,7 @@ import { APP_DIR, MOBILE, MOBILE_T3_HOME } from "../e2e.config.ts";
 import { run, ScenarioError } from "./shell.ts";
 import { makeState, runPromise, type T3State } from "./t3.ts";
 
-const APP_ID = "com.t3tools.subjectcode.dev";
+const APP_ID = "com.thesubject.thesubject.dev";
 const SCHEME = "subjectcode-dev";
 
 export interface MobileT3 extends T3State {
@@ -44,8 +44,8 @@ const devClientPath = Effect.gen(function* () {
 let installed = false;
 let paired = false;
 
-export const test = base.extend<{ t3: MobileT3 }>({
-  t3: async ({ device, screen }, use) => {
+export const test = base.extend<{ thesubject: MobileT3 }>({
+  thesubject: async ({ device, screen }, use) => {
     const { state, cli, cleanup } = makeState(MOBILE_T3_HOME, {
       THESUBJECT_PORT: String(MOBILE.serverPort),
     });

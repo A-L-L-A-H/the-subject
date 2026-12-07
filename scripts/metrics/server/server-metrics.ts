@@ -663,7 +663,7 @@ const seedBaseDir = Effect.fn("serverMetrics.seedBaseDir")(function* (
       pathRewrites(prefix, path.join(gone, `root-${index}`)).map(([from, to], spelling) => ({
         from,
         to,
-        marker: `«t3-bench-gone-${index}-${spelling}»`,
+        marker: `«thesubject-bench-gone-${index}-${spelling}»`,
       })),
     );
     for (const { table, column } of columns) {
@@ -741,7 +741,7 @@ const prepareSeed = Effect.fn("serverMetrics.prepareSeed")(function* (
 ) {
   const fs = yield* FileSystem.FileSystem;
   const node = yield* HostProcess.ExecutablePath;
-  const dir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-server-metrics-seed-" });
+  const dir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-server-metrics-seed-" });
   yield* Console.error(`seeding ${checkout} from the real database (read-only)...`);
   // Its output names the kept projects, so it stays out of ours.
   const seeded = yield* run(
@@ -787,7 +787,7 @@ const startServer = Effect.fn("serverMetrics.startServer")(function* (
     // Loose refs on purpose: the soak writes them as files, which a reftable store would ignore.
     ["-c", "init.defaultRefFormat=files", "init", "-q", "-b", "main"],
     ["add", "."],
-    ["-c", "user.email=bench@t3.codes", "-c", "user.name=bench", "commit", "-qm", "init"],
+    ["-c", "user.email=bench@thesubject.codes", "-c", "user.name=bench", "commit", "-qm", "init"],
   ]) {
     yield* run("git", args, { cwd: project });
   }
@@ -1612,7 +1612,7 @@ const runOnce = Effect.fn("serverMetrics.runOnce")(function* (options: RunOption
   const platform = yield* HostProcess.Platform;
   const path = yield* Path.Path;
   const machine = yield* watchMachine;
-  const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-server-metrics-" });
+  const home = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-server-metrics-" });
   const api = yield* serveFakeAnthropic();
   const environment: Environment = {
     home,

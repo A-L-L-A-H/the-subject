@@ -8,9 +8,9 @@ const CONTENT = String.raw`"Theme preview: \"ready\""`;
 test(
   "A theme renders custom text containing quotation marks",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    await t3.project("demo");
-    await t3.open("/settings/appearance");
+  async ({ thesubject, app, screen, browser }) => {
+    await thesubject.project("demo");
+    await thesubject.open("/settings/appearance");
     await screen.getByRole("button", "Add theme", { exact: true }).tap();
     const dialog = screen.getByRole("dialog", "Add a theme");
     await dialog.getByRole("textbox", "Theme JSON").fill(

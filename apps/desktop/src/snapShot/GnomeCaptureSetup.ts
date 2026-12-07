@@ -58,7 +58,7 @@ export async function installGnomeCaptureBundle({ bundle, dataHome }: SetupPaths
         "A newer extension is installed. Update The Subject instead of replacing it.",
       );
   }
-  const staged = await NodeFSP.mkdtemp(NodePath.join(parent, ".t3-capture-install-"));
+  const staged = await NodeFSP.mkdtemp(NodePath.join(parent, ".thesubject-capture-install-"));
   let backup: string | undefined;
   try {
     for (const name of GNOME_CAPTURE_FILES) {
@@ -200,7 +200,7 @@ export class GnomeCaptureSetup {
       if (info.state?.value === 1)
         return {
           status: "enabled",
-          message: "The The Subject extension is running. Active-window snapshots are available.",
+          message: "The Subject extension is running. Active-window snapshots are available.",
         };
       if (info.state?.value === 3 || info.state?.value === 4)
         return {

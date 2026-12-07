@@ -12,9 +12,9 @@ declare global {
 test(
   "A late model start failure leaves a different image-only prompt sendable",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Project work", messages: ["Start"] });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Project work", messages: ["Start"] });
     await browser.addInitScript(() => {
       const pending = Promise.withResolvers<() => void>();
       window.firstImageLaunchFailure = pending.promise;
@@ -68,7 +68,7 @@ test(
       };
     });
 
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByRole("button", "New thread in demo", { exact: true }).tap();
     const picker = browser.locator("[data-chat-provider-model-picker]");
     await picker.tap();

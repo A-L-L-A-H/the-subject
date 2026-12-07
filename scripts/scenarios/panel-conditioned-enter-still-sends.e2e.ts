@@ -28,20 +28,20 @@ const panelConditionedEnter = Effect.gen(function* () {
 test(
   "Enter sends from the composer while the right panel is open and a rule binds it when closed",
   WEB,
-  async ({ t3, app, screen }) => {
+  async ({ thesubject, app, screen }) => {
     const keybindings = await runPromise(panelConditionedEnter);
     try {
       await runPromise(keybindings.save);
-      const project = await t3.project("demo");
-      const thread = await t3.thread({ project, title: "Panel work", messages: ["Start"] });
+      const project = await thesubject.project("demo");
+      const thread = await thesubject.thread({ project, title: "Panel work", messages: ["Start"] });
 
       // The settings list shows the rule once the server has loaded the saved file.
-      await t3.open("/settings/keybindings");
+      await thesubject.open("/settings/keybindings");
       await screen
         .getByRole("button", "Edit shortcut for Command Palette: Toggle: Enter")
         .waitFor();
 
-      await t3.open(thread);
+      await thesubject.open(thread);
       await screen.getByRole("button", "Toggle right panel").tap();
       await screen.getByRole("button", { name: "Toggle right panel", pressed: true }).waitFor();
 

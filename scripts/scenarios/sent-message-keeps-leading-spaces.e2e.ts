@@ -9,10 +9,10 @@ const LINES = ["Plan", "   Step one", "   Step two", "        Detail a", "      
 test(
   "A sent message shows the spaces typed at the start of its lines",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Outline", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Outline", messages: ["Start"] });
+    await thesubject.open(thread);
 
     const composer = screen.getByRole("textbox");
     for (const [index, line] of LINES.entries()) {

@@ -80,12 +80,12 @@ internal class SocksListener(private val requestAccess: () -> String?) {
           !server.isClosed && sockets.size < MAX_CONNECTIONS && sockets.add(socket)
         }
         if (admitted) {
-          Thread({ serve(socket) }, "t3-preview-tunnel").apply { isDaemon = true }.start()
+          Thread({ serve(socket) }, "thesubject-preview-tunnel").apply { isDaemon = true }.start()
         } else {
           runCatching { socket.close() }
         }
       }
-    }, "t3-preview-tunnel-accept").apply { isDaemon = true }.start()
+    }, "thesubject-preview-tunnel-accept").apply { isDaemon = true }.start()
   }
 
   fun close() {
@@ -244,7 +244,7 @@ internal class SocksListener(private val requestAccess: () -> String?) {
           if (!opened.isDone) {
             failure = TunnelFailure.classify(
               response?.code,
-              response?.header("x-t3-tunnel-port-refused") != null
+              response?.header("x-thesubject-tunnel-port-refused") != null
             )
           }
           opened.complete(false)
@@ -269,7 +269,7 @@ internal class SocksListener(private val requestAccess: () -> String?) {
     lastFailure = null
     replied.complete(Unit)
     socket.soTimeout = 0
-    val reader = Thread({ sendPageBytes(input, webSocket, closed) }, "t3-preview-tunnel-up")
+    val reader = Thread({ sendPageBytes(input, webSocket, closed) }, "thesubject-preview-tunnel-up")
       .apply { isDaemon = true }
     reader.start()
     closed.get()

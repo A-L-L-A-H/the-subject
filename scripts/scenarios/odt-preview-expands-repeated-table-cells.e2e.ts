@@ -19,10 +19,10 @@ async function repeatedTableOdt() {
 test(
   "An ODT preview shows every cell of a table stored with repeated rows and cells",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo", { "decisions.odt": await repeatedTableOdt() });
-    const thread = await t3.thread({ project, title: "Review decisions", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo", { "decisions.odt": await repeatedTableOdt() });
+    const thread = await thesubject.thread({ project, title: "Review decisions", messages: ["Start"] });
+    await thesubject.open(thread);
     await expect(screen.getByText("fixture turn complete", { exact: false })).toBeVisible();
 
     await browser.keyboard.press("Control+p");

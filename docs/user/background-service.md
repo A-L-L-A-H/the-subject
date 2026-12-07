@@ -4,7 +4,7 @@ Run The Subject as a background user service on Linux, macOS, or Windows so your
 
 ## Manage the service
 
-Install the `t3` CLI first ([Command line](./install.md#command-line)), then run these commands on the host machine:
+Install the `thesubject` CLI first ([Command line](./install.md#command-line)), then run these commands on the host machine:
 
 | Task                                    | Command                                                        |
 | --------------------------------------- | -------------------------------------------------------------- |
@@ -39,7 +39,7 @@ THESUBJECT_HOST=127.0.0.1
 ## Platform support
 
 - **Linux**: Requires systemd user services with lingering enabled so The Subject starts at boot and survives logout.
-- **macOS**: Starts at login, stops at logout. Keep the Mac logged in and awake for unattended access. If agents can't read Desktop/Documents/Downloads, grant Full Disk Access to the `t3` path in `~/Library/LaunchAgents/com.thesubject.thesubject.service.plist`.
+- **macOS**: Starts at login, stops at logout. Keep the Mac logged in and awake for unattended access. If agents can't read Desktop/Documents/Downloads, grant Full Disk Access to the `thesubject` path in `~/Library/LaunchAgents/com.thesubject.thesubject.service.plist`.
 - **Windows**: Runs windowless via Task Scheduler (`thesubject-<domain>-<user>`) while signed in and auto-restarts on exit. Lock the screen instead of signing out for unattended access.
 
 > Note: Signing out of The Subject Connect does not stop or uninstall the background service.

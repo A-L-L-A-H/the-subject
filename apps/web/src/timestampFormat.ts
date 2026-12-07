@@ -156,29 +156,44 @@ function ordinalSuffix(day: number): string {
 export function formatChatTimestampTooltip(
   isoDate: string,
   timestampFormat: TimestampFormat,
+  timeZone?: string,
   resolve: MessageResolver = m,
 ): string {
   const date = parseTimestampDate(isoDate);
   if (!date) return "";
-  const time = formatTime(date, timestampFormat);
+  const time = formatTime(date, timestampFormat, timeZone);
   const locale = getActiveLocale();
   if (locale !== DEFAULT_LOCALE) {
-    const longDate = getLongDateFormatter(locale).format(wallClockAsUtc(date));
+    const longDate = getLongDateFormatter(locale).format(timeZone ? date : wallClockAsUtc(date));
     return resolve(
       msg("{time}, {date}", { time, date: longDate, $context: "message time, then its date" }),
     );
   }
-  const day = date.getDate();
-  const month = monthNameFormatter.format(wallClockAsUtc(date));
-  const year = date.getFullYear();
+  const day = timeZone
+    ? Number(
+        new Intl.DateTimeFormat("en-US", { timeZone, day: "numeric" })
+          .formatToParts(date)
+          .find((entry) => entry.type === "day")?.value ?? date.getDate(),
+      )
+    : date.getDate();
+  const month = timeZone
+    ? new Intl.DateTimeFormat("en-US", { timeZone, month: "long" }).format(date)
+    : monthNameFormatter.format(wallClockAsUtc(date));
+  const year = timeZone
+    ? Number(
+        new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric" })
+          .formatToParts(date)
+          .find((entry) => entry.type === "year")?.value ?? date.getFullYear(),
+      )
+    : date.getFullYear();
   return `${time}, ${day}${ordinalSuffix(day)} ${month} ${year}`;
 }
 
 export function formatFullTimestamp(isoDate: string, timestampFormat: TimestampFormat): string {
-  return new Date(isoDate).toLocaleString(
-    timestampLocale,
-    timestampFormat === "locale" ? undefined : { hour12: timestampFormat === "12-hour" },
-  );
+  return new Date(isoDate).toLocaleString(timestampLocale, {
+    timeZone: "UTC",
+    ...(timestampFormat === "locale" ? {} : { hour12: timestampFormat === "12-hour" }),
+  });
 }
 
 export function formatShortTimestamp(
@@ -188,25 +203,22 @@ export function formatShortTimestamp(
 ): string {
   const date = parseTimestampDate(isoDate);
   if (!date) return "";
-  return getTimestampFormatter(timestampFormat, false, "UTC", locale).format(wallClockAsUtc(date));
+  return getTimestampFormatter(timestampFormat, false, "UTC", locale).format(date);
 }
 
-const dateTimeFormatterCache = new Map<TimestampFormat, Intl.DateTimeFormat>();
-
-export function formatDateTimeTimestamp(isoDate: string, timestampFormat: TimestampFormat): string {
+export function formatDateTimeTimestamp(
+  isoDate: string,
+  timestampFormat: TimestampFormat,
+  timeZone?: string,
+): string {
   const date = parseTimestampDate(isoDate);
   if (!date) return "";
-  let formatter = dateTimeFormatterCache.get(timestampFormat);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(timestampLocale, {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "UTC",
-      ...(timestampFormat === "locale" ? {} : { hour12: timestampFormat === "12-hour" }),
-    });
-    dateTimeFormatterCache.set(timestampFormat, formatter);
-  }
-  return formatter.format(wallClockAsUtc(date));
+  return new Intl.DateTimeFormat(timestampLocale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    ...(timeZone ? { timeZone } : { timeZone: "UTC" }),
+    ...(timestampFormat === "locale" ? {} : { hour12: timestampFormat === "12-hour" }),
+  }).format(timeZone ? date : wallClockAsUtc(date));
 }
 
 /** A wall-clock `H:MM` or `HH:MM` that names no date or zone, such as a daily schedule's time. */

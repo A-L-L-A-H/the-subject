@@ -45,7 +45,7 @@ describe("SubjectAgentSettings & subjectAgentClient", () => {
             source,
           ),
         );
-        assert.isFalse(/T3CODE_|@clerk\/|\bT3\b/.test(source));
+        assert.isFalse(/THESUBJECT_|@clerk\/|\bT3\b/.test(source));
       }
     }).pipe(Effect.provide(NodeServices.layer)),
   );

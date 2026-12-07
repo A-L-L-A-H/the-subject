@@ -4,7 +4,7 @@ Unified release workflow: `.github/workflows/release.yml`. Beta is a product lab
 
 ## Container release invariants
 
-- **Stable Docker:** `.github/workflows/release.yml` publishes stable Linux/amd64 images to GHCR only for version `1.0.0`: `ghcr.io/a-l-l-a-h/the-subject:1.0.0` and `ghcr.io/a-l-l-a-h/the-subject:latest`. Preview releases publish no Docker image.
+- **Stable Docker:** `.github/workflows/release.yml` publishes stable Linux/amd64 images to GHCR for every stable release: `ghcr.io/a-l-l-a-h/the-subject:<version>` and `ghcr.io/a-l-l-a-h/the-subject:latest`. Preview releases publish no Docker image.
 - **Nightly Docker:** Nightly runs publish only the workflow-generated immutable tag `nightly-<YYYYMMDD>-<run>-<short-sha>`; they do not move `latest`.
 - **Source vs published:** `docker compose build thesubject` / `docker compose up --build thesubject` tests and runs this checkout. `docker compose pull` / `docker compose up --no-build thesubject` consumes GHCR. A workflow definition or Dockerfile is not evidence that GHCR is publicly accessible; verify with `docker pull` before announcing availability.
 - **Runtime contract:** The image listens on port `3773`, checks `http://127.0.0.1:3773/health`, stores state under `/data`, and defaults to the local `/data` host directory through `THESUBJECT_HOME`.
@@ -20,7 +20,7 @@ Unified release workflow: `.github/workflows/release.yml`. Beta is a product lab
 
 ## Critical release invariants
 
-- **Server self-update ordering:** Connected servers update to the exact client version by downloading the GitHub Release CLI archive (or `npx t3@<version>`). Keep the release graph order strictly: `release` (CLI archives + `SHA256SUMS` + desktop installers) → `publish_cli` (`t3` npm launcher) → `deploy_web` (hosted channel alias). Never publish clients before the archives and npm launcher exist.
+- **Server self-update ordering:** Connected servers update to the exact client version by downloading the GitHub Release CLI archive (or `npx t3@<version>`). Keep the release graph order strictly: `release` (CLI archives + `SHA256SUMS` + desktop installers) → `publish_cli` (`thesubject` npm launcher) → `deploy_web` (hosted channel alias). Never publish clients before the archives and npm launcher exist.
 - **Standalone CLI archives & Node pin:** `engines.node` in root `package.json` must stay exact (Node SEA builds reject mismatches). There is no macOS x64 CLI archive (SEA is unsupported there; x64 desktop uses Electron).
 - **Smoke fixture:** `scripts/fixtures/desktop-launch` is intentionally an old SQLite snapshot to verify forward migrations on packaged builds—never regenerate it on schema changes.
 - **Hosted web & marketing:** Vercel Git auto-deployments stay disabled (`apps/{web,marketing}/vercel.ts`). Releases build with `--skip-domain` and alias `app.thesubject.codes` / `latest.app.thesubject.codes` (stable) or `nightly.app.thesubject.codes` + marketing (nightly) only after publication.
@@ -56,7 +56,7 @@ Windows packages the bundled server and its unpacked native modules in `resource
 
 ### npm OIDC trusted publishing
 
-Configure `t3` on npm with GitHub Actions Trusted Publishing for `.github/workflows/release.yml` (the workflow publishes only the `t3` launcher tarball via `npm publish --provenance`). Set the publisher's environment to `production`, which `publish_cli` declares.
+Configure `thesubject` on npm with GitHub Actions Trusted Publishing for `.github/workflows/release.yml` (the workflow publishes only the `thesubject` launcher tarball via `npm publish --provenance`). Set the publisher's environment to `production`, which `publish_cli` declares.
 
 ### Apple signing and notarization (macOS)
 

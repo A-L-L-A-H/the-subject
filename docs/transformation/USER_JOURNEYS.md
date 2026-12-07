@@ -4,7 +4,7 @@
 
 ### Journey 1 — Install & Side-by-Side Boot
 
-1. **Desktop (Windows x64):** User installs [The-Subject-0.1.13-x64.exe](../../release/The-Subject-0.1.13-x64.exe) (`codes.thesubject.desktop`). Electron binds `%APPDATA%\thesubject` and spawns bundled `server.asar` against `~/.thesubject` — zero collision even when T3 Code is running.
+1. **Desktop (Windows x64):** User installs [The-Subject-0.1.13-x64.exe](../../release/The-Subject-0.1.13-x64.exe) (`codes.thesubject.desktop`). Electron binds `%APPDATA%\thesubject` and spawns bundled `server.asar` against `~/.thesubject` — zero collision even when The Subject is running.
 2. **Docker / Self-Hosted Server:** Operator runs `docker compose up -d --build` (`oven/bun:1-debian` image); SQLite runs 120 migrations and returns `GET /health` `200` in ~4s.
 3. **CLI:** Developer runs `bun apps/server/dist/bin.mjs` or installs global shim.
 

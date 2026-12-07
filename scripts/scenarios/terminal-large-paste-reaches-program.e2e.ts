@@ -45,10 +45,10 @@ const compare = (received: Uint8Array) => ({
 test(
   "A web terminal paste larger than one write reaches the program intact",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     await browser.emulateMedia({ colorScheme: "dark" });
-    const project = await t3.project("demo", { "paste-probe.mjs": PROBE });
-    const thread = await t3.thread({ project, title: "Paste", messages: ["hello"] });
+    const project = await thesubject.project("demo", { "paste-probe.mjs": PROBE });
+    const thread = await thesubject.thread({ project, title: "Paste", messages: ["hello"] });
     const read = (file: string) =>
       runPromise(
         Effect.gen(function* () {
@@ -63,7 +63,7 @@ test(
           return compare(yield* fs.readFile(`${project}/received`));
         }).pipe(Effect.orElseSucceed(() => compare(new Uint8Array()))),
       );
-    await t3.open(thread);
+    await thesubject.open(thread);
 
     await screen.getByRole("button", "Toggle terminal drawer").tap();
     const terminal = screen.getByLabel("Terminal input");

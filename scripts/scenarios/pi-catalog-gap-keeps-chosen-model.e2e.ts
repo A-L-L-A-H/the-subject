@@ -18,8 +18,8 @@ exit 1
 test(
   "A Pi model chosen in Settings is still the one sent while Pi cannot list its models",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo");
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo");
     const fakePi = NodePath.join(T3_HOME, "bin/fake-pi");
     const settingsPath = NodePath.join(T3_HOME, "userdata/settings.json");
     const originalSettings = await NodeFSP.readFile(settingsPath, "utf8");
@@ -34,7 +34,7 @@ test(
       settings.defaultModelSelection = { instanceId: "pi", model: CHOSEN_MODEL };
       await NodeFSP.writeFile(settingsPath, JSON.stringify(settings));
 
-      await t3.open();
+      await thesubject.open();
       // The composer shows a Pi model once the settings watcher has enabled Pi.
       await expect(browser.locator("[data-chat-provider-model-picker-label]").first()).toHaveText(
         /sonnet|default/i,

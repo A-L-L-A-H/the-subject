@@ -74,7 +74,7 @@ vi.mock("@effect/atom-react", async (original) => ({
 }));
 vi.mock("../hooks/useTheme", () => ({
   useRenderedAppearance: () => "light",
-  useTheme: () => ({ theme: "t3-chat", resolvedTheme: "light", appearanceMode: "light" }),
+  useTheme: () => ({ theme: "thesubject-chat", resolvedTheme: "light", appearanceMode: "light" }),
 }));
 vi.mock("../hooks/useCustomThemes", () => ({ useCustomThemes: () => [] }));
 vi.mock("../hooks/useEnvironmentTheme", () => ({ useEnvironmentThemeDefinitions: () => [] }));
@@ -284,7 +284,7 @@ it("keeps the caret in place when an edit briefly makes the folder path not a pa
 it.each([
   {
     flow: "Git URL",
-    value: "https://github.com/pingdotgg/subjectcode.git",
+    value: "https://github.com/A-L-L-A-H/the-subject.git",
     submit: "Continue (Enter)",
   },
   { flow: "New project", value: "demo-tab-order", submit: /^Create \(/ },

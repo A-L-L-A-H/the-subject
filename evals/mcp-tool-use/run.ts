@@ -622,7 +622,7 @@ const claudeQueryOptions = (
     resume: false,
     cwd: null,
     mcpServers: {
-      "t3-code": { type: "http", url: "http://127.0.0.1/mcp" },
+      "thesubject-code": { type: "http", url: "http://127.0.0.1/mcp" },
       "subject-code": { type: "http", url: "http://127.0.0.1/mcp" },
     },
     agentFeedback,
@@ -734,7 +734,7 @@ export const buildBase = (
     readonly arm?: Arm;
   },
 ) => {
-  const t3 = visibleT3Tools(options);
+  const thesubject = visibleT3Tools(options);
   const firstAssistant = template.messages.findIndex((message) => message.role === "assistant");
   const head = template.messages.slice(0, firstAssistant === -1 ? undefined : firstAssistant);
   const systemTexts = [
@@ -805,7 +805,7 @@ export const buildBase = (
       ...t3.filter((tool) => alwaysLoaded.has(tool.name)),
     ],
     /** Tools ToolSearch loads: T3 tools from source, and native tools the template only names. */
-    t3,
+    thesubject,
     deferred: [...t3, ...nativeDeferred.map((name) => ({ name, ...nativeSchema(name) }))],
   };
 };
@@ -835,7 +835,7 @@ const buildCodexBase = (
     readonly arm?: Arm;
   },
 ): Base => {
-  const t3 = visibleT3Tools(options);
+  const thesubject = visibleT3Tools(options);
   const contentText = (item: Block) =>
     Array.isArray(item.content)
       ? item.content.map((block: Block) => valueText(block.text)).join("\n")
@@ -901,7 +901,7 @@ const buildCodexBase = (
       date: /<current_date>(.*?)<\/current_date>/.exec(joined)?.[1],
     },
     nativeTools,
-    t3,
+    thesubject,
     deferred: [...t3],
     codex: { ...template, input, reasoning: { ...template.reasoning, effort } },
   };

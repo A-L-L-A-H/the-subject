@@ -10,10 +10,10 @@ import {
 
 describe("fileBreadcrumbs", () => {
   it("starts host paths outside the workspace at the filesystem root", () => {
-    expect(fileBreadcrumbs("subjectcode", "/tmp/t3-cleanup/report.md")).toEqual([
+    expect(fileBreadcrumbs("subjectcode", "/tmp/thesubject-cleanup/report.md")).toEqual([
       { label: "tmp", path: "/tmp", kind: "directory" },
-      { label: "t3-cleanup", path: "/tmp/t3-cleanup", kind: "directory" },
-      { label: "report.md", path: "/tmp/t3-cleanup/report.md", kind: "file" },
+      { label: "thesubject-cleanup", path: "/tmp/thesubject-cleanup", kind: "directory" },
+      { label: "report.md", path: "/tmp/thesubject-cleanup/report.md", kind: "file" },
     ]);
     expect(fileBreadcrumbs("subjectcode", "C:\\Temp\\report.md")).toEqual([
       { label: "C:", path: "C:\\", kind: "directory" },

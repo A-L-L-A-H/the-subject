@@ -5,9 +5,9 @@ import { test, WEB } from "./t3.ts";
 test(
   "Renaming same-named themes during a batch import preserves their CSS",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    await t3.project("demo");
-    await t3.open("/settings/appearance");
+  async ({ thesubject, app, screen, browser }) => {
+    await thesubject.project("demo");
+    await thesubject.open("/settings/appearance");
     await screen.getByRole("button", "Add theme", { exact: true }).tap();
 
     await browser.evaluate(() => {

@@ -87,17 +87,17 @@ const colors = {
 };
 
 const customIcons = {
-  agents: "t3-file-icon-agents",
-  csharp: "t3-file-icon-csharp",
-  elixir: "t3-file-icon-elixir",
-  javascript_test: "t3-file-icon-javascript-test",
-  kotlin: "t3-file-icon-kotlin",
-  objc: "t3-file-icon-objc",
-  pnpm: "t3-file-icon-pnpm",
-  rolldown: "t3-file-icon-rolldown",
-  typescript_test: "t3-file-icon-typescript-test",
-  video: "t3-file-icon-video",
-  vitest: "t3-file-icon-vitest",
+  agents: "thesubject-file-icon-agents",
+  csharp: "thesubject-file-icon-csharp",
+  elixir: "thesubject-file-icon-elixir",
+  javascript_test: "thesubject-file-icon-javascript-test",
+  kotlin: "thesubject-file-icon-kotlin",
+  objc: "thesubject-file-icon-objc",
+  pnpm: "thesubject-file-icon-pnpm",
+  rolldown: "thesubject-file-icon-rolldown",
+  typescript_test: "thesubject-file-icon-typescript-test",
+  video: "thesubject-file-icon-video",
+  vitest: "thesubject-file-icon-vitest",
 };
 
 function symbolFromSprite(sprite, id) {

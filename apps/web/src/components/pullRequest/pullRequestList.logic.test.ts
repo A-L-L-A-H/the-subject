@@ -61,9 +61,9 @@ function entry(
     host: "github.com",
     projectId: "project-1",
     projectTitle: "subjectcode",
-    repository: "pingdotgg/subjectcode",
+    repository: "A-L-L-A-H/the-subject",
     title: "Add the pull requests page",
-    url: `https://github.com/pingdotgg/subjectcode/pull/${overrides.number}`,
+    url: `https://github.com/A-L-L-A-H/the-subject/pull/${overrides.number}`,
     author: { login: "octocat", name: null, avatarUrl: null },
     headBranch: `feat/branch-${overrides.number}`,
     baseBranch: "main",
@@ -93,7 +93,7 @@ describe("visible pull request line-count targets", () => {
       {
         environmentId: ENV_1,
         projectId: "project-1",
-        repository: "pingdotgg/subjectcode",
+        repository: "A-L-L-A-H/the-subject",
         number: 1,
         additions: 1,
         deletions: 1,
@@ -111,7 +111,7 @@ describe("visible pull request line-count targets", () => {
       {
         projectId: "project-1",
         host: "github.com",
-        repository: "pingdotgg/subjectcode",
+        repository: "A-L-L-A-H/the-subject",
         number: 2,
       },
     ]);
@@ -122,7 +122,7 @@ describe("visible pull request line-count targets", () => {
     const stat = {
       environmentId: ENV_1,
       projectId: "project-1",
-      repository: "pingdotgg/subjectcode",
+      repository: "A-L-L-A-H/the-subject",
       number: 42,
       deletions: 0,
     };
@@ -153,7 +153,7 @@ describe("visible pull request line-count targets", () => {
       withDiffStat(
         own,
         mergePullRequestDiffStats(stats, [
-          { ...stat, repository: "PingDotGG/T3Code", additions: 7 },
+          { ...stat, repository: "PingDotGG/SubjectCode", additions: 7 },
         ]),
       ),
     ).toMatchObject({ additions: 7, deletions: 2 });
@@ -789,7 +789,7 @@ describe("pull request list overrides", () => {
   const entry = (number: number, state: "open" | "closed" | "merged") =>
     ({
       host: "github.com",
-      repository: "pingdotgg/subjectcode",
+      repository: "A-L-L-A-H/the-subject",
       number,
       state,
       isDraft: false,
@@ -922,7 +922,7 @@ describe("refresh page size", () => {
         entry({
           number: index + 1,
           provider: SourceControlProviderKind.make(provider),
-          repository: `pingdotgg/${name}`,
+          repository: `A-L-L-A-H/${name}`,
         }),
       ),
     );
@@ -938,40 +938,42 @@ describe("refresh page size", () => {
 });
 
 describe("findProjectForRepository", () => {
-  it("resolves Azure bare names using matching project and environment scope", () => {
-    const azure = (id: string, environmentId: string, path: string) => ({
+  it("resolves bare names using matching project and environment scope", () => {
+    const github = (id: string, environmentId: string, path: string) => ({
       id,
       environmentId,
       repositoryIdentity: {
-        canonicalKey: `dev.azure.com/${path}`,
+        canonicalKey: `github.com/${path}`,
         locator: { source: "git-remote" as const, remoteName: "origin", remoteUrl: "" },
-        provider: SourceControlProviderKind.make("azure-devops"),
+        provider: SourceControlProviderKind.make("github"),
         displayName: path,
         owner: "contoso",
         name: path.split("/").at(-1)!,
       },
     });
-    const payments = azure("p1", ENV_1, "contoso/payments/_git/api");
-    const billing = azure("p2", ENV_1, "contoso/billing/_git/api");
-    const remoteBilling = azure("p2", ENV_2, "contoso/billing/_git/api");
-    const unrelated = azure("p3", ENV_2, "contoso/billing/_git/web");
+    const payments = github("p1", ENV_1, "contoso/payments/api");
+    const billing = github("p2", ENV_1, "contoso/billing/api");
+    const remoteBilling = github("p2", ENV_2, "contoso/billing/api");
+    const unrelated = github("p3", ENV_2, "contoso/billing/web");
     const projects = [payments, billing, remoteBilling, unrelated];
 
-    expect(findProjectForRepository(projects, { repository: "api" })).toBe(payments);
+    expect(findProjectForRepository(projects, { repository: "contoso/payments/api" })).toBe(
+      payments,
+    );
     expect(
       findProjectForRepository(projects, {
-        repository: "api",
+        repository: "contoso/billing/api",
         scopedProjectId: "p2",
         scopedEnvironmentId: ENV_2,
       }),
     ).toBe(remoteBilling);
     expect(
       findProjectForRepository(projects, {
-        repository: "api",
+        repository: "contoso/billing/api",
         scopedProjectId: "p3",
         scopedEnvironmentId: ENV_2,
       }),
-    ).toBe(payments);
+    ).toBe(billing);
   });
 
   it("keeps repository matches on the selected environment when project IDs overlap", () => {

@@ -83,8 +83,8 @@ describe("timestamps after the system time zone changes", () => {
     const now = Date.parse(sameDay);
     using _zone = useTimeZone("America/New_York");
     expect([
-      formatDayAwareTimestamp(sameDay, "12-hour", now),
-      formatDayAwareTimestamp(earlierInWeek, "12-hour", now),
+      formatDayAwareTimestamp(sameDay, "12-hour", now, "America/New_York"),
+      formatDayAwareTimestamp(earlierInWeek, "12-hour", now, "America/New_York"),
     ]).toEqual([
       timeIn(sameDay, "America/New_York"),
       `${dayIn(earlierInWeek, "America/New_York")} ${timeIn(earlierInWeek, "America/New_York")}`,
@@ -92,8 +92,8 @@ describe("timestamps after the system time zone changes", () => {
 
     process.env.TZ = "Asia/Bangkok";
     expect([
-      formatDayAwareTimestamp(sameDay, "12-hour", now),
-      formatDayAwareTimestamp(earlierInWeek, "12-hour", now),
+      formatDayAwareTimestamp(sameDay, "12-hour", now, "Asia/Bangkok"),
+      formatDayAwareTimestamp(earlierInWeek, "12-hour", now, "Asia/Bangkok"),
     ]).toEqual([
       timeIn(sameDay, "Asia/Bangkok"),
       `${dayIn(earlierInWeek, "Asia/Bangkok")} ${timeIn(earlierInWeek, "Asia/Bangkok")}`,
@@ -110,21 +110,25 @@ describe("timestamps after the system time zone changes", () => {
         timeZone,
       }).format(new Date(iso));
     using _zone = useTimeZone("America/New_York");
-    expect(formatDateTimeTimestamp(iso, "12-hour")).toBe(dateTimeIn("America/New_York"));
+    expect(formatDateTimeTimestamp(iso, "12-hour", "America/New_York")).toBe(
+      dateTimeIn("America/New_York"),
+    );
 
     process.env.TZ = "Asia/Bangkok";
-    expect(formatDateTimeTimestamp(iso, "12-hour")).toBe(dateTimeIn("Asia/Bangkok"));
+    expect(formatDateTimeTimestamp(iso, "12-hour", "Asia/Bangkok")).toBe(
+      dateTimeIn("Asia/Bangkok"),
+    );
   });
 
   it("renders the tooltip in the new zone", () => {
     const monthEnd = "2026-10-31T20:00:00.000Z";
     using _zone = useTimeZone("America/New_York");
-    expect(formatChatTimestampTooltip(monthEnd, "12-hour")).toBe(
+    expect(formatChatTimestampTooltip(monthEnd, "12-hour", "America/New_York")).toBe(
       `${timeIn(monthEnd, "America/New_York")}, 31st October 2026`,
     );
 
     process.env.TZ = "Asia/Bangkok";
-    expect(formatChatTimestampTooltip(monthEnd, "12-hour")).toBe(
+    expect(formatChatTimestampTooltip(monthEnd, "12-hour", "Asia/Bangkok")).toBe(
       `${timeIn(monthEnd, "Asia/Bangkok")}, 1st November 2026`,
     );
   });

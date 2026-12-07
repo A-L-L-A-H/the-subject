@@ -8,10 +8,10 @@ const GB18030_RTF = String.raw`{\rtf1\ansi\ansicpg54936 Quarterly notes: \'d6\'d
 test(
   "An RTF preview decodes text saved with the GB18030 code page",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo", { "notes.rtf": GB18030_RTF });
-    const thread = await t3.thread({ project, title: "Review notes", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo", { "notes.rtf": GB18030_RTF });
+    const thread = await thesubject.thread({ project, title: "Review notes", messages: ["Start"] });
+    await thesubject.open(thread);
     await screen.getByText("fixture turn complete", { exact: false }).waitFor();
 
     await browser.keyboard.press("Control+p");

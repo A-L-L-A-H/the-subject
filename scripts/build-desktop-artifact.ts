@@ -137,19 +137,31 @@ export const readWorkspaceConfig = Effect.fn("readWorkspaceConfig")(function* ()
   const path = yield* Path.Path;
   const repoRoot = yield* RepoRoot;
   const pnpmWorkspacePath = path.join(repoRoot, "pnpm-workspace.yaml");
+  let workspaceYamlCatalog: Record<string, string> | undefined;
+  let workspaceYamlOverrides: Record<string, string> | undefined;
+  let workspaceYamlPatchedDependencies: Record<string, string> | undefined;
+  let workspaceYamlAllowBuilds: Record<string, boolean> | undefined;
+
   if (yield* fs.exists(pnpmWorkspacePath)) {
     const workspaceYaml = yield* fs.readFileString(pnpmWorkspacePath);
-    return yield* decodeWorkspaceConfig(workspaceYaml);
+    const parsed = yield* decodeWorkspaceConfig(workspaceYaml);
+    workspaceYamlCatalog = parsed.catalog;
+    workspaceYamlOverrides = parsed.overrides;
+    workspaceYamlPatchedDependencies = parsed.patchedDependencies;
+    workspaceYamlAllowBuilds = parsed.allowBuilds;
   }
   const rootPackageJsonRaw = yield* fs.readFileString(path.join(repoRoot, "package.json"));
   const rootPkg = yield* decodeRootWorkspacePackageJson(rootPackageJsonRaw);
   return {
-    catalog: rootPkg.workspaces?.catalog,
-    overrides: rootPkg.overrides,
-    patchedDependencies: rootPkg.patchedDependencies,
+    catalog: { ...rootPkg.workspaces?.catalog, ...workspaceYamlCatalog },
+    overrides: { ...rootPkg.overrides, ...workspaceYamlOverrides },
+    patchedDependencies: {
+      ...rootPkg.patchedDependencies,
+      ...workspaceYamlPatchedDependencies,
+    },
     allowBuilds:
       rootPkg.trustedDependencies === undefined
-        ? undefined
+        ? (workspaceYamlAllowBuilds ?? undefined)
         : Object.fromEntries(rootPkg.trustedDependencies.map((name) => [name, true])),
   } satisfies WorkspaceConfig;
 });
@@ -183,7 +195,7 @@ export function resolveResourceMonitorRustTargets(
 }
 
 export function resourceMonitorExecutableName(platform: typeof BuildPlatform.Type): string {
-  return platform === "win" ? "t3-resource-monitor.exe" : "t3-resource-monitor";
+  return platform === "win" ? "thesubject-resource-monitor.exe" : "thesubject-resource-monitor";
 }
 
 const PLATFORM_CONFIG: Record<typeof BuildPlatform.Type, PlatformConfig> = {
@@ -1460,6 +1472,11 @@ export function resolveMergedStageDependencies(input: {
     ...selectCliRuntimeExternalDependencies(input.serverDependencies),
     ...input.desktopDependencies,
     ...resolveFffNativeDependencies(input.platform, input.arch, input.fffNodeVersion),
+    ...resolveKeyringNativeDependencies(
+      input.platform,
+      input.arch,
+      input.desktopDependencies["@napi-rs/keyring"],
+    ),
   };
 }
 
@@ -1509,6 +1526,19 @@ export function resolveKeyringNativeArtifacts(
     packageName: `@napi-rs/keyring-linux-${architecture}-gnu`,
     binaryFileName: `keyring.linux-${architecture}-gnu.node`,
   }));
+}
+
+/** Bun ignores pnpm supportedArchitectures, so a cross build needs the target's keyring binaries as direct stage dependencies. */
+export function resolveKeyringNativeDependencies(
+  platform: typeof BuildPlatform.Type,
+  arch: typeof BuildArch.Type,
+  version: string | undefined,
+): Record<string, string> {
+  if (!version) return {};
+
+  return Object.fromEntries(
+    resolveKeyringNativeArtifacts(platform, arch).map(({ packageName }) => [packageName, version]),
+  );
 }
 
 /** electron-builder omits pnpm-nested platform packages; stage keyring's binary beside its loader, which checks there first. */
@@ -2280,7 +2310,7 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
     input.repoRoot,
     `native/${input.backend}-snap-shot/target`,
     rustTarget!,
-    `release/t3-${input.backend}-snap-shot`,
+    `release/thesubject-${input.backend}-snap-shot`,
   );
   if (!reuseHelpers) {
     const spawnCommand = yield* resolveSpawnCommand("cargo", [
@@ -2312,7 +2342,7 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
   }
   const destination = path.join(input.stageResourcesDir, `${input.backend}-capture`);
   yield* fs.makeDirectory(destination, { recursive: true });
-  const executable = path.join(destination, `t3-${input.backend}-snap-shot`);
+  const executable = path.join(destination, `thesubject-${input.backend}-snap-shot`);
   yield* fs.copyFile(binaryPath, executable);
   yield* fs.chmod(executable, 0o755);
   if (input.backend === "hyprland") {
@@ -2429,7 +2459,7 @@ export const stageBrowserSecret = Effect.fn("stageBrowserSecret")(function* (inp
         "--arch",
         input.arch === "arm64" ? "arm64" : "x64",
         "--output",
-        path.join(input.stageResourcesDir, "browser-secret", "t3-browser-secret"),
+        path.join(input.stageResourcesDir, "browser-secret", "thesubject-browser-secret"),
       ],
       { cwd: input.repoRoot },
     ),
@@ -2454,7 +2484,7 @@ export const stageAppleSpeech = Effect.fn("stageAppleSpeech")(function* (input: 
         "--arch",
         input.arch,
         "--output",
-        path.join(input.stageResourcesDir, "apple-speech", "t3-apple-speech"),
+        path.join(input.stageResourcesDir, "apple-speech", "thesubject-apple-speech"),
       ],
       { cwd: input.repoRoot },
     ),
@@ -2787,7 +2817,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     productName: resolveDesktopProductName(version),
     artifactName: "The-Subject-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
-    // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
+    // runAsNode stays on: the app starts its server, helpers and the `thesubject` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
     electronFuses: {
       enableNodeCliInspectArguments: false,
@@ -2854,23 +2884,23 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
         NSLocalNetworkUsageDescription:
-          "T3 Code connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
+          "The Subject connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
         NSCalendarsUsageDescription:
-          "Commands you run in T3 Code may need access to your calendars.",
+          "Commands you run in The Subject may need access to your calendars.",
         NSCalendarsFullAccessUsageDescription:
-          "Commands you run in T3 Code may need to read and write your calendar events.",
+          "Commands you run in The Subject may need to read and write your calendar events.",
         NSCalendarsWriteOnlyAccessUsageDescription:
-          "Commands you run in T3 Code may need to add events to your calendars.",
+          "Commands you run in The Subject may need to add events to your calendars.",
         NSScreenCaptureUsageDescription:
-          "T3 Code captures the active window when you use the window capture shortcut.",
+          "The Subject captures the active window when you use the window capture shortcut.",
         NSCameraUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents use the camera.",
+          "The Subject lets commands run by terminals and coding agents use the camera.",
         NSMicrophoneUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents use the microphone.",
+          "The Subject lets commands run by terminals and coding agents use the microphone.",
         NSAppleEventsUsageDescription:
-          "T3 Code lets commands run by terminals and coding agents control other apps.",
+          "The Subject lets commands run by terminals and coding agents control other apps.",
         NSSpeechRecognitionUsageDescription:
-          "T3 Code transcribes your dictation on this Mac when you choose Apple Speech.",
+          "The Subject transcribes your dictation on this Mac when you choose Apple Speech.",
         // macOS lists an app under Default web browser only when it opens web
         // pages as documents as well as http and https links (see protocols).
         CFBundleDocumentTypes: [
@@ -2958,7 +2988,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     buildConfig.deb = {
       // FPM runs outside the staged app directory, so source paths must be absolute.
       fpm: [
-        `${path.join(repoRoot, "apps/desktop/resources/linux/com.t3tools.subjectcode.metainfo.xml")}=/usr/share/metainfo/com.t3tools.subjectcode.metainfo.xml`,
+        `${path.join(repoRoot, "apps/desktop/resources/linux/com.thesubject.app.metainfo.xml")}=/usr/share/metainfo/com.thesubject.app.metainfo.xml`,
         `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/subjectcode/copyright`,
       ],
       // Debian 13 and Ubuntu 24.04 use 64-bit-time names; retain old-name fallbacks.
@@ -3059,7 +3089,7 @@ export const stageWslRuntimeArchive = Effect.fn("stageWslRuntimeArchive")(functi
 
 // Match cliArchiveStem without its circular import. WSL uses the Windows host's architecture.
 export const wslRuntimeArchiveStem = (version: string, arch: typeof BuildArch.Type): string =>
-  `t3-${version}-linux-${arch}`;
+  `thesubject-${version}-linux-${arch}`;
 
 export const parseWslRuntimeArchiveMembers = (listing: string): ReadonlyArray<string> =>
   listing
@@ -3443,7 +3473,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "resource-monitor-missing",
       packagedAppDir,
-      missingFiles: ["resource-monitor/t3-resource-monitor.exe"],
+      missingFiles: ["resource-monitor/thesubject-resource-monitor.exe"],
     });
   }
 
@@ -3510,7 +3540,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
       );
     }
     const members = parseWslRuntimeArchiveMembers(listing.stdout);
-    // The WSL installer finds t3 under the archive's single stem-named directory.
+    // The WSL installer finds thesubject under the archive's single stem-named directory.
     const stem = wslRuntimeArchiveStem(input.appVersion, input.targetArch);
     const topLevel = new Set(members.map((member) => member.split("/")[0]));
     if (topLevel.size !== 1 || !topLevel.has(stem)) {
@@ -3918,7 +3948,19 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
 
   const stageDependencies =
     options.platform === "win"
-      ? { ...resolvedDesktopRuntimeDependencies }
+      ? {
+          ...resolvedDesktopRuntimeDependencies,
+          ...resolveFffNativeDependencies(
+            "win",
+            options.arch,
+            serverPackageJson.dependencies["@ff-labs/fff-node"],
+          ),
+          ...resolveKeyringNativeDependencies(
+            "win",
+            options.arch,
+            resolvedDesktopRuntimeDependencies["@napi-rs/keyring"],
+          ),
+        }
       : resolveMergedStageDependencies({
           platform: options.platform,
           serverDependencies: resolvedServerDependencies,
@@ -4270,12 +4312,12 @@ const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
   ),
   wslRuntime: Flag.String("wsl-runtime").pipe(
     Flag.withDescription(
-      "Path to the Linux CLI release archive (t3-<version>-linux-x64.tar.gz) to embed as the WSL runtime of a Windows build (env: THESUBJECT_DESKTOP_WSL_RUNTIME).",
+      "Path to the Linux CLI release archive (thesubject-<version>-linux-x64.tar.gz) to embed as the WSL runtime of a Windows build (env: THESUBJECT_DESKTOP_WSL_RUNTIME).",
     ),
     Flag.optional,
   ),
 }).pipe(
-  Command.withDescription("Build a desktop artifact for T3 Code."),
+  Command.withDescription("Build a desktop artifact for The Subject."),
   Command.withHandler((input) => Effect.flatMap(resolveBuildOptions(input), buildDesktopArtifact)),
 );
 

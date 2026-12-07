@@ -8,8 +8,8 @@ import { runPromise, test, WEB } from "./t3.ts";
 test(
   "Appearance reflects new edits after the environment theme directory is restored",
   WEB,
-  async ({ t3, app, screen }) => {
-    await t3.project("theme-directory");
+  async ({ thesubject, app, screen }) => {
+    await thesubject.project("theme-directory");
     const themes = `${T3_HOME}/userdata/themes`;
     const previous = `${T3_HOME}/themes-before-restore`;
     const restored = `${T3_HOME}/themes-to-restore`;
@@ -30,7 +30,7 @@ test(
       }),
     );
     try {
-      await t3.open("/settings/appearance");
+      await thesubject.open("/settings/appearance");
       await screen.getByRole("button", "Use Original Palette theme", { exact: true }).waitFor();
       await runPromise(
         Effect.gen(function* () {

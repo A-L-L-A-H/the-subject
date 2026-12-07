@@ -40,7 +40,7 @@ describe("findProjectForChangeRequest", () => {
   it("claims nothing for a lookalike host, which is what keeps a link a link", () => {
     const projects = [
       project({
-        canonicalKey: "github.com/pingdotgg/subjectcode",
+        canonicalKey: "github.com/A-L-L-A-H/the-subject",
         provider: SourceControlProviderKind.make("github"),
         owner: "pingdotgg",
         name: "subjectcode",
@@ -49,7 +49,7 @@ describe("findProjectForChangeRequest", () => {
     expect(
       findProjectForChangeRequest(projects, {
         host: "github.com-evil.test",
-        repository: "pingdotgg/subjectcode",
+        repository: "A-L-L-A-H/the-subject",
         number: 1,
       }),
     ).toBeUndefined();

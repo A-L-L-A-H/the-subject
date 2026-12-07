@@ -7,10 +7,10 @@ import { runPromise, test, WEB } from "./t3.ts";
 test(
   "A late branch checkout leaves the draft in the workspace chosen while it was pending",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     const settings = { "subject.json": JSON.stringify({ defaultThreadEnvMode: "local" }) };
-    const project = await t3.project("demo", settings);
-    await t3.project("other-project", settings);
+    const project = await thesubject.project("demo", settings);
+    await thesubject.project("other-project", settings);
     const cases = [
       { branch: "return", roundTrip: true },
       { branch: "workspace", roundTrip: false },
@@ -73,7 +73,7 @@ test(
       } as typeof WebSocket.prototype.addEventListener;
     });
 
-    await t3.open("/");
+    await thesubject.open("/");
     const projectPicker = browser.locator("[data-draft-project-trigger]");
     await projectPicker.waitFor();
     const branchPicker = browser

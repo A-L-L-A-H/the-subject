@@ -203,7 +203,7 @@ function namedProjectReadme(name: string): string {
     "",
     `# ${name}`,
     "",
-    "Created in [The Subject](https://t3.codes).",
+    "Created in [The Subject](https://thesubject.codes).",
     "",
   ].join("\n");
 }

@@ -290,9 +290,9 @@ describe("applyShellStreamEvent", () => {
 describe("reuseUnchangedThreadShells", () => {
   const link: ThreadPullRequestLink = {
     host: "github.com",
-    repository: "pingdotgg/subjectcode",
+    repository: "A-L-L-A-H/the-subject",
     number: 3,
-    url: "https://github.com/pingdotgg/subjectcode/pull/3",
+    url: "https://github.com/A-L-L-A-H/the-subject/pull/3",
     source: "agent",
     linkedAt: "2026-06-20T00:00:00.000Z",
     snapshot: null,

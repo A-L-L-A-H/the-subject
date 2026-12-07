@@ -153,9 +153,9 @@ describe("colon-namespaced labels typed as a search", () => {
   });
 
   it("leaves a pasted link alone rather than naming a label after its scheme", () => {
-    const parsed = parsePullRequestQuery("https://github.com/pingdotgg/subjectcode/pull/1");
+    const parsed = parsePullRequestQuery("https://github.com/A-L-L-A-H/the-subject/pull/1");
     expect(parsed.filters.labels).toBeUndefined();
-    expect(parsed.text).toBe("https://github.com/pingdotgg/subjectcode/pull/1");
+    expect(parsed.text).toBe("https://github.com/A-L-L-A-H/the-subject/pull/1");
   });
 
   it("mixes with the keys it does know, and with plain words", () => {

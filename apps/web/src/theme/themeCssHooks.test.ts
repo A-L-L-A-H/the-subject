@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import { THEME_CSS_HOOKS } from "@thesubject/shared/themeCss";
 import { expect, it } from "vite-plus/test";
 
-const sourceDirectory = import.meta.dirname;
+const sourceDirectory = NodePath.resolve(import.meta.dirname, "..");
 const source = NodeFS.readdirSync(sourceDirectory, { recursive: true, encoding: "utf8" })
   .filter((file) => /\.(tsx?|css)$/.test(file) && !file.includes(".test."))
   .map((file) => NodeFS.readFileSync(NodePath.join(sourceDirectory, file), "utf8"))

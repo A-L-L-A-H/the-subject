@@ -36,8 +36,8 @@ async function workbook() {
 test(
   "Two rapid right arrows advance two tabs in an Excel preview",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo", { "budget.xlsx": await workbook() });
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo", { "budget.xlsx": await workbook() });
     const archive = await JSZip.loadAsync(await workbook());
     const manifest = (await archive.file("xl/workbook.xml")!.async("string")).replace(
       '<sheet name="Forecast"',
@@ -51,8 +51,8 @@ test(
       yield* fs.writeFile(path.join(project, "wraparound.xlsx"), wraparound);
     }).pipe(Effect.provide(NodeServices.layer), Effect.runPromise);
 
-    const thread = await t3.thread({ project, title: "Review budget", messages: ["Start"] });
-    await t3.open(thread);
+    const thread = await thesubject.thread({ project, title: "Review budget", messages: ["Start"] });
+    await thesubject.open(thread);
     await screen.getByText("fixture turn complete", { exact: false }).waitFor();
 
     await browser.keyboard.press("Control+p");
