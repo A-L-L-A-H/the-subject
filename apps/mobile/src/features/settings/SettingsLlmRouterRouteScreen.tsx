@@ -686,7 +686,10 @@ export function LlmRouterEnvironmentPanel({
                   <View key={account.id} className="border-t border-border-subtle">
                     <View className="gap-1 px-4 pt-3 pb-1">
                       <View className="flex-row items-center justify-between gap-2">
-                        <Text textRole="footnote" className="font-thesubject-medium text-foreground">
+                        <Text
+                          textRole="footnote"
+                          className="font-thesubject-medium text-foreground"
+                        >
                           {account.label}
                         </Text>
                         <Text textRole="caption" className="font-mono text-foreground-muted">

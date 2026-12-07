@@ -13,7 +13,11 @@ test(
       title: "Release checklist",
       messages: ["Checklist"],
     });
-    const target = await thesubject.thread({ project, title: "Release notes", messages: ["Notes"] });
+    const target = await thesubject.thread({
+      project,
+      title: "Release notes",
+      messages: ["Notes"],
+    });
     const environment = await runPromise(environmentId(app.baseUrl ?? ""));
     const href = `https://app.thesubject.codes/threads/${environment}/${encodeURIComponent(source.threadId)}`;
     await thesubject.open(target);

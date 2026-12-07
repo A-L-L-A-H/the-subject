@@ -14,13 +14,13 @@
 
 ## 2. Self-Service User Workflows
 
-| Self-Service Task                              | Old Friction                                                | Target Automated Workflow                                                                             | Surface Coverage                  |
-| :--------------------------------------------- | :---------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :-------------------------------- |
+| Self-Service Task                              | Old Friction                                                    | Target Automated Workflow                                                                             | Surface Coverage                  |
+| :--------------------------------------------- | :-------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :-------------------------------- |
 | **Desktop Install & Side-by-Side Coexistence** | Shared `userData` / `SingletonLock` collisions with The Subject | Isolated `THESUBJECT_HOME`, `%APPDATA%\thesubject`, `thesubject://`, and `\\.\pipe\thesubject-app-*`  | Desktop installer + CLI           |
-| **Provider CLI Verification**                  | Cryptic runtime failures mid-turn                           | Pre-flight binary/auth probe in Providers hub & `thesubject doctor` showing exact fix command         | Web, Desktop, Mobile, CLI         |
-| **Remote / Mobile Pairing**                    | Manual URL copying or expired QR confusion                  | One-click `thesubject pair` / QR with automatic token invalidation & DPoP Tailscale continuity        | Desktop, Web (`pair.tsx`), Mobile |
-| **Worktree Cleanup**                           | Forgotten directories & dangling dev servers                | Archive/Delete Worktree wizard stops tracked PIDs, releases ports, and prunes git worktree atomically | Web, Desktop, CLI                 |
-| **External Review Sharing**                    | Screenshots or risky full pairing access                    | 1-click Scoped Handoff Pack (`F8`) with automatic `SecretCheck` + instant TTL/revoke                  | Web (`/guest`), Mobile            |
+| **Provider CLI Verification**                  | Cryptic runtime failures mid-turn                               | Pre-flight binary/auth probe in Providers hub & `thesubject doctor` showing exact fix command         | Web, Desktop, Mobile, CLI         |
+| **Remote / Mobile Pairing**                    | Manual URL copying or expired QR confusion                      | One-click `thesubject pair` / QR with automatic token invalidation & DPoP Tailscale continuity        | Desktop, Web (`pair.tsx`), Mobile |
+| **Worktree Cleanup**                           | Forgotten directories & dangling dev servers                    | Archive/Delete Worktree wizard stops tracked PIDs, releases ports, and prunes git worktree atomically | Web, Desktop, CLI                 |
+| **External Review Sharing**                    | Screenshots or risky full pairing access                        | 1-click Scoped Handoff Pack (`F8`) with automatic `SecretCheck` + instant TTL/revoke                  | Web (`/guest`), Mobile            |
 
 ---
 

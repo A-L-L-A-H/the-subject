@@ -1024,7 +1024,11 @@ describe("ClaudeAdapterV2 T3 tool instructions", () => {
       resume: false,
       cwd: "/workspace",
       ...(input.mcp
-        ? { mcpServers: { "thesubject-code": { type: "http" as const, url: "http://127.0.0.1/mcp" } } }
+        ? {
+            mcpServers: {
+              "thesubject-code": { type: "http" as const, url: "http://127.0.0.1/mcp" },
+            },
+          }
         : {}),
       deviceToolsAvailable: input.deviceToolsAvailable,
       agentFeedback: input.agentFeedback ?? "off",

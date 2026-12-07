@@ -56,7 +56,11 @@ test(
   WEB,
   async ({ thesubject, app, screen }) => {
     const project = await thesubject.project("primary");
-    const current = await thesubject.thread({ project, title: "Current work", messages: ["first"] });
+    const current = await thesubject.thread({
+      project,
+      title: "Current work",
+      messages: ["first"],
+    });
     const server = startSecondServer(app.baseUrl ?? "");
     try {
       const { host, token } = await server.ready;

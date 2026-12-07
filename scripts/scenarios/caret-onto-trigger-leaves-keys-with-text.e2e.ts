@@ -6,7 +6,11 @@ test(
   WEB,
   async ({ thesubject, app, screen, browser }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Caret control", messages: ["Hello"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Caret control",
+      messages: ["Hello"],
+    });
     await thesubject.open(thread);
     const composer = screen.getByRole("textbox");
 

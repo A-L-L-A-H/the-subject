@@ -60,7 +60,9 @@ it("shows who answered a question and when", () => {
       answeredAt: "2026-11-24T10:00:00.000Z",
     });
     expect(container.textContent).toContain("Answered No");
-    expect(container.textContent).toContain("by thesubject workflow signal, 2026-11-24T10:00:00.000Z");
+    expect(container.textContent).toContain(
+      "by thesubject workflow signal, 2026-11-24T10:00:00.000Z",
+    );
     // This phone's own answer is yours; another phone the server names the same is not.
     const fromPhone = {
       choice: "No",

@@ -240,7 +240,9 @@ function PullRequestIdentity(props: {
               size={12}
               tintColorClassName="accent-icon-muted"
             />
-            <Text className="text-xs font-thesubject-medium text-foreground-muted">{gt("Private")}</Text>
+            <Text className="text-xs font-thesubject-medium text-foreground-muted">
+              {gt("Private")}
+            </Text>
           </View>
         ) : null}
         <PullRequestDiffStats additions={pr.additions ?? 0} deletions={pr.deletions ?? 0} compact />

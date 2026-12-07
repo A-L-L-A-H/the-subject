@@ -21,7 +21,11 @@ test(
   WEB,
   async ({ thesubject, app, screen, browser }) => {
     const project = await thesubject.project("demo", { "decisions.odt": await repeatedTableOdt() });
-    const thread = await thesubject.thread({ project, title: "Review decisions", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Review decisions",
+      messages: ["Start"],
+    });
     await thesubject.open(thread);
     await expect(screen.getByText("fixture turn complete", { exact: false })).toBeVisible();
 

@@ -102,7 +102,9 @@ test(
       };
     });
 
-    await thesubject.open("/issues?selectedProjectId=demo&tracker=github&scope=example/demo&key=42");
+    await thesubject.open(
+      "/issues?selectedProjectId=demo&tracker=github&scope=example/demo&key=42",
+    );
     await screen.getByText("Issue before the rate limit", { exact: true }).waitFor();
     await browser.evaluate(() => {
       (window as unknown as { armIssueRefreshFailure: () => void }).armIssueRefreshFailure();

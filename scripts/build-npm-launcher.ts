@@ -83,7 +83,10 @@ export const buildNpmLauncher = Effect.fn("buildNpmLauncher")(function* (input: 
       npmLauncherPackageManifest(input.version, yield* latestServerMigrationId()),
     )}\n`,
   );
-  yield* fs.copyFile(path.join(sourceDir, "subject.mjs"), path.join(stageDir, "bin/thesubject.mjs"));
+  yield* fs.copyFile(
+    path.join(sourceDir, "subject.mjs"),
+    path.join(stageDir, "bin/thesubject.mjs"),
+  );
   yield* fs.chmod(path.join(stageDir, "bin/thesubject.mjs"), 0o755);
   yield* fs.copyFile(path.join(sourceDir, "bin.mjs"), path.join(stageDir, "dist/bin.mjs"));
   const readme = yield* path.fromFileUrl(new URL("../apps/server/README.md", import.meta.url));

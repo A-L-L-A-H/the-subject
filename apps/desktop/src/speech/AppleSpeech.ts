@@ -88,7 +88,11 @@ export const layer = Layer.effect(
     // macOS 26 is Darwin 25, the helper's minimum deployment target.
     if (environment.platform === "darwin" && Number.parseInt(kernelRelease, 10) >= 25) {
       const candidate = environment.isPackaged
-        ? environment.path.join(environment.resourcesPath, "apple-speech", "thesubject-apple-speech")
+        ? environment.path.join(
+            environment.resourcesPath,
+            "apple-speech",
+            "thesubject-apple-speech",
+          )
         : environment.path.join(
             environment.rootDir,
             "native",

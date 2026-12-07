@@ -201,7 +201,10 @@ describe("OpenCode2Server passwords", () => {
       { PATH: "/bin", OPENCODE_SERVER_PASSWORD: "ambient", OPENCODE_PASSWORD: "ambient" },
       password,
     );
-    assert.deepStrictEqual(environment, { PATH: "/bin", OPENCODE_PASSWORD: "thesubject-generated" });
+    assert.deepStrictEqual(environment, {
+      PATH: "/bin",
+      OPENCODE_PASSWORD: "thesubject-generated",
+    });
   });
 });
 

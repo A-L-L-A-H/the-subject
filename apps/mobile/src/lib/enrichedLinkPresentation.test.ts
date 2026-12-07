@@ -114,7 +114,10 @@ describe("Enriched link presentation", () => {
   });
 
   it("presents thread links as thread chips and leaves other links alone", () => {
-    for (const href of ["thesubject-thread://v1/thread%3Aproject%3A1", "thesubject-thread://v2/env/thread_1"]) {
+    for (const href of [
+      "thesubject-thread://v1/thread%3Aproject%3A1",
+      "thesubject-thread://v2/env/thread_1",
+    ]) {
       expect(enrichedThreadLinkPresentation(href), href).toEqual({
         accent: "#009c96",
         icon: { kind: "chip", name: "messages-square" },
@@ -149,8 +152,18 @@ describe("Enriched link presentation", () => {
         ],
       ),
     ).toEqual([
-      { href: "thesubject-thread://v1/thread_a", environmentId: here, threadId: "thread_a", link: true },
-      { href: "thesubject-thread://v1/thread_b", environmentId: here, threadId: "thread_b", link: true },
+      {
+        href: "thesubject-thread://v1/thread_a",
+        environmentId: here,
+        threadId: "thread_a",
+        link: true,
+      },
+      {
+        href: "thesubject-thread://v1/thread_b",
+        environmentId: here,
+        threadId: "thread_b",
+        link: true,
+      },
       {
         href: "thesubject-thread://v2/env-there/thread_d",
         environmentId: there,
@@ -169,13 +182,15 @@ describe("Enriched link presentation", () => {
 
   it("finds thread links with angle-bracketed destinations", () => {
     const here = "env-here" as EnvironmentId;
-    expect(threadChipTargets(here, "See [A](<thesubject-thread://v2/env-here/thread_a>).")).toEqual([
-      {
-        href: "thesubject-thread://v2/env-here/thread_a",
-        environmentId: here,
-        threadId: "thread_a",
-        link: true,
-      },
-    ]);
+    expect(threadChipTargets(here, "See [A](<thesubject-thread://v2/env-here/thread_a>).")).toEqual(
+      [
+        {
+          href: "thesubject-thread://v2/env-here/thread_a",
+          environmentId: here,
+          threadId: "thread_a",
+          link: true,
+        },
+      ],
+    );
   });
 });

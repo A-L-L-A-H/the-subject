@@ -35,7 +35,10 @@ function CompletionRow({ completion }: { readonly completion: PullRequestComplet
     return (
       <>
         <PullRequestAvatar actor={actor} size={20} />
-        <Text className="shrink-0 text-base font-thesubject-medium text-foreground" numberOfLines={1}>
+        <Text
+          className="shrink-0 text-base font-thesubject-medium text-foreground"
+          numberOfLines={1}
+        >
           {actor.login}
         </Text>
         {actor.name && actor.name !== actor.login ? (

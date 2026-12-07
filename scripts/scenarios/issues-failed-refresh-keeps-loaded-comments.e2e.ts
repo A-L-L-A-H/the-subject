@@ -124,7 +124,9 @@ test(
       };
     });
 
-    await thesubject.open("/issues?selectedProjectId=demo&tracker=github&scope=example/demo&key=42");
+    await thesubject.open(
+      "/issues?selectedProjectId=demo&tracker=github&scope=example/demo&key=42",
+    );
     const loadOlder = screen.getByRole("button", "Load older comments", { exact: true });
     const loadedComment = screen.getByText("Older comment already read", { exact: true });
     await loadOlder.waitFor({ timeout: 60_000 });

@@ -62,9 +62,12 @@ export function CliCommandSettingsRow() {
   const installed = state.installedPath !== null;
   const description = state.shadowedBy
     ? resolve(
-        msg("Another thesubject at {path} runs first in a new terminal. Remove it to use The Subject's.", {
-          path: state.shadowedBy,
-        }),
+        msg(
+          "Another thesubject at {path} runs first in a new terminal. Remove it to use The Subject's.",
+          {
+            path: state.shadowedBy,
+          },
+        ),
       )
     : !installed
       ? resolve(msg("Run The Subject's CLI as `thesubject` from any terminal."))

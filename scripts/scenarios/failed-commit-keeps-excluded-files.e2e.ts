@@ -10,7 +10,11 @@ test(
   WEB,
   async ({ thesubject, app, screen }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Partial commit", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Partial commit",
+      messages: ["Start"],
+    });
 
     await runPromise(
       Effect.gen(function* () {

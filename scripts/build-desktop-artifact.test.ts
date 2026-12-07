@@ -603,7 +603,11 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         undefined,
       );
 
-      assert.nestedPropertyVal(linux, "linux.desktop.entry.StartupWMClass", "com.thesubject.TheSubject");
+      assert.nestedPropertyVal(
+        linux,
+        "linux.desktop.entry.StartupWMClass",
+        "com.thesubject.TheSubject",
+      );
     }),
   );
 
@@ -1855,7 +1859,9 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
 
   it("parses Windows bsdtar member listings with CRLF line endings", () => {
     assert.deepStrictEqual(
-      parseWslRuntimeArchiveMembers("./thesubject-1.2.3-linux-x64/t3\r\nthesubject-1.2.3-linux-x64/client/\r\n"),
+      parseWslRuntimeArchiveMembers(
+        "./thesubject-1.2.3-linux-x64/t3\r\nthesubject-1.2.3-linux-x64/client/\r\n",
+      ),
       ["thesubject-1.2.3-linux-x64/t3", "thesubject-1.2.3-linux-x64/client"],
     );
   });

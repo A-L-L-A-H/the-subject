@@ -18,7 +18,11 @@ test(
         scripts: [{ name: "Shared build", command: "echo build" }],
       }),
     });
-    const thread = await thesubject.thread({ project, title: "Action import", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Action import",
+      messages: ["Start"],
+    });
     await browser.setViewport({ width: 1920, height: 1000 });
 
     await browser.addInitScript(() => {

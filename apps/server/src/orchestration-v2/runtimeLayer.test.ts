@@ -3699,7 +3699,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       assert.instanceOf(staleWorkspaceUpdate, Orchestrator.OrchestratorDispatchError);
       const projectionAfterStaleWorkspaceUpdate = yield* orchestrator.getThreadProjection(threadId);
       assert.equal(projectionAfterStaleWorkspaceUpdate.thread.branch, "feature/v2");
-      assert.equal(projectionAfterStaleWorkspaceUpdate.thread.worktreePath, "/tmp/thesubject-v2-worktree");
+      assert.equal(
+        projectionAfterStaleWorkspaceUpdate.thread.worktreePath,
+        "/tmp/thesubject-v2-worktree",
+      );
       const pullRequestSnapshot = yield* orchestrator.getShellSnapshot();
       const pullRequest = {
         projectId,
@@ -4181,7 +4184,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       );
       // A branch that moved on to a new pull request does not drag the old one along.
       assert.deepEqual(
-        yield* linkedNumbers("repository-pr-same", { repository: "A-L-L-A-H/the-subject", number: 2 }),
+        yield* linkedNumbers("repository-pr-same", {
+          repository: "A-L-L-A-H/the-subject",
+          number: 2,
+        }),
         ["A-L-L-A-H/the-subject#2"],
       );
     }),
@@ -4221,7 +4227,11 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       const linked = yield* orchestrator.getThreadShell(threadId);
       assert.deepEqual(
         linked?.pullRequests?.map(({ host, repository, number }) => ({ host, repository, number })),
-        [1, 2].map((number) => ({ host: "github.com", repository: "A-L-L-A-H/the-subject", number })),
+        [1, 2].map((number) => ({
+          host: "github.com",
+          repository: "A-L-L-A-H/the-subject",
+          number,
+        })),
       );
       yield* orchestrator.dispatch({
         type: "thread.pull-request.unlink",
@@ -5136,7 +5146,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
             repository: "A-L-L-A-H/the-subject",
             number,
             watching: true,
-            link: { url: `https://github.com/A-L-L-A-H/the-subject/pull/${number}`, source: "agent" },
+            link: {
+              url: `https://github.com/A-L-L-A-H/the-subject/pull/${number}`,
+              source: "agent",
+            },
           });
         }
 
@@ -5858,7 +5871,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
             repository: "A-L-L-A-H/the-subject",
             number,
             watching: true,
-            link: { url: `https://github.com/A-L-L-A-H/the-subject/pull/${number}`, source: "agent" },
+            link: {
+              url: `https://github.com/A-L-L-A-H/the-subject/pull/${number}`,
+              source: "agent",
+            },
           });
         }
         if (busy) {
@@ -5985,7 +6001,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
             repository: "A-L-L-A-H/the-subject",
             number,
             watching: true,
-            link: { url: `https://github.com/A-L-L-A-H/the-subject/pull/${number}`, source: "agent" },
+            link: {
+              url: `https://github.com/A-L-L-A-H/the-subject/pull/${number}`,
+              source: "agent",
+            },
           });
         }
 

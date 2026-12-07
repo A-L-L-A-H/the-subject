@@ -25,7 +25,11 @@ test(
       const address = server.address();
       if (address === null || typeof address === "string") throw new Error("No page port.");
       const project = await thesubject.project("demo");
-      const thread = await thesubject.thread({ project, title: "Rename check", messages: ["first"] });
+      const thread = await thesubject.thread({
+        project,
+        title: "Rename check",
+        messages: ["first"],
+      });
       await thesubject.open(thread);
 
       await screen.getByRole("button", "Toggle right panel").tap();

@@ -188,7 +188,8 @@ export const resolveHostCliCommand = Effect.fn("invocation.resolveHostCliCommand
     // An empty subcommand names the root `thesubject` command.
     [prefix.trimEnd(), ...args.map((arg) => hostShellWord(platform, arg))].join(" ");
   const command = yield* resolveCliCommand(subcommand);
-  if (command !== `thesubject ${subcommand}`) return { command: withArgs(command), launcher: false };
+  if (command !== `thesubject ${subcommand}`)
+    return { command: withArgs(command), launcher: false };
   const onPath = yield* resolveCommandPath("t3");
   if (onPath !== null) {
     const shim = (yield* HostProcess.Environment).THESUBJECT_CLI_PATH?.trim();

@@ -7,7 +7,9 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     await thesubject.project("demo");
-    await thesubject.open("/issues?selectedProjectId=demo&tracker=github&scope=example/demo&key=42");
+    await thesubject.open(
+      "/issues?selectedProjectId=demo&tracker=github&scope=example/demo&key=42",
+    );
 
     const toggle = screen.getByRole("button", "Toggle right panel");
     await screen.getByRole("button", { name: "Toggle right panel", pressed: true }).waitFor();

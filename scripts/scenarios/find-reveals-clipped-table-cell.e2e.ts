@@ -17,7 +17,11 @@ test(
   WEB,
   async ({ thesubject, app, screen, browser }) => {
     const project = await thesubject.project("wide-table");
-    const thread = await thesubject.thread({ project, title: "Diagnostics table", messages: [TABLE] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Diagnostics table",
+      messages: [TABLE],
+    });
     await thesubject.open(thread);
     await screen.getByText("first fixture turn complete", { exact: false }).waitFor({
       timeout: 120_000,

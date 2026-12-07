@@ -164,7 +164,9 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
       expect(shorthandIdentity?.canonicalKey).toBe("github.com/t3tools/t3code");
       expect(shorthandIdentity?.provider).toBe("github");
-      expect(shorthandIdentity?.locator.remoteUrl).toBe("https://github.com/T3Tools/subjectcode.git");
+      expect(shorthandIdentity?.locator.remoteUrl).toBe(
+        "https://github.com/T3Tools/subjectcode.git",
+      );
     }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
   );
 
@@ -549,7 +551,12 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       });
 
       yield* git(cwd, ["init"]);
-      yield* git(cwd, ["remote", "add", "origin", "git@gitlab.com:T3Tools/platform/subjectcode.git"]);
+      yield* git(cwd, [
+        "remote",
+        "add",
+        "origin",
+        "git@gitlab.com:T3Tools/platform/subjectcode.git",
+      ]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);

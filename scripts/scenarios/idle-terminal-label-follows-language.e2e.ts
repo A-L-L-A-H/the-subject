@@ -7,7 +7,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Terminal work", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Terminal work",
+      messages: ["Start"],
+    });
     await thesubject.thread({ project, title: "Other work", messages: ["Start"] });
 
     await thesubject.open("/settings/general");

@@ -364,7 +364,9 @@ describe("thesubject theme", () => {
 
       const outcome = yield* Effect.acquireUseRelease(
         Effect.promise(() =>
-          lock(themesDir, { lockfilePath: NodePath.join(themesDir, ".thesubject-theme-publish.lock") }),
+          lock(themesDir, {
+            lockfilePath: NodePath.join(themesDir, ".thesubject-theme-publish.lock"),
+          }),
         ),
         () =>
           runCli(["theme", "set", themeFile, "--base-dir", baseDir]).pipe(

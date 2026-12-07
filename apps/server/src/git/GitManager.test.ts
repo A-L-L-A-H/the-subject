@@ -5801,7 +5801,10 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         expect(yield* heads("origin")).toEqual(["refs/heads/main"]);
         expect(created(unsupported.providerCalls)).toEqual([]);
 
-        const privateRemote = { url: companionDir, repository: "A-L-L-A-H/the-subject-mvp.private" };
+        const privateRemote = {
+          url: companionDir,
+          repository: "A-L-L-A-H/the-subject-mvp.private",
+        };
         const open = {
           number: 9,
           title: "Fix",
@@ -6963,7 +6966,8 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
           "keep me\n",
         );
         expect(
-          (yield* runGit(repoDir, ["config", "branch.feature/pr-safe.thesubject-pull-request"])).stdout,
+          (yield* runGit(repoDir, ["config", "branch.feature/pr-safe.thesubject-pull-request"]))
+            .stdout,
         ).toBe("https://github.com/A-L-L-A-H/the-subject-mvp/pull/91\n");
       }),
   );

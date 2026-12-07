@@ -168,7 +168,9 @@ function ProviderHeader(props: {
       )}
       {props.detail ? (
         <View className="min-w-0 flex-1 py-1">
-          <Text className="text-sm font-thesubject-medium text-foreground-muted">{props.label}</Text>
+          <Text className="text-sm font-thesubject-medium text-foreground-muted">
+            {props.label}
+          </Text>
           <Text className="text-xs text-foreground-muted">{props.detail}</Text>
         </View>
       ) : (

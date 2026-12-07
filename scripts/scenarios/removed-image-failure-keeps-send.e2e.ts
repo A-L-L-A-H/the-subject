@@ -14,7 +14,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Screenshot work", messages: ["first"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Screenshot work",
+      messages: ["first"],
+    });
     await browser.addInitScript(() => {
       const read = Promise.withResolvers<void>();
       window.finishRemovedImageRead = read.resolve;

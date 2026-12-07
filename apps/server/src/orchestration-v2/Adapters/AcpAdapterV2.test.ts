@@ -5684,7 +5684,10 @@ describe("AcpAdapterV2", () => {
       assert.deepEqual(webItem("grok-web-search", "completed"), {
         title: "Web search: The Subject",
         patterns: ["The Subject"],
-        results: [{ url: "https://thesubject.codes" }, { url: "https://github.com/A-L-L-A-H/the-subject" }],
+        results: [
+          { url: "https://thesubject.codes" },
+          { url: "https://github.com/A-L-L-A-H/the-subject" },
+        ],
       });
       assert.deepEqual(webItem("antigravity-web-search", "completed"), {
         title: "Web search: top story on Hacker News today",

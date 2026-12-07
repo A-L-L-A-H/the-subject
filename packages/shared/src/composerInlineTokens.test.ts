@@ -205,9 +205,9 @@ describe("collectComposerInlineTokens", () => {
     expect(
       collectComposerInlineTokens("see [checkout.png](thesubject-context://v1/image/ctx_abc) ok"),
     ).toEqual([]);
-    expect(collectComposerInlineTokens("see ![ctx_abc](thesubject-context://v1/image/ctx_abc) ok")).toEqual(
-      [],
-    );
+    expect(
+      collectComposerInlineTokens("see ![ctx_abc](thesubject-context://v1/image/ctx_abc) ok"),
+    ).toEqual([]);
   });
 
   it("keeps skill and mention sources inside TeX out of the context chip list", () => {

@@ -182,9 +182,12 @@ export function CloudEnvironmentConnectRows({
           ? gt("The Subject Connect route added")
           : gt("Environment added"),
         description: savedWithoutRelay.has(environment.environmentId)
-          ? gt("{environment} falls back to The Subject Connect when its other routes are unreachable.", {
-              environment: environment.label,
-            })
+          ? gt(
+              "{environment} falls back to The Subject Connect when its other routes are unreachable.",
+              {
+                environment: environment.label,
+              },
+            )
           : gt("Connecting to {environment} through The Subject Connect.", {
               environment: environment.label,
             }),
@@ -198,7 +201,11 @@ export function CloudEnvironmentConnectRows({
     const message =
       thrownErrorMessage(cause, m) ?? gt("Could not connect the The Subject Connect environment.");
     const traceId = findErrorTraceId(cause);
-    console.error("[thesubject-connect] Could not connect environment", { message, traceId, cause });
+    console.error("[thesubject-connect] Could not connect environment", {
+      message,
+      traceId,
+      cause,
+    });
     toastManager.add({
       type: "error",
       title: gt("Could not connect environment"),

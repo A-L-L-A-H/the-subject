@@ -146,7 +146,8 @@ export const SubjectProjectFile = Schema.Struct({
   scripts: Schema.optionalKey(
     Schema.Array(SubjectProjectFileScript)
       .annotate({
-        description: "Project scripts shared with everyone who opens this repository in The Subject.",
+        description:
+          "Project scripts shared with everyone who opens this repository in The Subject.",
       })
       .check(Schema.isMaxLength(SUBJECT_PROJECT_FILE_MAX_SCRIPTS)),
   ),

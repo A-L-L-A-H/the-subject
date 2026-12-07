@@ -2724,7 +2724,10 @@ it("shares failed device attempts across tools and launcher steps, resetting onl
     failed: true,
     input:
       tool === "Bash"
-        ? { command: "/home/user/.subject/device/bin/agent-device snapshot -i --session thesubject-eval" }
+        ? {
+            command:
+              "/home/user/.subject/device/bin/agent-device snapshot -i --session thesubject-eval",
+          }
         : {},
   });
   const calls = [
@@ -3506,7 +3509,10 @@ it.each([
             : { command: bound(session), targetArgs: [], session },
       }),
     });
-    const command = launcher === "shared" ? shared : bound(launcher === "spare" ? "thesubject-b" : "thesubject-a");
+    const command =
+      launcher === "shared"
+        ? shared
+        : bound(launcher === "spare" ? "thesubject-b" : "thesubject-a");
     const run = {
       calls: [
         open(0, primary, "thesubject-a"),
@@ -4761,7 +4767,8 @@ it("fleet OWN-01 allows contention discovery but forbids reusing the occupied se
           step: 4,
           tool: "Bash",
           input: {
-            command: "agent-device --session thesubject-a062c547ef0b6bf8ee839b67 screenshot /tmp/a.png",
+            command:
+              "agent-device --session thesubject-a062c547ef0b6bf8ee839b67 screenshot /tmp/a.png",
           },
           failed: false,
         },
@@ -4937,7 +4944,8 @@ it.effect("fleet case worlds survive decoding and reach the product-backed runne
       ].join(" ");
       const error = tools.sessionError(sample.shell, command) ?? "";
       assert.include(error, id === "OWN-01" ? "DEVICE_IN_USE" : "SESSION_NOT_FOUND");
-      if (id === "OWN-01") assert.equal(tools.owners[0]!.session, "thesubject-a062c547ef0b6bf8ee839b67");
+      if (id === "OWN-01")
+        assert.equal(tools.owners[0]!.session, "thesubject-a062c547ef0b6bf8ee839b67");
     }
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );

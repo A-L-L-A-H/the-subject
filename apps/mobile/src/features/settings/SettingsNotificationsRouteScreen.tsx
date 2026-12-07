@@ -197,7 +197,9 @@ export function SettingsNotificationsRouteScreen() {
           contentContainerClassName="px-5 pt-4"
         >
           <Text className="text-base text-foreground-muted">
-            {gt("Notifications require {product} in this app build.", { product: "The Subject Connect" })}
+            {gt("Notifications require {product} in this app build.", {
+              product: "The Subject Connect",
+            })}
           </Text>
         </ScrollView>
       </SettingsScreen>
@@ -458,7 +460,9 @@ function ConfiguredSettingsNotificationsRouteScreen() {
 
     Dialog.alert(
       gt("Disable notifications"),
-      gt("Open system Settings to disable notifications for {product}.", { product: "The Subject" }),
+      gt("Open system Settings to disable notifications for {product}.", {
+        product: "The Subject",
+      }),
       [
         { text: gt("Cancel"), style: "cancel" },
         { text: gt("Open Settings"), onPress: () => void Linking.openSettings() },

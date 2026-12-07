@@ -404,7 +404,11 @@ export const resolveSignalEndpoint = (
       // the desktop's own.
       const url = blankAsUnset(fallback.bootstrapUrl) ?? settingsUrl;
       if (url === undefined) return undefined;
-      return { url, export: thesubject.export, source: url === settingsUrl ? "settings" : "bootstrap" };
+      return {
+        url,
+        export: thesubject.export,
+        source: url === settingsUrl ? "settings" : "bootstrap",
+      };
     },
   });
 };

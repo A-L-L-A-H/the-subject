@@ -33,7 +33,11 @@ test(
   WEB,
   async ({ thesubject, app, screen, browser }) => {
     const project = await thesubject.project("demo", { "results.ipynb": JSON.stringify(notebook) });
-    const thread = await thesubject.thread({ project, title: "Review results", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Review results",
+      messages: ["Start"],
+    });
     await browser.setViewport({ width: 1440, height: 1080 });
     await thesubject.open(thread);
     await screen.getByText("fixture turn complete", { exact: false }).waitFor();

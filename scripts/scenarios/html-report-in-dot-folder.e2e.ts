@@ -9,7 +9,11 @@ test(
     const project = await thesubject.project("demo", {
       ".reports/report.html": "<!doctype html><html><body><h1>Quarterly report</h1></body></html>",
     });
-    const thread = await thesubject.thread({ project, title: "Review report", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Review report",
+      messages: ["Start"],
+    });
     await thesubject.open(thread);
     await expect(screen.getByText("fixture turn complete", { exact: false })).toBeVisible();
 

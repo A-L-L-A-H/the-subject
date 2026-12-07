@@ -463,7 +463,10 @@ describe("DesktopObservability", () => {
         body,
         `"key":"process.runtime.version","value":{"stringValue":"${process.versions.node}"}`,
       );
-      assert.include(body, '"key":"subjectcode.desktop.mode","value":{"stringValue":"development"}');
+      assert.include(
+        body,
+        '"key":"subjectcode.desktop.mode","value":{"stringValue":"development"}',
+      );
       assert.notInclude(body, "service.mode");
     }).pipe(
       Effect.scoped,

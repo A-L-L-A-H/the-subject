@@ -24,7 +24,7 @@ Set `THESUBJECT_CHANNEL=nightly` for nightly builds or `THESUBJECT_VERSION=<ver>
 
 | Task                          | Command                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `thesubject` (or `t3 ./my-project`)                                             |
+| Start server and open web app | `thesubject` (or `t3 ./my-project`)                                     |
 | Start server without browser  | `t3 serve`                                                              |
 | Set up remote access          | `t3 up` ([Remote access](./remote-access.md))                           |
 | Run in the background         | `t3 service install` ([Background service](./background-service.md))    |

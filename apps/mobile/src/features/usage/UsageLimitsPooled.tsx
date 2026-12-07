@@ -211,7 +211,9 @@ function PoolWindowCard({
       <View className={wide ? "gap-1" : "flex-row items-start justify-between gap-3"}>
         <View className="gap-1">
           {label !== null ? (
-            <Text className="text-sm font-thesubject-medium text-foreground">{label ?? pool.label}</Text>
+            <Text className="text-sm font-thesubject-medium text-foreground">
+              {label ?? pool.label}
+            </Text>
           ) : null}
           <View className="flex-row items-baseline gap-1.5">
             <Text className="text-sm leading-(--text-3xl--line-height) text-foreground-muted">
@@ -512,7 +514,9 @@ export function UsageLimitsSection({
           <Text className="text-base font-thesubject-medium text-foreground">{source.label}</Text>
           {source.quotaAccounts?.map((account) => (
             <View key={account.id} className="gap-1">
-              <Text className="text-sm font-thesubject-medium text-foreground">{account.label}</Text>
+              <Text className="text-sm font-thesubject-medium text-foreground">
+                {account.label}
+              </Text>
               {account.windows.map((window) => {
                 const reset = resetLabels(window, now, m);
                 return (

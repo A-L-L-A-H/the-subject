@@ -61,12 +61,14 @@ describe("labels and reference links", () => {
       source: text,
     });
     expect(
-      collectComposerContextReferences(`[${"x".repeat(300)}](thesubject-context://v1/file/ctx_1)`)[0]
-        ?.label,
+      collectComposerContextReferences(
+        `[${"x".repeat(300)}](thesubject-context://v1/file/ctx_1)`,
+      )[0]?.label,
     ).toHaveLength(200);
     expect(
-      collectComposerContextReferences(`[${"x".repeat(199)}😀tail](thesubject-context://v1/file/ctx_1)`)[0]
-        ?.label,
+      collectComposerContextReferences(
+        `[${"x".repeat(199)}😀tail](thesubject-context://v1/file/ctx_1)`,
+      )[0]?.label,
     ).toBe("x".repeat(199));
   });
 
@@ -116,7 +118,9 @@ describe("labels and reference links", () => {
     const image = "![a.png](thesubject-context://v1/image/ctx_1)";
     const file = "[notes.md](thesubject-context://v1/file/ctx_3)";
     expect(isImageReferencesOnly(image)).toBe(true);
-    expect(isImageReferencesOnly(` ${image}\n![b.png](thesubject-context://v1/image/ctx_2) `)).toBe(true);
+    expect(isImageReferencesOnly(` ${image}\n![b.png](thesubject-context://v1/image/ctx_2) `)).toBe(
+      true,
+    );
     expect(isImageReferencesOnly(`${image} what is this?`)).toBe(false);
     expect(isImageReferencesOnly(file)).toBe(false);
     expect(isImageReferencesOnly(`${image} ${file}`)).toBe(false);
@@ -678,8 +682,11 @@ describe("threadLinkContextReferences", () => {
     );
     expect(pasted.records).toEqual([copied, threadContextRecord(thread("env-9", "t9"), "Here")]);
     expect(
-      threadLinkContextReferences("https://app.thesubject.codes/threads/env-9/t9", [], () => undefined)
-        .records,
+      threadLinkContextReferences(
+        "https://app.thesubject.codes/threads/env-9/t9",
+        [],
+        () => undefined,
+      ).records,
     ).toEqual([threadContextRecord(thread("env-9", "t9"), "Thread")]);
   });
 

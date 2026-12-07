@@ -570,7 +570,10 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
         });
 
       const withdrawn = yield* install("", []).pipe(Effect.flip);
-      assert.include(withdrawn.message, `finding ${archiveName} in the thesubject release checksums`);
+      assert.include(
+        withdrawn.message,
+        `finding ${archiveName} in the thesubject release checksums`,
+      );
       const requests: string[] = [];
       assert.equal((yield* install(yield* validChecksums, requests)).entryPath, cached.entryPath);
       // Listed, so the cached runtime is used without downloading it again.
@@ -664,10 +667,14 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
             ),
           );
         }
-        if (request.url === "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/101") {
+        if (
+          request.url === "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/101"
+        ) {
           return Effect.succeed(HttpClientResponse.fromWeb(request, new Response(checksums)));
         }
-        if (request.url === "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/102") {
+        if (
+          request.url === "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/102"
+        ) {
           return Effect.succeed(HttpClientResponse.fromWeb(request, new Response(archiveBytes)));
         }
         return Effect.die(`unexpected url ${request.url}`);

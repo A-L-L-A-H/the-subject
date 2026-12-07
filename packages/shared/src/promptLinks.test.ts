@@ -161,7 +161,9 @@ describe("link round trips", () => {
     const canParse = URL.canParse;
     Reflect.deleteProperty(URL, "canParse");
     try {
-      expect(promptLinkAppPath("https://app.thesubject.codes/new?prompt=hi")).toBe("/new?prompt=hi");
+      expect(promptLinkAppPath("https://app.thesubject.codes/new?prompt=hi")).toBe(
+        "/new?prompt=hi",
+      );
       expect(promptLinkAppPath("https://app.thesubject.codes/")).toBeNull();
       expect(promptLinkAppPath("not a url")).toBeNull();
     } finally {

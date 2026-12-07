@@ -8,7 +8,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Paste into code", messages: ["first"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Paste into code",
+      messages: ["first"],
+    });
     await thesubject.open(thread);
     const composer = screen.getByRole("textbox");
     await composer.tap();

@@ -51,7 +51,11 @@ test(
       yield* fs.writeFile(path.join(project, "wraparound.xlsx"), wraparound);
     }).pipe(Effect.provide(NodeServices.layer), Effect.runPromise);
 
-    const thread = await thesubject.thread({ project, title: "Review budget", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Review budget",
+      messages: ["Start"],
+    });
     await thesubject.open(thread);
     await screen.getByText("fixture turn complete", { exact: false }).waitFor();
 

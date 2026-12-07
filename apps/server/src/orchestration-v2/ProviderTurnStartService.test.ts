@@ -423,8 +423,16 @@ effectIt.effect("restores into a leftover worktree folder that cannot itself be 
 });
 
 it.each([
-  { label: "directly in the scratch root", folder: "/tmp/thesubject-home/scratch/notes", recreated: true },
-  { label: "below another folder", folder: "/tmp/thesubject-home/scratch/notes/deep", recreated: false },
+  {
+    label: "directly in the scratch root",
+    folder: "/tmp/thesubject-home/scratch/notes",
+    recreated: true,
+  },
+  {
+    label: "below another folder",
+    folder: "/tmp/thesubject-home/scratch/notes/deep",
+    recreated: false,
+  },
   {
     label: "in another project",
     folder: "/tmp/elsewhere/notes",

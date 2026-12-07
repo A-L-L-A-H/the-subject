@@ -143,9 +143,12 @@ function useCopyMcpUrl() {
       toastManager.add({
         type: "success",
         title: gt("MCP URL copied"),
-        description: gt("Add it to an agent, e.g. claude mcp add --transport http thesubject {url}", {
-          url,
-        }),
+        description: gt(
+          "Add it to an agent, e.g. claude mcp add --transport http thesubject {url}",
+          {
+            url,
+          },
+        ),
       });
     },
     onError: (error) => {
@@ -806,10 +809,14 @@ function ConfiguredCloudLinkRow({
                     "Sign in to make this environment available to your other devices through The Subject Connect.",
                   )
                 : linkRevoked
-                  ? gt("This environment was removed from The Subject Connect. Turn it on to link it again.")
+                  ? gt(
+                      "This environment was removed from The Subject Connect. Turn it on to link it again.",
+                    )
                   : managedTunnelActive
                     ? reachability?.status === "unreachable"
-                      ? gt("The Subject Connect is on, but other devices cannot reach this environment.")
+                      ? gt(
+                          "The Subject Connect is on, but other devices cannot reach this environment.",
+                        )
                       : reachability?.status === "reachable"
                         ? gt(
                             "This environment is available to your other devices through The Subject Connect.",
@@ -852,7 +859,9 @@ function ConfiguredCloudLinkRow({
       ) : (
         <SettingsRow
           title={setting("thesubject-connect").title}
-          description={gt("Run `thesubject connect link` on the host, then restart The Subject there.")}
+          description={gt(
+            "Run `thesubject connect link` on the host, then restart The Subject there.",
+          )}
         />
       )}
       {signedOut && showSwitch ? null : (
@@ -861,7 +870,9 @@ function ConfiguredCloudLinkRow({
           description={
             signedOut
               ? gt("Sign in to send activity to mobile notifications and Live Activities.")
-              : gt("Send activity to mobile notifications and Live Activities without The Subject Connect.")
+              : gt(
+                  "Send activity to mobile notifications and Live Activities without The Subject Connect.",
+                )
           }
           managed={connectDenial}
           control={

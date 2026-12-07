@@ -484,7 +484,10 @@ export const upCommand = Command.make("up", {
   ),
   Command.withExamples([
     { command: "thesubject up", description: "Choose remote access." },
-    { command: "thesubject up --connect", description: "Turn on The Subject Connect. Keep other settings." },
+    {
+      command: "thesubject up --connect",
+      description: "Turn on The Subject Connect. Keep other settings.",
+    },
     { command: "thesubject up --lan", description: "Allow LAN access with pairing codes." },
     { command: "thesubject up --no-lan", description: "Stop LAN access." },
     { command: "thesubject up --yes", description: "Take the defaults with no questions." },
@@ -497,7 +500,9 @@ export const connectCommand = Command.make("connect", {
   ...projectLocationFlags,
   headless: headlessFlag,
 }).pipe(
-  Command.withDescription("Set up The Subject Connect for this machine. Same as `thesubject up --connect`."),
+  Command.withDescription(
+    "Set up The Subject Connect for this machine. Same as `thesubject up --connect`.",
+  ),
   Command.withHandler((flags) =>
     runCloudCommand(
       flags,

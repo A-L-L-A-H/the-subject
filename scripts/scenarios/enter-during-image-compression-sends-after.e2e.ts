@@ -13,7 +13,11 @@ test(
   async ({ thesubject, app, browser, screen }) => {
     await holdImageCompression(browser);
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Screenshot work", messages: ["first"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Screenshot work",
+      messages: ["first"],
+    });
     await thesubject.open(thread);
     await expect(screen.getByText("first fixture turn complete", { exact: false })).toBeVisible();
 

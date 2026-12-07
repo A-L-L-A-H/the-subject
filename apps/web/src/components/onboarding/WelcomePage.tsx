@@ -1198,7 +1198,9 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
   if (isSignedIn && shared && reachability === undefined) {
     return (
       <p className="text-sm text-foreground">
-        <T>The Subject Connect is on for this computer. Sign in to the app with the same account.</T>
+        <T>
+          The Subject Connect is on for this computer. Sign in to the app with the same account.
+        </T>
       </p>
     );
   }

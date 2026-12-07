@@ -151,7 +151,10 @@ describe("Antigravity Auto", () => {
         request("Run mcp_thesubject-code_t3_thread_list?"),
         request("Run mcp_thesubject-code_tool_search?"),
         request("Run mcp_thesubject-code_tool_call?", { name: "preview_status", arguments: {} }),
-        request("MCP Tool delegate_task", { ServerName: "thesubject-code", ToolName: "delegate_task" }),
+        request("MCP Tool delegate_task", {
+          ServerName: "thesubject-code",
+          ToolName: "delegate_task",
+        }),
         request("MCP Tool tool_call", {
           ServerName: "thesubject-code",
           ToolName: "tool_call",
@@ -193,9 +196,15 @@ describe("Antigravity Auto", () => {
           ServerName: "thesubject-code",
           ToolName: "delegate_task",
         }),
-        request("Running create_issue", { ServerName: "thesubject-code", ToolName: "delegate_task" }),
+        request("Running create_issue", {
+          ServerName: "thesubject-code",
+          ToolName: "delegate_task",
+        }),
         // call_mcp_tool is titled for the tool it calls.
-        request("MCP Tool create_issue", { ServerName: "thesubject-code", ToolName: "delegate_task" }),
+        request("MCP Tool create_issue", {
+          ServerName: "thesubject-code",
+          ToolName: "delegate_task",
+        }),
       ]) {
         expect(antigravityPermissionDisposition(policy, otherCall)).toBe("ask");
       }

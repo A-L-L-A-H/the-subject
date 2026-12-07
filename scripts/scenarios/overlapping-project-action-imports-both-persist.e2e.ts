@@ -21,7 +21,11 @@ test(
         ],
       }),
     });
-    const thread = await thesubject.thread({ project, title: "Action imports", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Action imports",
+      messages: ["Start"],
+    });
     await browser.setViewport({ width: 1920, height: 1000 });
     await browser.addInitScript(() => {
       const first = Promise.withResolvers<() => void>();

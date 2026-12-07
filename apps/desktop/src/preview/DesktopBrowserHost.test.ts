@@ -774,7 +774,11 @@ describe("DesktopBrowserHost", () => {
 
       yield* raw({ id: 1, method: "Target.attachToTarget", params: { targetId: "GUEST" } });
       expect(yield* Queue.take(replies)).toBe(1);
-      yield* raw({ id: 2, method: "Page.captureScreenshot", sessionId: "thesubject-preview-page-1" });
+      yield* raw({
+        id: 2,
+        method: "Page.captureScreenshot",
+        sessionId: "thesubject-preview-page-1",
+      });
       yield* settle;
       yield* raw({
         id: 3,
@@ -819,7 +823,11 @@ describe("DesktopBrowserHost", () => {
       yield* turn(false);
       yield* raw({ id: 2, method: "Target.attachToTarget", params: { targetId: "GUEST" } });
       expect(yield* Queue.take(replies)).toBe(2);
-      yield* raw({ id: 3, method: "Page.captureScreenshot", sessionId: "thesubject-preview-page-1" });
+      yield* raw({
+        id: 3,
+        method: "Page.captureScreenshot",
+        sessionId: "thesubject-preview-page-1",
+      });
       yield* settle;
       expect(painting).toEqual([true]);
       yield* raw({
@@ -850,7 +858,11 @@ describe("DesktopBrowserHost", () => {
 
       yield* raw({ id: 1, method: "Target.attachToTarget", params: { targetId: "GUEST" } });
       expect(yield* Queue.take(replies)).toBe(1);
-      yield* raw({ id: 2, method: "Page.captureScreenshot", sessionId: "thesubject-preview-page-1" });
+      yield* raw({
+        id: 2,
+        method: "Page.captureScreenshot",
+        sessionId: "thesubject-preview-page-1",
+      });
       yield* raw({
         id: 3,
         method: "Target.detachFromTarget",
@@ -929,7 +941,11 @@ describe("DesktopBrowserHost", () => {
       yield* raw({ id: 1, method: "Target.attachToTarget", params: { targetId: "GUEST" } });
       expect(yield* Queue.take(replies)).toBe(1);
       yield* raw({ id: 2, method: "Page.startScreencast", sessionId: "thesubject-preview-page-1" });
-      yield* raw({ id: 3, method: "Input.dispatchMouseEvent", sessionId: "thesubject-preview-page-1" });
+      yield* raw({
+        id: 3,
+        method: "Input.dispatchMouseEvent",
+        sessionId: "thesubject-preview-page-1",
+      });
       yield* settle;
       debuggee.release();
       yield* raw({
@@ -1003,7 +1019,11 @@ describe("DesktopBrowserHost", () => {
       // A viewer's own CDP session, closed while its still of a hidden guest is pending.
       yield* raw({ id: 1, method: "Target.attachToTarget", params: { targetId: "GUEST" } });
       expect(yield* Queue.take(replies)).toBe(1);
-      yield* raw({ id: 2, method: "Page.captureScreenshot", sessionId: "thesubject-preview-page-1" });
+      yield* raw({
+        id: 2,
+        method: "Page.captureScreenshot",
+        sessionId: "thesubject-preview-page-1",
+      });
       yield* settle;
       yield* TestClock.adjust("1 minute");
       expect(debuggee.focusEmulation).toEqual([true]);
@@ -1030,7 +1050,11 @@ describe("DesktopBrowserHost", () => {
       yield* raw({ id: 1, method: "Target.attachToTarget", params: { targetId: "GUEST" } });
       expect(yield* Queue.take(replies)).toBe(1);
       yield* command(host, 2, "Page.captureScreenshot");
-      yield* raw({ id: 3, method: "Page.captureScreenshot", sessionId: "thesubject-preview-page-1" });
+      yield* raw({
+        id: 3,
+        method: "Page.captureScreenshot",
+        sessionId: "thesubject-preview-page-1",
+      });
       yield* raw({
         id: 4,
         method: "Target.detachFromTarget",

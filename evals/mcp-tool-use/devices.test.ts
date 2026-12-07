@@ -371,7 +371,9 @@ it("names the session on either ref: the bound launcher's own, or the shared one
   const sharedTargets = [shared("thesubject-a"), shared("thesubject-b")];
   // The shared launcher answers each session its flags name; without one, its own check (not
   // modelled) refuses before agent-device runs.
-  const opened = [bash(`${sharedTargets[0]!.command} open com.acme.app ${flags} --session thesubject-a`)];
+  const opened = [
+    bash(`${sharedTargets[0]!.command} open com.acme.app ${flags} --session thesubject-a`),
+  ];
   assert.isUndefined(
     errorCode(
       sharedTargets,
@@ -407,7 +409,11 @@ it("names the session on either ref: the bound launcher's own, or the shared one
   // Without a selector, agent-device's record and close refuse a missing named session with
   // other text; that stays with the simulator.
   assert.isUndefined(
-    errorCode(sharedTargets, [], `${sharedTargets[0]!.command} record start --session thesubject-a`),
+    errorCode(
+      sharedTargets,
+      [],
+      `${sharedTargets[0]!.command} record start --session thesubject-a`,
+    ),
   );
 });
 

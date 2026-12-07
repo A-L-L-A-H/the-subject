@@ -1173,7 +1173,10 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           { path: plain, git: null, threadCount: 1 },
           {
             path: repo,
-            git: { remoteKey: "github.com/A-L-L-A-H/the-subject", repository: "A-L-L-A-H/the-subject" },
+            git: {
+              remoteKey: "github.com/A-L-L-A-H/the-subject",
+              repository: "A-L-L-A-H/the-subject",
+            },
             threadCount: 2,
           },
         ]);
@@ -1234,7 +1237,10 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
 
           const input = { claudeHomePath, codexHomePath, configBaseDir };
           const result = yield* runScan(input);
-          const git = { remoteKey: "github.com/A-L-L-A-H/the-subject", repository: "A-L-L-A-H/the-subject" };
+          const git = {
+            remoteKey: "github.com/A-L-L-A-H/the-subject",
+            repository: "A-L-L-A-H/the-subject",
+          };
           expect(
             result.candidates.map((candidate) => ({ path: candidate.path, git: candidate.git })),
           ).toEqual([

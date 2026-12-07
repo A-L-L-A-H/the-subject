@@ -688,7 +688,9 @@ describe("prepareTurnAttachments", () => {
         "https://environment.example/api/attachments/upload/signed",
         expect.objectContaining({ headers: { "Content-Type": "image/png" } }),
       );
-      expect(mocks.deleteFile).toHaveBeenCalledExactlyOnceWith("file:///cache/thesubject-upload-uuid");
+      expect(mocks.deleteFile).toHaveBeenCalledExactlyOnceWith(
+        "file:///cache/thesubject-upload-uuid",
+      );
       expect(prepared.status).toBe("ready");
       if (prepared.status !== "ready") return;
       expect(prepared.attachments).toEqual([

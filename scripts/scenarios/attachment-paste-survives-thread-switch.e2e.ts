@@ -19,7 +19,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("demo");
-    const source = await thesubject.thread({ project, title: "Screenshot work", messages: ["first"] });
+    const source = await thesubject.thread({
+      project,
+      title: "Screenshot work",
+      messages: ["first"],
+    });
     await thesubject.thread({ project, title: "Other work", messages: ["Other thread prompt"] });
 
     await browser.addInitScript(() => {

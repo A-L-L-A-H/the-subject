@@ -7,7 +7,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Untouched browser", messages: ["first"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Untouched browser",
+      messages: ["first"],
+    });
     await thesubject.open(thread);
 
     await screen.getByRole("button", "Toggle right panel").tap();

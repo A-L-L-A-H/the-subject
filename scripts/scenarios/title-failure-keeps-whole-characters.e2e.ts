@@ -47,7 +47,11 @@ test(
       );
 
       const project = await thesubject.project("demo");
-      const thread = await thesubject.thread({ project, title: "Earlier work", messages: ["first"] });
+      const thread = await thesubject.thread({
+        project,
+        title: "Earlier work",
+        messages: ["first"],
+      });
       await thesubject.open(thread);
 
       await screen.getByRole("button", "Thread actions for Earlier work").tap();

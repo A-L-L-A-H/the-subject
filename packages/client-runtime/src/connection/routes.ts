@@ -407,7 +407,10 @@ export function sendsTokenInClear(
   tailscale?: boolean,
 ): boolean {
   const profile = Option.getOrNull(route.profile);
-  if (profile?._tag !== "BearerConnectionProfile" || profile.authorization === "thesubject-connect") {
+  if (
+    profile?._tag !== "BearerConnectionProfile" ||
+    profile.authorization === "thesubject-connect"
+  ) {
     return false;
   }
   if ((tailscale ?? profile.network === "tailscale") || !profile.httpBaseUrl.startsWith("http:")) {
@@ -489,7 +492,10 @@ export function routesAfterRemoving(
     if (route === removed) return false;
     if (!isLearned(route)) return true;
     const profile = Option.getOrNull(route.profile);
-    if (profile?._tag === "BearerConnectionProfile" && profile.authorization === "thesubject-connect") {
+    if (
+      profile?._tag === "BearerConnectionProfile" &&
+      profile.authorization === "thesubject-connect"
+    ) {
       return removed.target._tag !== "RelayConnectionTarget";
     }
     return credentialConnectionId(connectionRouteId(route.target)) !== removedId;

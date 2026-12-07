@@ -7,7 +7,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Terminal work", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Terminal work",
+      messages: ["Start"],
+    });
     await thesubject.open(thread);
 
     await browser.evaluate(() => {
@@ -27,7 +31,9 @@ test(
     const input = browser.locator(".thesubject-ghostty-input:not([data-workspace-focus-default])");
     await expect(input).toHaveAttribute("aria-label", "Terminal input");
     await browser.evaluate(() => {
-      document.querySelector(".thesubject-ghostty-input")!.setAttribute("data-original-terminal", "");
+      document
+        .querySelector(".thesubject-ghostty-input")!
+        .setAttribute("data-original-terminal", "");
       return null;
     });
 

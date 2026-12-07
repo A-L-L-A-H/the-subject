@@ -13,7 +13,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("logs", { "events.csv": csv, "events.log": log });
-    const thread = await thesubject.thread({ project, title: "Review events", messages: ["Start"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Review events",
+      messages: ["Start"],
+    });
     await thesubject.open(thread);
     await screen.getByRole("textbox", "Message Review events").waitFor();
 

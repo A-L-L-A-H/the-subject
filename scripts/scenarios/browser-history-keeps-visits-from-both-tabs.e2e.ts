@@ -22,9 +22,21 @@ test(
       const host = `127.0.0.1:${address.port}`;
       const origin = `http://${host}`;
       const project = await thesubject.project("demo");
-      const first = await thesubject.thread({ project, title: "First browser", messages: ["first"] });
-      const second = await thesubject.thread({ project, title: "Second browser", messages: ["second"] });
-      const history = await thesubject.thread({ project, title: "History check", messages: ["third"] });
+      const first = await thesubject.thread({
+        project,
+        title: "First browser",
+        messages: ["first"],
+      });
+      const second = await thesubject.thread({
+        project,
+        title: "Second browser",
+        messages: ["second"],
+      });
+      const history = await thesubject.thread({
+        project,
+        title: "History check",
+        messages: ["third"],
+      });
       await thesubject.open(first);
 
       // Load the second app before either visit, with an independent store and shared storage.

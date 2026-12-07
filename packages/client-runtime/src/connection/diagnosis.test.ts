@@ -86,7 +86,9 @@ describe("presentConnectionDiagnosis", () => {
         cause: new TypeError("Failed to fetch"),
       }),
     );
-    expect(diagnose(backoff(failure))?.headline).toBe("This device can't reach The Subject Connect");
+    expect(diagnose(backoff(failure))?.headline).toBe(
+      "This device can't reach The Subject Connect",
+    );
     expect(results(backoff(failure))).toEqual([
       "device:ok",
       "relay:failed",
@@ -161,7 +163,9 @@ describe("presentConnectionDiagnosis", () => {
       ),
     );
     expect(diagnosis?.headline).toBe("Mac mini is waiting for someone to approve this device");
-    expect(diagnosis?.steps.join(" ")).toContain("thesubject auth connect-device approve K7QM-2XFD");
+    expect(diagnosis?.steps.join(" ")).toContain(
+      "thesubject auth connect-device approve K7QM-2XFD",
+    );
   });
 
   it("tells a host that refused this device's login to sign in again, not to start The Subject", () => {

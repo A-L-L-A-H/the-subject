@@ -289,8 +289,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
           ),
         );
 
-      const original = yield* cookieName("/srv/thesubject-one", EnvironmentId.make("environment-one"));
-      const moved = yield* cookieName("/srv/thesubject-moved", EnvironmentId.make("environment-one"));
+      const original = yield* cookieName(
+        "/srv/thesubject-one",
+        EnvironmentId.make("environment-one"),
+      );
+      const moved = yield* cookieName(
+        "/srv/thesubject-moved",
+        EnvironmentId.make("environment-one"),
+      );
       const other = yield* cookieName("/srv/thesubject-one", EnvironmentId.make("environment-two"));
 
       expect(moved).toBe(original);

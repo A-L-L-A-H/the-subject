@@ -9,7 +9,11 @@ test(
   IOS,
   async ({ thesubject, app, screen, device }) => {
     const project = await thesubject.project("demo");
-    const { threadId } = await thesubject.thread({ project, title: "Latched keys", messages: ["hello"] });
+    const { threadId } = await thesubject.thread({
+      project,
+      title: "Latched keys",
+      messages: ["hello"],
+    });
     await thesubject.open();
     await screen.getByText("Latched keys", { exact: false }).first().waitFor({ timeout: 120_000 });
 

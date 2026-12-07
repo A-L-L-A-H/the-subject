@@ -12,7 +12,10 @@ test(
   "A large log opened at a cited line keeps its reading position when switching file tabs",
   WEB,
   async ({ thesubject, app, browser, screen }) => {
-    const project = await thesubject.project("demo", { "app.log": log, "notes.txt": "Review notes" });
+    const project = await thesubject.project("demo", {
+      "app.log": log,
+      "notes.txt": "Review notes",
+    });
     const thread = await thesubject.thread({
       project,
       title: "Review the log",

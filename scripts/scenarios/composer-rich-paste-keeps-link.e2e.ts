@@ -12,7 +12,11 @@ test(
   WEB,
   async ({ thesubject, app, browser, screen }) => {
     const project = await thesubject.project("demo");
-    const thread = await thesubject.thread({ project, title: "Rich text paste", messages: ["first"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Rich text paste",
+      messages: ["first"],
+    });
     await thesubject.open(thread);
     await screen.getByRole("textbox").tap();
 

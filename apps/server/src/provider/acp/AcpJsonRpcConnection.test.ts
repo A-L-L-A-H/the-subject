@@ -629,7 +629,9 @@ describe("AcpSessionRuntime", () => {
           cwd: process.cwd(),
           clientInfo: { name: "thesubject-test", version: "0.0.0" },
           authMethodId: "test",
-          mcpServers: [{ type: "stdio", name: "thesubject-code", command: "/usr/bin/node", args: [] }],
+          mcpServers: [
+            { type: "stdio", name: "thesubject-code", command: "/usr/bin/node", args: [] },
+          ],
           acpMcpServers: [{ type: "acp", name: "thesubject-code", serverId: "thesubject-code" }],
           extraRoots: ["/tmp/thesubject-tracked"],
           requestLogger: (event) =>

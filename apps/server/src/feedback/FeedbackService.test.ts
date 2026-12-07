@@ -117,7 +117,11 @@ const turnItems = [
     toolName: "mcp__thesubject-code__t3_feedback",
     status: "running",
   }),
-  item(6, { type: "dynamic_tool", toolName: "thesubject-code-thread_1_t3_feedback", status: "running" }),
+  item(6, {
+    type: "dynamic_tool",
+    toolName: "thesubject-code-thread_1_t3_feedback",
+    status: "running",
+  }),
 ];
 
 it("says so when the report asks for more turns than a trace can hold", () => {
@@ -464,7 +468,10 @@ it.effect("scrubs the caller's private values and sends only the event contract"
       expect(closed.conversationTrace).toBeUndefined();
 
       yield* Ref.set(telemetry, true);
-      const sent = yield* feedback.submit({ ...input, subject: "thesubject thread show" }, fromThread);
+      const sent = yield* feedback.submit(
+        { ...input, subject: "thesubject thread show" },
+        fromThread,
+      );
       expect("sent" in sent && sent.sent).toBe(true);
       expect(yield* Ref.get(events)).toEqual([
         [

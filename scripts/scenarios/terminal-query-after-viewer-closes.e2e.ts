@@ -39,7 +39,11 @@ test(
   async ({ thesubject, app, browser, screen }) => {
     await browser.emulateMedia({ colorScheme: "dark" });
     const project = await thesubject.project("demo", { "cursor-probe.mjs": PROBE });
-    const thread = await thesubject.thread({ project, title: "Shared terminal", messages: ["hello"] });
+    const thread = await thesubject.thread({
+      project,
+      title: "Shared terminal",
+      messages: ["hello"],
+    });
     const read = (name: string) =>
       runPromise(
         Effect.gen(function* () {

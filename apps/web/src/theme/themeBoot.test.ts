@@ -156,7 +156,10 @@ describe("index.html boot script", () => {
     { name: "no stored preference on a dark OS", storage: {}, prefersDark: true },
     {
       name: "T3 Chat follows a dark OS",
-      storage: { [THEME_STORAGE_KEY]: "thesubject-chat", [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true" },
+      storage: {
+        [THEME_STORAGE_KEY]: "thesubject-chat",
+        [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true",
+      },
       prefersDark: true,
     },
     {
@@ -190,7 +193,10 @@ describe("index.html boot script", () => {
     },
     {
       name: "a legacy thesubject-grove preference resolves through the alias",
-      storage: { [THEME_STORAGE_KEY]: "thesubject-grove", [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true" },
+      storage: {
+        [THEME_STORAGE_KEY]: "thesubject-grove",
+        [THEME_FOLLOW_SYSTEM_STORAGE_KEY]: "true",
+      },
       prefersDark: true,
     },
     {

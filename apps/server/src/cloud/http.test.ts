@@ -312,7 +312,10 @@ describe("link proof over a non-loopback transport", () => {
     Effect.gen(function* () {
       const { post } = yield* linkProofClient;
       const payload = { proof: "x".repeat(ServerHttp.API_MAX_BODY_BYTES) };
-      for (const path of ["/api/thesubject-connect/health", "/api/thesubject-connect/mint-credential"]) {
+      for (const path of [
+        "/api/thesubject-connect/health",
+        "/api/thesubject-connect/mint-credential",
+      ]) {
         expect((yield* post(path, payload)).status, path).toBe(413);
       }
     }),

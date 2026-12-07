@@ -30,7 +30,9 @@ const RELAY_REMOVAL_ACCOUNT_NOTE: Record<Discovery.RelayEnvironmentRegistration,
     "It stays on your {connect} account and keeps its host space. Deregister it under {account} → {connect} to free it.",
     { connect: "The Subject Connect", account: "T3 Account" },
   ),
-  unregistered: msg("It's no longer on your {connect} account.", { connect: "The Subject Connect" }),
+  unregistered: msg("It's no longer on your {connect} account.", {
+    connect: "The Subject Connect",
+  }),
   unknown: msg(
     "This doesn't change your {connect} account. To deregister it there, use {account} → {connect}.",
     { connect: "The Subject Connect", account: "T3 Account" },

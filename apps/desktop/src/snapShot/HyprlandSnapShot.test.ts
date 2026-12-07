@@ -119,7 +119,11 @@ it.each([true, false])("uses the active config syntax and user bindings (Lua: %s
     NodePath.join(config, lua ? "bindings.lua" : "bindings.conf"),
     "custom bindings",
   );
-  const result = await hyprlandCaptureShortcut("com.thesubject.TheSubject", "/home/test", directory);
+  const result = await hyprlandCaptureShortcut(
+    "com.thesubject.TheSubject",
+    "/home/test",
+    directory,
+  );
   expect(result.shortcutConfigPath).toBe(
     NodePath.join(config, lua ? "bindings.lua" : "bindings.conf"),
   );

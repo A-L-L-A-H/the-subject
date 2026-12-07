@@ -2129,10 +2129,13 @@ const FleetScene = memo(function FleetScene({
               {...focusProps(
                 target,
                 rect,
-                gt("{label}, on your The Subject Connect account, not added to this app. {status}", {
-                  label: node.label,
-                  status: connectAvailabilityText(node.availability, gt),
-                }),
+                gt(
+                  "{label}, on your The Subject Connect account, not added to this app. {status}",
+                  {
+                    label: node.label,
+                    status: connectAvailabilityText(node.availability, gt),
+                  },
+                ),
               )}
               className={cn(
                 nodeClass(node.id),

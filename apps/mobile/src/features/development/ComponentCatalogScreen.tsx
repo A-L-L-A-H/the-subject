@@ -214,7 +214,9 @@ export function ComponentCatalogScreen() {
         ) : null}
         {page === "feedback" ? (
           <View className="gap-3">
-            <AppText className="text-lg font-thesubject-semibold">Feedback and presentation</AppText>
+            <AppText className="text-lg font-thesubject-semibold">
+              Feedback and presentation
+            </AppText>
             <Notice message="This action could not finish. Try again." tone="danger" />
             <Button label="Show notice" onPress={announceAction} />
             <View className="flex-row flex-wrap gap-2">

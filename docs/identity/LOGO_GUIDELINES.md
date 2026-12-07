@@ -4,12 +4,12 @@
 
 ## 1. Logo System Architecture
 
-| Asset / Component                    | Purpose                                             | Variant Rules                                                                                                                  |
-| ------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `BrandMark` (`variant="framed"`)     | Primary square symbol (32x32 viewBox)               | `2.5px` crisp frame (`rx="1"`), `0.35` diagonal slash, bold `TS` monogram                                                      |
-| `BrandMark` (`variant="monochrome"`) | Single-ink print, CLI docs, dark/light mono headers | Removes frame lightness ambiguity; slash opacity `0.5`                                                                         |
-| `BrandMark` (`variant="compact"`)    | Dense toolbars & small UI slots (`16px–20px`)       | Drops outer border rect so `TS` letterforms remain crisp below 20px                                                            |
-| `BrandWordmark`                      | Navigation header & Welcome hero horizontal lockup  | `BrandMark` + `THE SUBJECT` display type (`--ts-font-display`) + optional stage `RiotBadge`                                    |
+| Asset / Component                    | Purpose                                             | Variant Rules                                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BrandMark` (`variant="framed"`)     | Primary square symbol (32x32 viewBox)               | `2.5px` crisp frame (`rx="1"`), `0.35` diagonal slash, bold `TS` monogram                                                                      |
+| `BrandMark` (`variant="monochrome"`) | Single-ink print, CLI docs, dark/light mono headers | Removes frame lightness ambiguity; slash opacity `0.5`                                                                                         |
+| `BrandMark` (`variant="compact"`)    | Dense toolbars & small UI slots (`16px–20px`)       | Drops outer border rect so `TS` letterforms remain crisp below 20px                                                                            |
+| `BrandWordmark`                      | Navigation header & Welcome hero horizontal lockup  | `BrandMark` + `THE SUBJECT` display type (`--ts-font-display`) + optional stage `RiotBadge`                                                    |
 | Windows / Web App Icon               | OS desktop installer, taskbar, browser favicon      | Zine Riot dark `#111111` ink monogram on cream `#F4EFE6` card ([thesubject-black-windows.ico](../../assets/prod/thesubject-black-windows.ico)) |
 
 ## 2. Clear Space, Sizing & Misuse
