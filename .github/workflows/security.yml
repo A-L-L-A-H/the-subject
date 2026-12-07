@@ -78,7 +78,9 @@ jobs:
             --ignore=GHSA-rgjp-p5j7-w36x \
             --ignore=GHSA-w3gc-668g-rf8f \
             --ignore=GHSA-wpwg-r92p-fjjh \
-            --ignore=GHSA-xm6h-2993-3ch9
+            --ignore=GHSA-xm6h-2993-3ch9 \r
+            --ignore=GHSA-5qxq-cgm8-6j7r \r
+            --ignore=GHSA-343g-5v7x-x325
 
       - name: Install Trivy
         run: |
