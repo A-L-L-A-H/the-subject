@@ -4,7 +4,12 @@
       "release-type": "node",
       "package-name": "@thesubject/monorepo",
       "changelog-path": "CHANGELOG.md",
-      "extra-files": [],
+      "extra-files": [
+        { "type": "json", "path": "apps/server/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/desktop/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "apps/web/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "packages/contracts/package.json", "jsonpath": "$.version" }
+      ],
       "bump-minor-pre-major": true,
       "draft": false,
       "prerelease": false,

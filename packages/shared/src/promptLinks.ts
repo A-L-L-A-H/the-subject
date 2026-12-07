@@ -209,6 +209,8 @@ export function buildNewThreadLink(input: {
 }
 
 const APP_SCHEME = /^(?:thesubject|subjectcode)(?:-[a-z]+)?:$/;
+// Links copied before the rebrand stay readable: both hosts name the same app.
+const LEGACY_HOSTED_APP_ORIGIN = "https://app.t3.codes";
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
 export function promptLinkAppPath(
@@ -224,7 +226,9 @@ export function promptLinkAppPath(
     const thread = url.host === "threads" ? THREAD_PATH.exec(url.pathname) : null;
     return thread ? `/${thread[1]}/${thread[2]}${url.search}` : null;
   }
-  if (url.origin !== parseUrl(hostedAppUrl)?.origin) return null;
+  if (url.origin !== parseUrl(hostedAppUrl)?.origin && url.origin !== LEGACY_HOSTED_APP_ORIGIN) {
+    return null;
+  }
   if (url.pathname === "/new") return `/new${url.search}`;
   // The web app's own thread route is a link only with a prompt, so reloading a tab never asks.
   const thread = url.pathname.startsWith("/threads/")

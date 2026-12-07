@@ -4,7 +4,7 @@ Unified release workflow: `.github/workflows/release.yml`. Beta is a product lab
 
 ## Container release invariants
 
-- **Stable Docker:** `.github/workflows/release.yml` publishes stable Linux/amd64 images to GHCR only for version `1.0.0`: `ghcr.io/a-l-l-a-h/the-subject:1.0.0` and `ghcr.io/a-l-l-a-h/the-subject:latest`. Preview releases publish no Docker image.
+- **Stable Docker:** `.github/workflows/release.yml` publishes stable Linux/amd64 images to GHCR for every stable release: `ghcr.io/a-l-l-a-h/the-subject:<version>` and `ghcr.io/a-l-l-a-h/the-subject:latest`. Preview releases publish no Docker image.
 - **Nightly Docker:** Nightly runs publish only the workflow-generated immutable tag `nightly-<YYYYMMDD>-<run>-<short-sha>`; they do not move `latest`.
 - **Source vs published:** `docker compose build thesubject` / `docker compose up --build thesubject` tests and runs this checkout. `docker compose pull` / `docker compose up --no-build thesubject` consumes GHCR. A workflow definition or Dockerfile is not evidence that GHCR is publicly accessible; verify with `docker pull` before announcing availability.
 - **Runtime contract:** The image listens on port `3773`, checks `http://127.0.0.1:3773/health`, stores state under `/data`, and defaults to the local `/data` host directory through `THESUBJECT_HOME`.

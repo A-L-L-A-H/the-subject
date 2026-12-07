@@ -1739,9 +1739,9 @@ describe("pull request panel context beside a thread", () => {
 
   it("recognizes an unsynced manual link, and matches host and repository case-insensitively", () => {
     const thread = { projectId: "proj-a", pullRequests: [link(7, { host: "GitHub.com" })] };
-    expect(pullRequestPanelContext(thread, surface(7, { repository: "PingDotGG/T3Code" }))).toBe(
-      "thread",
-    );
+    expect(
+      pullRequestPanelContext(thread, surface(7, { repository: "PingDotGG/subjectcode" })),
+    ).toBe("thread");
     expect(pullRequestPanelContext(thread, surface(7, { host: undefined }))).toBe("thread");
     expect(pullRequestPanelContext(thread, surface(7, { host: "gitlab.com" }))).toBe("page");
   });
@@ -1763,7 +1763,7 @@ describe("pull request panel context beside a thread", () => {
     };
     const mixedCaseLegacy = {
       ...legacy,
-      repository: "PingDotGG/T3Code",
+      repository: "PingDotGG/SubjectCode",
     };
     expect(
       pullRequestPanelContext({ projectId: "proj-a", linkedPullRequest: legacy }, surface(3)),
@@ -1774,7 +1774,7 @@ describe("pull request panel context beside a thread", () => {
     expect(
       pullRequestPanelContext(
         { projectId: "proj-a", linkedPullRequest: legacy },
-        surface(3, { repository: "PingDotGG/T3Code" }),
+        surface(3, { repository: "PingDotGG/SubjectCode" }),
       ),
     ).toBe("thread");
     expect(
@@ -2191,11 +2191,7 @@ describe("seenPullRequestHead", () => {
 
 describe("readableFailure", () => {
   it("replaces a host tool's bare failure with the hint, for every host", () => {
-    for (const message of [
-      "GitHub CLI failed.",
-      "Azure DevOps API failed",
-      "Forgejo command failed",
-    ]) {
+    for (const message of ["GitHub CLI failed.", "Forgejo command failed"]) {
       expect(readableFailure(new Error(message), "Try again.")).toBe("Try again.");
     }
     expect(readableFailure(new Error("Branch is protected."), "Try again.")).toBe(

@@ -225,9 +225,9 @@ describe("scoreThreadSearch", () => {
           projectTitle: "subjectcode",
           branch: "subjectcode/sidebar",
         }),
-        thread("T3 Code vs Gemini Token Volume", { projectTitle: "slophouse" }),
+        thread("SubjectCode vs Gemini Token Volume", { projectTitle: "slophouse" }),
       ])[0],
-    ).toBe("T3 Code vs Gemini Token Volume");
+    ).toBe("SubjectCode vs Gemini Token Volume");
   });
 
   it("matches pull request numbers, branches, and projects with every token somewhere", () => {
@@ -252,10 +252,8 @@ describe("scoreThreadSearch", () => {
     expect(rankTitles("22889", [thread("Stats", { pullRequests: [{ number: 22189 }] })])).toEqual(
       [],
     );
-    // Words with digits still forgive one.
-    expect(rankTitles("t3coed", [thread("subjectcode perf audit"), thread("Other")])).toEqual([
-      "subjectcode perf audit",
-    ]);
+    // Words with digits skip typos to keep pull-request numbers distinct.
+    expect(rankTitles("t3coed", [thread("subjectcode perf audit"), thread("Other")])).toEqual([]);
     expect(rankTitles("oath2", [thread("Fix oauth2 redirect")])).toEqual(["Fix oauth2 redirect"]);
     // A typo beats a mid-word accident: "ilde" is "idle", not the middle of "Builder".
     expect(

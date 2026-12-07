@@ -1,7 +1,9 @@
+// @effect-diagnostics nodeBuiltinImport:off -- Reads and rewrites the ELF bytes synchronously around a spawned postject run.
 // TEMPORARY one-time workaround for a Node --build-sea bug on Linux arm64.
 // It breaks kernels with 16 KiB or 64 KiB pages. Revert when Node ships a fix.
 // Node issue: https://github.com/nodejs/node/issues/67048
 // Workaround PR: https://github.com/pingdotgg/subjectcode/pull/25825
+import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -87,6 +89,10 @@ export const injectLinuxArm64Sea = Effect.fn("LinuxArm64Sea.inject")(function* (
     }),
   );
   yield* run(["--experimental-sea-config", configPath], input.verbose);
+  // LIEF zeroes the GNU hash table when postject rewrites the ELF, so native
+  // addons can no longer resolve napi_* symbols from the executable. Save the
+  // original table to restore it after injection.
+  const hashTable = yield* readGnuHashTable(process.execPath);
   yield* fs.copyFile(process.execPath, input.outputPath);
   yield* fs.chmod(input.outputPath, 0o755);
   const require = NodeModule.createRequire(import.meta.url);
@@ -101,7 +107,72 @@ export const injectLinuxArm64Sea = Effect.fn("LinuxArm64Sea.inject")(function* (
     ],
     input.verbose,
   );
+  yield* restoreGnuHashTable(input.outputPath, hashTable);
 }, Effect.scoped);
+
+// Copies the untouched source hash table over LIEF's zeroed one. The section
+// size is unchanged by postject, so a byte-for-byte copy is safe.
+function readGnuHashTableSync(executablePath: string): { offset: number; bytes: Uint8Array } {
+  const bytes = NodeFS.readFileSync(executablePath);
+  const section = findSection(bytes, ".gnu.hash");
+  return {
+    offset: section.offset,
+    bytes: bytes.subarray(section.offset, section.offset + section.size),
+  };
+}
+
+function restoreGnuHashTableSync(
+  executablePath: string,
+  table: { offset: number; bytes: Uint8Array },
+): void {
+  const bytes = NodeFS.readFileSync(executablePath);
+  const section = findSection(bytes, ".gnu.hash");
+  if (section.offset !== table.offset || section.size !== table.bytes.length) {
+    throw new Error("postject changed the .gnu.hash section; cannot restore symbol lookups.");
+  }
+  bytes.set(table.bytes, section.offset);
+  NodeFS.writeFileSync(executablePath, bytes);
+}
+
+export const readGnuHashTable = (
+  executablePath: string,
+): Effect.Effect<{ offset: number; bytes: Uint8Array }> =>
+  Effect.sync(() => readGnuHashTableSync(executablePath));
+
+export const restoreGnuHashTable = (
+  executablePath: string,
+  table: { offset: number; bytes: Uint8Array },
+): Effect.Effect<void> => Effect.sync(() => restoreGnuHashTableSync(executablePath, table));
+
+export { readGnuHashTableSync, restoreGnuHashTableSync };
+
+export function findSection(bytes: Uint8Array, name: string): { offset: number; size: number } {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(0, true) !== 0x464c457f || bytes[4] !== 2 || bytes[5] !== 1) {
+    throw new Error("Expected a little-endian ELF64 executable.");
+  }
+  const sectionHeaderOffset = Number(view.getBigUint64(40, true));
+  const sectionHeaderSize = view.getUint16(58, true);
+  const sectionCount = view.getUint16(60, true);
+  const namesSection = sectionHeaderOffset + view.getUint16(62, true) * sectionHeaderSize;
+  if (!Number.isSafeInteger(sectionHeaderOffset) || sectionHeaderSize < 64 || sectionCount === 0) {
+    throw new Error("Invalid ELF section header table.");
+  }
+  const namesOffset = Number(view.getBigUint64(namesSection + 24, true));
+  for (let index = 0; index < sectionCount; index++) {
+    const header = sectionHeaderOffset + index * sectionHeaderSize;
+    const nameOffset = Number(view.getUint32(header, true));
+    const start = namesOffset + nameOffset;
+    let end = start;
+    while (end < bytes.length && bytes[end] !== 0) end++;
+    if (Buffer.compare(bytes.subarray(start, end), Buffer.from(name)) !== 0) continue;
+    return {
+      offset: Number(view.getBigUint64(header + 24, true)),
+      size: Number(view.getBigUint64(header + 32, true)),
+    };
+  }
+  throw new Error(`${name} section not found in ELF executable.`);
+}
 
 // Kernels map LOAD segments in whole pages. Checking at 64 KiB covers 4, 16, and 64 KiB kernels.
 export function assertLinuxArm64PageCompatibility(bytes: Uint8Array) {
