@@ -1472,6 +1472,11 @@ export function resolveMergedStageDependencies(input: {
     ...selectCliRuntimeExternalDependencies(input.serverDependencies),
     ...input.desktopDependencies,
     ...resolveFffNativeDependencies(input.platform, input.arch, input.fffNodeVersion),
+    ...resolveKeyringNativeDependencies(
+      input.platform,
+      input.arch,
+      input.desktopDependencies["@napi-rs/keyring"],
+    ),
   };
 }
 
@@ -1521,6 +1526,19 @@ export function resolveKeyringNativeArtifacts(
     packageName: `@napi-rs/keyring-linux-${architecture}-gnu`,
     binaryFileName: `keyring.linux-${architecture}-gnu.node`,
   }));
+}
+
+/** Bun ignores pnpm supportedArchitectures, so a cross build needs the target's keyring binaries as direct stage dependencies. */
+export function resolveKeyringNativeDependencies(
+  platform: typeof BuildPlatform.Type,
+  arch: typeof BuildArch.Type,
+  version: string | undefined,
+): Record<string, string> {
+  if (!version) return {};
+
+  return Object.fromEntries(
+    resolveKeyringNativeArtifacts(platform, arch).map(({ packageName }) => [packageName, version]),
+  );
 }
 
 /** electron-builder omits pnpm-nested platform packages; stage keyring's binary beside its loader, which checks there first. */
@@ -3930,7 +3948,19 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
 
   const stageDependencies =
     options.platform === "win"
-      ? { ...resolvedDesktopRuntimeDependencies }
+      ? {
+          ...resolvedDesktopRuntimeDependencies,
+          ...resolveFffNativeDependencies(
+            "win",
+            options.arch,
+            serverPackageJson.dependencies["@ff-labs/fff-node"],
+          ),
+          ...resolveKeyringNativeDependencies(
+            "win",
+            options.arch,
+            resolvedDesktopRuntimeDependencies["@napi-rs/keyring"],
+          ),
+        }
       : resolveMergedStageDependencies({
           platform: options.platform,
           serverDependencies: resolvedServerDependencies,

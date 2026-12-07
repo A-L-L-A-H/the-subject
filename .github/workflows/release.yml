@@ -214,10 +214,6 @@ jobs:
               echo "Invalid stable release version: $raw (expected MAJOR.MINOR.PATCH with no leading zeroes)" >&2
               exit 1
             fi
-            if [[ "$version" != "1.0.0" && "$version" != "1.1.0" ]]; then
-              echo "Stable releases for this production path publish only versions 1.0.0 and 1.1.0; received $version" >&2
-              exit 1
-            fi
 
             echo "release_channel=stable" >> "$GITHUB_OUTPUT"
             echo "version=$version" >> "$GITHUB_OUTPUT"

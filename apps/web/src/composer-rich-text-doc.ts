@@ -781,7 +781,14 @@ function listNormalizationPlugin(isComposing: () => boolean) {
         joinCompatibleLists(tr, pos);
       }
       pending = new Set([...pending].map((pos) => tr.mapping.map(pos, 1)));
-      return tr.docChanged ? tr : null;
+      if (!tr.docChanged) return null;
+      // Converting here runs before the input rule's own transaction lands, so the rule never
+      // stores its undoable state. Register it so Backspace still restores the literal marker.
+      for (const plugin of state.plugins) {
+        if (plugin.spec.isInputRules)
+          tr.setMeta(plugin, { transform: tr, from: 0, to: 0, text: "" });
+      }
+      return tr;
     },
   });
 }

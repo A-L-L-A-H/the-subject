@@ -500,7 +500,7 @@ it.effect("honors exact aliases and phrase boundaries in batch and streamed text
         { term: "C#", aliases: [] },
         { term: "React", aliases: ["瑞安特"] },
         { term: "Kubernetes", aliases: [] },
-        { term: "The Subject", aliases: [] },
+        { term: "The Subject", aliases: ["T 3 code"] },
         { term: "VSCode", aliases: [] },
         { term: "iOS", aliases: [] },
       ],

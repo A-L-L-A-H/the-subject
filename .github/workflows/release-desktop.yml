@@ -692,7 +692,12 @@ jobs:
           elif [[ "${{ inputs.platform }}" == "win" ]]; then
             # Embed the Linux CLI archive built by the same-arch Linux job as
             # the WSL runtime. Required for a working WSL backend on Windows.
-            args+=(--wsl-runtime "$GITHUB_WORKSPACE"/wsl-runtime/thesubject-$1-linux-${{ inputs.arch }}.tar.gz)
+            wsl_archive="$(compgen -G "$GITHUB_WORKSPACE/wsl-runtime"/*.tar.gz | head -n 1)"
+            if [[ -z "$wsl_archive" ]]; then
+              echo "::error::Missing Linux CLI archive for the WSL runtime." >&2
+              exit 1
+            fi
+            args+=(--wsl-runtime "$wsl_archive")
             if has_all \
               "$AZURE_TENANT_ID" \
               "$AZURE_CLIENT_ID" \
@@ -751,7 +756,9 @@ jobs:
         shell: bash
         run: |
           dir="${{ steps.stage_pnpm.outputs.dir }}"
-          new=$(find "$dir/cache/v12" "$dir/store/v11/files" -type f -newer "$RUNNER_TEMP/desktop-stage-pnpm.marker" 2>/dev/null | wc -l | tr -d ' ')
+          # Bun stages under cache/v12 and store/v11, but a cold cache never
+          # creates them; count from the root so a missing store doesn't abort.
+          new=$( (find "$dir" -type f -newer "$RUNNER_TEMP/desktop-stage-pnpm.marker" 2>/dev/null || true) | wc -l | tr -d ' ')
           echo "Staged installs added $new cached files."
           echo "changed=$([[ "$new" -gt 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
