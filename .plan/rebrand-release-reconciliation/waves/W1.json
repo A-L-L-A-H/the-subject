@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "rebrand-release-reconciliation",
+  "wave_id": "W1",
+  "title": "Unblock CI and reconcile rebrand compatibility",
+  "tasks": [
+    {
+      "urn": "urn:mw:work:local/repo:rebrand-release-reconciliation:W1/T01",
+      "code": "T01",
+      "kind": "task",
+      "title": "Rename production web brand assets to thesubject-* so web build resolves",
+      "lifecycle": {
+        "status": "done",
+        "delivery_stage": "verified_dev",
+        "model_tier": "fast",
+        "risk_tier": "R1",
+        "attempts": 0
+      },
+      "governance": {
+        "owner_files": [],
+        "owner_globs": [
+          "assets/prod/*"
+        ],
+        "invariants": [],
+        "do_not": [
+          "Never modify files outside owner_files/owner_globs"
+        ]
+      },
+      "graph": {
+        "depends_on": []
+      },
+      "knowledge": {
+        "spec_files": [
+          ".plan/rebrand-release-reconciliation/specs/W1.md"
+        ],
+        "adr_files": [
+          ".plan/rebrand-release-reconciliation/ADR-001-rebrand-release-reconciliation.md"
+        ],
+        "invariant_urns": [],
+        "doc_urns": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "cmd": "bun x vp run --filter thesubject build",
+            "expected_exit_code": 0
+          }
+        ],
+        "acceptance_criteria": [
+          "T01 verification command exits 0"
+        ]
+      },
+      "projections": {
+        "taskos_code": "T01",
+        "evidence_ref": ".plan/rebrand-release-reconciliation/evidence/T01.proof.json"
+      }
+    }
+  ]
+}

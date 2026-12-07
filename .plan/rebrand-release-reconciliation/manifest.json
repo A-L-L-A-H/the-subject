@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "rebrand-release-reconciliation",
+  "title": "Reconcile rebrand: unblock PR22, wire compat, release assets",
+  "repo": {
+    "org": "local",
+    "name": "repo",
+    "target_branch": "main"
+  },
+  "adr_file": ".plan/rebrand-release-reconciliation/ADR-001-rebrand-release-reconciliation.md",
+  "execution_policy": {
+    "max_attempts_per_task": 3,
+    "default_model_tier": "fast",
+    "escalation_chain": [
+      "fast",
+      "standard",
+      "deep",
+      "human"
+    ],
+    "require_clean_scope": true,
+    "auto_commit": false
+  },
+  "projections": {
+    "github_fold_mode": "wave",
+    "taskos_project": "rebrand-release-reconciliation",
+    "orm_project_code": "rebrand-release-reconciliation"
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "Wave 0",
+      "wave_file": ".plan/rebrand-release-reconciliation/waves/W0.json",
+      "depends_on": []
+    },
+    {
+      "id": "W1",
+      "title": "Unblock CI and reconcile rebrand compatibility",
+      "wave_file": ".plan/rebrand-release-reconciliation/waves/W1.json",
+      "spec_file": ".plan/rebrand-release-reconciliation/specs/W1.md",
+      "depends_on": []
+    }
+  ],
+  "documents": []
+}
