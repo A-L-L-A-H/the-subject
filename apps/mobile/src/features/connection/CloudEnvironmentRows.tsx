@@ -101,7 +101,9 @@ function CloudEnvironmentRowsContent(
     <View collapsable={false} className={cn("gap-3", showHeader && "mt-5")}>
       {showHeader ? (
         <View className="px-1">
-          <Text className="text-sm font-t3-bold uppercase text-foreground-muted">T3 Connect</Text>
+          <Text className="text-sm font-thesubject-bold uppercase text-foreground-muted">
+            The Subject Connect
+          </Text>
         </View>
       ) : null}
 
@@ -155,8 +157,8 @@ function CloudEnvironmentRowsContent(
       controller.relayDiscovery.error &&
       !controller.relayDiscovery.isRefreshing ? (
         <View collapsable={false} className="gap-3 rounded-[24px] bg-grouped-card p-5">
-          <Text className="text-base font-t3-bold text-foreground">
-            {gt("Could not load {product} environments", { product: "T3 Connect" })}
+          <Text className="text-base font-thesubject-bold text-foreground">
+            {gt("Could not load {product} environments", { product: "The Subject Connect" })}
           </Text>
           <Text className="text-sm text-foreground-muted">{controller.relayDiscovery.error}</Text>
           {controller.relayDiscovery.errorTraceId ? (
@@ -366,7 +368,7 @@ function CloudEnvironmentRowShell(props: {
             tintColorClassName="accent-foreground-muted"
           />
           <Text
-            className="min-w-0 flex-shrink text-base font-t3-bold leading-snug text-foreground"
+            className="min-w-0 flex-shrink text-base font-thesubject-bold leading-snug text-foreground"
             numberOfLines={1}
           >
             {props.label}

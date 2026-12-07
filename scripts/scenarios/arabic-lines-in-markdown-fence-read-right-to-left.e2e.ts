@@ -12,10 +12,10 @@ const MESSAGE = ["Draft:", "", "```md", ARABIC, "**ملاحظة**: هذا سطر
 test(
   "Arabic lines in a markdown fence read right to left beside English ones",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Arabic fence", messages: [MESSAGE] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Arabic fence", messages: [MESSAGE] });
+    await thesubject.open(thread);
     // A message sent through the CLI shows collapsed under its sender.
     await screen.getByRole("button", /^Agent Draft/).tap();
     await screen.getByText(ENGLISH, { exact: false }).waitFor({ timeout: 120_000 });

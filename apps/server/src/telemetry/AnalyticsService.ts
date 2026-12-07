@@ -72,7 +72,7 @@ const TelemetryEnvConfig = Config.all({
     Config.withDefault("phc_XOWci4oZP4VvLiEyrFqkFjP4CZn55mjYYBMREK5Wd6m"),
   ),
   ingestHost: Config.String("THESUBJECT_TELEMETRY_HOST").pipe(
-    Config.withDefault("https://ingest.t3.codes"),
+    Config.withDefault("https://ingest.thesubject.codes"),
   ),
   enabled: Config.Boolean("THESUBJECT_TELEMETRY_ENABLED").pipe(Config.option),
   flushBatchSize: Config.Number("THESUBJECT_TELEMETRY_FLUSH_BATCH_SIZE").pipe(

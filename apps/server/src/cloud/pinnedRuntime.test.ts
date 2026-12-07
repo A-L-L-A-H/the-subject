@@ -33,7 +33,7 @@ import {
 import { SERVICE_LAUNCHER_PROTOCOL } from "./serviceProtocol.ts";
 
 const version = "1.2.3";
-const archiveName = `t3-${version}-linux-x64.tar.gz`;
+const archiveName = `thesubject-${version}-linux-x64.tar.gz`;
 const archiveBytes = new TextEncoder().encode("not really a tarball");
 const archiveHex = (bytes: Uint8Array) =>
   Effect.promise(() => crypto.subtle.digest("SHA-256", bytes)).pipe(
@@ -106,7 +106,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       ]);
       assert.deepEqual(commands, ["tar"]);
       assert.equal(yield* fs.readFileString(paths.sentinelPath), `${version}\n`);
-      assert.isFalse(yield* fs.exists(path.join(paths.versionDir, "t3-runtime-archive")));
+      assert.isFalse(yield* fs.exists(path.join(paths.versionDir, "thesubject-runtime-archive")));
     }),
   );
 
@@ -442,7 +442,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
         validate: () => Effect.die("must not validate an unverified archive"),
       }).pipe(Effect.flip);
       assert.instanceOf(error, PinnedRuntimeInstallError);
-      assert.equal(error.step, "verifying the t3 release archive checksum");
+      assert.equal(error.step, "verifying the thesubject release archive checksum");
       assert.deepEqual(commands, []);
       assert.deepEqual(yield* fs.readDirectory(path.join(baseDir, "runtime", "versions")), []);
     }),
@@ -570,7 +570,10 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
         });
 
       const withdrawn = yield* install("", []).pipe(Effect.flip);
-      assert.include(withdrawn.message, `finding ${archiveName} in the t3 release checksums`);
+      assert.include(
+        withdrawn.message,
+        `finding ${archiveName} in the thesubject release checksums`,
+      );
       const requests: string[] = [];
       assert.equal((yield* install(yield* validChecksums, requests)).entryPath, cached.entryPath);
       // Listed, so the cached runtime is used without downloading it again.
@@ -625,7 +628,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       const path = yield* Path.Path;
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-pinned-preview-" });
       const previewVersion = "1.2.4-preview.20261112.4603";
-      const previewArchive = `t3-${previewVersion}-linux-x64.tar.gz`;
+      const previewArchive = `thesubject-${previewVersion}-linux-x64.tar.gz`;
       const checksums = `${yield* archiveHex(archiveBytes)}  ${previewArchive}\n`;
       const requests: Array<{
         readonly url: string;
@@ -640,7 +643,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
         });
         if (
           request.url ===
-          "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=100&page=1"
+          "https://api.github.com/repos/A-L-L-A-H/the-subject/releases?per_page=100&page=1"
         ) {
           return Effect.succeed(
             HttpClientResponse.fromWeb(
@@ -652,11 +655,11 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
                   assets: [
                     {
                       name: "SHA256SUMS",
-                      url: "https://api.github.com/repos/pingdotgg/t3code/releases/assets/101",
+                      url: "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/101",
                     },
                     {
                       name: previewArchive,
-                      url: "https://api.github.com/repos/pingdotgg/t3code/releases/assets/102",
+                      url: "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/102",
                     },
                   ],
                 },
@@ -664,10 +667,14 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
             ),
           );
         }
-        if (request.url === "https://api.github.com/repos/pingdotgg/t3code/releases/assets/101") {
+        if (
+          request.url === "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/101"
+        ) {
           return Effect.succeed(HttpClientResponse.fromWeb(request, new Response(checksums)));
         }
-        if (request.url === "https://api.github.com/repos/pingdotgg/t3code/releases/assets/102") {
+        if (
+          request.url === "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/102"
+        ) {
           return Effect.succeed(HttpClientResponse.fromWeb(request, new Response(archiveBytes)));
         }
         return Effect.die(`unexpected url ${request.url}`);
@@ -689,17 +696,17 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       assert.equal(paths.entryPath, path.join(paths.versionDir, "t3"));
       assert.deepEqual(requests, [
         {
-          url: "https://api.github.com/repos/pingdotgg/t3code/releases?per_page=100&page=1",
+          url: "https://api.github.com/repos/A-L-L-A-H/the-subject/releases?per_page=100&page=1",
           accept: "application/vnd.github+json",
           authorization: "Bearer gh-secret",
         },
         {
-          url: "https://api.github.com/repos/pingdotgg/t3code/releases/assets/101",
+          url: "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/101",
           accept: "application/octet-stream",
           authorization: "Bearer gh-secret",
         },
         {
-          url: "https://api.github.com/repos/pingdotgg/t3code/releases/assets/102",
+          url: "https://api.github.com/repos/A-L-L-A-H/the-subject/releases/assets/102",
           accept: "application/octet-stream",
           authorization: "Bearer gh-secret",
         },
@@ -1113,7 +1120,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
         yield* fs.chmod(entry, 0o755);
         const link = path.join(baseDir, "t3");
         yield* fs.symlink(entry, link);
-        // Its argv names only the link, as with `t3 serve` run from PATH. Removing the link after
+        // Its argv names only the link, as with `thesubject serve` run from PATH. Removing the link after
         // spawning leaves the process's executable as the only reference.
         const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
         yield* spawner.spawn(ChildProcess.make(link, ["-e", "setTimeout(() => {}, 30_000)"]));

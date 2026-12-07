@@ -8,9 +8,13 @@ import { runPromise, test, WEB } from "./t3.ts";
 test(
   "A failed partial commit on a new branch keeps excluded files out of the retry",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Partial commit", messages: ["Start"] });
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({
+      project,
+      title: "Partial commit",
+      messages: ["Start"],
+    });
 
     await runPromise(
       Effect.gen(function* () {
@@ -26,7 +30,7 @@ test(
       }),
     );
 
-    await t3.open(thread);
+    await thesubject.open(thread);
     const openCommit = async () => {
       await screen.getByRole("button", "Git action options").tap();
       await screen.getByRole("menuitem", "Commit", { exact: true }).tap();

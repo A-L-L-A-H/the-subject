@@ -8,8 +8,8 @@ import { runPromise, test, WEB } from "./t3.ts";
 test(
   "Appearance follows edits after restoring a symlinked theme tree",
   WEB,
-  async ({ t3, app, screen }) => {
-    await t3.project("symlinked-theme-tree");
+  async ({ thesubject, app, screen }) => {
+    await thesubject.project("symlinked-theme-tree");
     const fixture = `${T3_HOME}/symlinked-theme-tree`;
     const themes = `${T3_HOME}/userdata/themes`;
     const file = "restore-theme-tree.json";
@@ -41,7 +41,7 @@ test(
     );
 
     try {
-      await t3.open("/settings/appearance");
+      await thesubject.open("/settings/appearance");
       await theme("Original Tree Palette").waitFor();
       await runPromise(
         Effect.gen(function* () {

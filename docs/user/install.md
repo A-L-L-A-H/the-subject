@@ -8,7 +8,7 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Command line
 
-Install the `t3` command to `~/.local/bin`:
+Install the `thesubject` command to `~/.local/bin`:
 
 ```bash
 # macOS / Linux
@@ -24,7 +24,7 @@ Set `THESUBJECT_CHANNEL=nightly` for nightly builds or `THESUBJECT_VERSION=<ver>
 
 | Task                          | Command                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `t3` (or `t3 ./my-project`)                                             |
+| Start server and open web app | `thesubject` (or `t3 ./my-project`)                                     |
 | Start server without browser  | `t3 serve`                                                              |
 | Set up remote access          | `t3 up` ([Remote access](./remote-access.md))                           |
 | Run in the background         | `t3 service install` ([Background service](./background-service.md))    |
@@ -32,11 +32,11 @@ Set `THESUBJECT_CHANNEL=nightly` for nightly builds or `THESUBJECT_VERSION=<ver>
 | Reclaim database space        | `t3 doctor` ([Details](./background-service.md#reclaim-database-space)) |
 | Uninstall                     | `t3 uninstall`                                                          |
 
-If `t3` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+If `thesubject` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
 
 ### Intel Macs
 
-There is no standalone `t3` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](../operations/00_development.md#first-checkout)):
+There is no standalone `thesubject` binary for Intel Macs—use the desktop app, or build a server from source with `vp` ([development runbook](../operations/00_development.md#first-checkout)):
 
 ```bash
 git clone https://github.com/A-L-L-A-H/the-subject
@@ -57,11 +57,11 @@ Download from [GitHub Releases](https://github.com/A-L-L-A-H/the-subject/release
 | Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#thesubject`     |
 
 - **Linux AppImage**: `chmod +x ./T3-Code-*.AppImage && ./T3-Code-*.AppImage` (x86_64 and ARM64). `.deb` self-updates with a password prompt; update AUR packages via your AUR helper (`yay -Syu`).
-- **NixOS / Home Manager**: Add `pkgs.thesubject` to `environment.systemPackages` or `home.packages` (`thesubject-desktop` launches the app; `t3` is included). Update via Nix rather than the in-app updater.
+- **NixOS / Home Manager**: Add `pkgs.thesubject` to `environment.systemPackages` or `home.packages` (`thesubject-desktop` launches the app; `thesubject` is included). Update via Nix rather than the in-app updater.
 
-### The `t3` command
+### The `thesubject` command
 
-The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+The desktop app bundles `thesubject` and sets it up on first launch (manage anytime under **Settings → About → thesubject command**). Use **Add to PATH** if needed, then open a new terminal.
 
 - **Open a folder in the running desktop app**: Run `t3 app` (or `t3 app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 
@@ -103,7 +103,7 @@ Open **Settings → Providers** (web or desktop), select the environment, and en
 If a working CLI times out during The Subject's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
 
 ```bash
-THESUBJECT_CODEX_PROBE_TIMEOUT_MS=60000 THESUBJECT_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
+THESUBJECT_CODEX_PROBE_TIMEOUT_MS=60000 THESUBJECT_CLAUDE_PROBE_TIMEOUT_MS=60000 thesubject serve
 ```
 
 | Provider     | Environment variable                       |

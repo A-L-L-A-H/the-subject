@@ -254,7 +254,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
 
   var terminalKey: String = "" {
     didSet {
-      accessibilityIdentifier = "t3-terminal-\(terminalKey)"
+      accessibilityIdentifier = "thesubject-terminal-\(terminalKey)"
       if oldValue != terminalKey {
         resetSurface()
       }
@@ -979,7 +979,7 @@ public final class T3TerminalView: ExpoView, UITextFieldDelegate, UIEditMenuInte
     let configContents =
       "\(themeConfig)\nfont-family = \"\(family)\"\nfont-size = \(String(format: "%g", Double(fontSize)))\n"
     let url = URL(fileURLWithPath: NSTemporaryDirectory())
-      .appendingPathComponent("t3-terminal-theme-\(appearance.rawValue).ghostty")
+      .appendingPathComponent("thesubject-terminal-theme-\(appearance.rawValue).ghostty")
 
     do {
       if let existing = try? String(contentsOf: url, encoding: .utf8), existing == configContents {

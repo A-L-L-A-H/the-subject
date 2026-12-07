@@ -65,7 +65,7 @@ const settingsFile = Effect.gen(function* () {
 test(
   "Two custom model edits saved before the first one's settings echo both persist",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     // Holds the server config stream while active, so a save's reply arrives before its settings
     // echo, and records settings save replies by request id.
     await browser.addInitScript(() => {
@@ -138,7 +138,7 @@ test(
     const settings = await runPromise(settingsFile);
     try {
       await runPromise(settings.seed);
-      await t3.open("/settings/providers?instanceId=codex");
+      await thesubject.open("/settings/providers?instanceId=codex");
       await expect(screen.getByRole("button", "Edit model-a", { exact: true })).toBeVisible();
 
       const before = await saveReplies();

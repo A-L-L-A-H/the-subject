@@ -243,7 +243,7 @@ function PairingForm({
           />
 
           <View collapsable={false} className="gap-2">
-            <Text className="px-4 text-sm font-t3-medium text-foreground-muted">
+            <Text className="px-4 text-sm font-thesubject-medium text-foreground-muted">
               <T>Or enter it</T>
             </Text>
             <View
@@ -282,7 +282,7 @@ function PairingForm({
               {pairingConnectionError ??
                 (linked
                   ? gt(
-                      "Create a pairing code on {environment}, in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here.",
+                      "Create a pairing code on {environment}, in its Settings → Sharing & access or with `thesubject auth pairing create`, and enter it here.",
                       { environment: linked.label },
                     )
                   : gt(
@@ -376,7 +376,10 @@ function PairingScanCard(props: {
                 weight="light"
               />
               <Text
-                className={cn("font-t3-medium text-sm", light ? "text-black/70" : "text-white/80")}
+                className={cn(
+                  "font-thesubject-medium text-sm",
+                  light ? "text-black/70" : "text-white/80",
+                )}
               >
                 <T>Tap to scan</T>
               </Text>
@@ -385,7 +388,7 @@ function PairingScanCard(props: {
         </View>
         <Text className={cn("text-center text-sm", light ? "text-black/70" : "text-white/80")}>
           {gt("Scan the code from {command} or desktop Connections settings", {
-            command: "t3 pair",
+            command: "thesubject pair",
           })}
         </Text>
       </View>
@@ -406,7 +409,7 @@ function T3ConnectSection() {
 
   return (
     <View collapsable={false} className="gap-2">
-      <Text className="px-4 text-sm font-t3-medium text-foreground-muted">
+      <Text className="px-4 text-sm font-thesubject-medium text-foreground-muted">
         <T>Or use the managed relay</T>
       </Text>
       {isSignedIn ? (
@@ -418,7 +421,7 @@ function T3ConnectSection() {
         />
       ) : (
         <ListRow
-          label={gt("Sign in to {product}", { product: "T3 Connect" })}
+          label={gt("Sign in to {product}", { product: "The Subject Connect" })}
           description={gt("Reach your machines from anywhere, no network setup.")}
           disabled={!isLoaded}
           onPress={() => navigation.navigate("SettingsAuth")}

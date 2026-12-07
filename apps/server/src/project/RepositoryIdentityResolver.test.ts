@@ -42,7 +42,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       });
 
       yield* git(cwd, ["init"]);
-      yield* git(cwd, ["remote", "add", "origin", "git@github.com:T3Tools/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "origin", "git@github.com:T3Tools/subjectcode.git"]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
@@ -70,7 +70,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       });
 
       yield* git(cwd, ["init"]);
-      yield* git(cwd, ["remote", "add", "origin", "github.com:T3Tools/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "origin", "github.com:T3Tools/subjectcode.git"]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
@@ -135,11 +135,11 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       });
 
       yield* git(cwd, ["init"]);
-      yield* git(cwd, ["remote", "add", "origin", "https://github.com/T3Tools/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "origin", "https://github.com/T3Tools/subjectcode.git"]);
       yield* git(cwd, ["config", "url.https://proxy.example/.insteadOf", "https://github.com/"]);
       yield* git(cwd, ["config", "remote.origin.gh-resolved", "base"]);
       const remotes = yield* git(cwd, ["remote", "-v"]);
-      expect(remotes.stdout).toContain("https://proxy.example/T3Tools/t3code.git (fetch)");
+      expect(remotes.stdout).toContain("https://proxy.example/T3Tools/subjectcode.git (fetch)");
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
@@ -150,21 +150,23 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       expect(identity?.locator).toEqual({
         source: "git-remote",
         remoteName: "origin",
-        remoteUrl: "https://github.com/T3Tools/t3code.git",
+        remoteUrl: "https://github.com/T3Tools/subjectcode.git",
       });
 
       const shorthandCwd = yield* fileSystem.makeTempDirectoryScoped({
         prefix: "thesubject-repository-identity-instead-of-shorthand-test-",
       });
       yield* git(shorthandCwd, ["init"]);
-      yield* git(shorthandCwd, ["remote", "add", "origin", "gh:T3Tools/t3code.git"]);
+      yield* git(shorthandCwd, ["remote", "add", "origin", "gh:T3Tools/subjectcode.git"]);
       yield* git(shorthandCwd, ["config", "url.https://github.com/.insteadOf", "gh:"]);
 
       const shorthandIdentity = yield* resolver.resolve(shorthandCwd);
 
       expect(shorthandIdentity?.canonicalKey).toBe("github.com/t3tools/t3code");
       expect(shorthandIdentity?.provider).toBe("github");
-      expect(shorthandIdentity?.locator.remoteUrl).toBe("https://github.com/T3Tools/t3code.git");
+      expect(shorthandIdentity?.locator.remoteUrl).toBe(
+        "https://github.com/T3Tools/subjectcode.git",
+      );
     }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
   );
 
@@ -176,7 +178,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       });
 
       yield* git(cwd, ["init"]);
-      yield* git(cwd, ["remote", "add", "origin", "git@github.com:T3Tools/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "origin", "git@github.com:T3Tools/subjectcode.git"]);
       yield* git(cwd, ["remote", "set-url", "--push", "origin", "git@github.com:T3Tools/push.git"]);
       yield* git(cwd, ["config", "remote.origin.promisor", "true"]);
       yield* git(cwd, ["config", "remote.origin.partialclonefilter", "blob:none"]);
@@ -187,7 +189,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
       expect(identity?.canonicalKey).toBe("github.com/t3tools/t3code");
-      expect(identity?.locator.remoteUrl).toBe("git@github.com:T3Tools/t3code.git");
+      expect(identity?.locator.remoteUrl).toBe("git@github.com:T3Tools/subjectcode.git");
       expect(identity?.locator.remoteName).toBe("origin");
     }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
   );
@@ -221,19 +223,19 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         "remote",
         "add",
         "origin",
-        "https://me:origin-secret@github.com/me/t3code.git",
+        "https://me:origin-secret@github.com/me/subjectcode.git",
       ]);
       yield* git(cwd, [
         "remote",
         "add",
         "upstream",
-        "https://x-access-token:upstream-secret@github.com/T3Tools/t3code.git?token=query-secret",
+        "https://x-access-token:upstream-secret@github.com/T3Tools/subjectcode.git?token=query-secret",
       ]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
-      expect(identity?.locator.remoteUrl).toBe("https://github.com/T3Tools/t3code.git");
-      expect(identity?.origin?.remoteUrl).toBe("https://github.com/me/t3code.git");
+      expect(identity?.locator.remoteUrl).toBe("https://github.com/T3Tools/subjectcode.git");
+      expect(identity?.origin?.remoteUrl).toBe("https://github.com/me/subjectcode.git");
       expect(JSON.stringify(identity)).not.toContain("secret");
     }).pipe(Effect.provide(RepositoryIdentityResolver.layer)),
   );
@@ -252,7 +254,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
         yield* fileSystem.makeDirectory(nestedWorkspace, { recursive: true });
         yield* git(repoRoot, ["init"]);
-        yield* git(repoRoot, ["remote", "add", "origin", "git@github.com:T3Tools/t3code.git"]);
+        yield* git(repoRoot, ["remote", "add", "origin", "git@github.com:T3Tools/subjectcode.git"]);
 
         const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
         const identity = yield* resolver.resolve(nestedWorkspace);
@@ -285,7 +287,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         const bareGitDir = layout === "dot-bare" ? path.join(root, ".bare") : root;
 
         yield* git(checkout, ["init"]);
-        yield* git(checkout, ["remote", "add", "origin", "git@github.com:T3Tools/t3code.git"]);
+        yield* git(checkout, ["remote", "add", "origin", "git@github.com:T3Tools/subjectcode.git"]);
         yield* git(root, ["init", "--bare", bareGitDir]);
         if (layout === "dot-bare") {
           yield* fileSystem.writeFileString(path.join(root, ".git"), "gitdir: ./.bare\n");
@@ -296,7 +298,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
           "remote",
           "add",
           "origin",
-          "https://github.com/T3Tools/t3code.git",
+          "https://github.com/T3Tools/subjectcode.git",
         ]);
 
         const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
@@ -379,7 +381,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       yield* git(localOnlyDir, ["remote", "add", "archive", "file:///srv/git/repo.git"]);
       yield* git(mixedDir, ["init"]);
       yield* git(mixedDir, ["remote", "add", "gb-local", "."]);
-      yield* git(mixedDir, ["remote", "add", "mirror", "git@github.com:T3Tools/t3code.git"]);
+      yield* git(mixedDir, ["remote", "add", "mirror", "git@github.com:T3Tools/subjectcode.git"]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       expect(yield* resolver.resolve(localOnlyDir)).toBeNull();
@@ -400,7 +402,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
         });
 
         yield* git(cwd, ["init"]);
-        yield* git(cwd, ["remote", "add", "origin", "git@github.com:julius/t3code.git"]);
+        yield* git(cwd, ["remote", "add", "origin", "git@github.com:julius/subjectcode.git"]);
         if (change === "replace") {
           yield* git(cwd, ["remote", "add", "upstream", "git@github.com:T3Tools/previous.git"]);
         }
@@ -415,7 +417,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
           "remote",
           change === "add" ? "add" : "set-url",
           "upstream",
-          "git@github.com:T3Tools/t3code.git",
+          "git@github.com:T3Tools/subjectcode.git",
         ]);
         expect(yield* resolver.resolve(cwd)).toEqual(initialIdentity);
         const identity = yield* resolver.resolve(cwd, { refresh: true });
@@ -437,7 +439,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
       yield* git(cwd, ["init"]);
       yield* git(cwd, ["remote", "add", "origin", "git@github.com:julius/t3code-fork.git"]);
-      yield* git(cwd, ["remote", "add", "upstream", "git@github.com:T3Tools/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "upstream", "git@github.com:T3Tools/subjectcode.git"]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);
@@ -461,7 +463,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
       yield* git(cwd, ["init"]);
       yield* git(cwd, ["remote", "add", "origin", "git@github.com:julius/t3code-fork.git"]);
-      yield* git(cwd, ["remote", "add", "upstream", "git@github.com:T3Tools/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "upstream", "git@github.com:T3Tools/subjectcode.git"]);
       yield* git(cwd, ["config", "remote.origin.gh-resolved", "base"]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
@@ -483,15 +485,15 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
       yield* git(cwd, ["init"]);
       yield* git(cwd, ["remote", "add", "fork", "https://github.com/julius/t3code-fork.git"]);
-      yield* git(cwd, ["remote", "add", "main", "https://github.com/T3Tools/t3code.git"]);
-      yield* git(cwd, ["remote", "add", "upstream", "https://github.com/other/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "main", "https://github.com/T3Tools/subjectcode.git"]);
+      yield* git(cwd, ["remote", "add", "upstream", "https://github.com/other/subjectcode.git"]);
       yield* git(cwd, ["config", "remote.fork.gh-resolved", "t3tools/t3code"]);
       const parent = yield* resolveFresh();
       expect(parent?.canonicalKey).toBe("github.com/t3tools/t3code");
       expect(parent?.locator).toEqual({
         source: "git-remote",
         remoteName: "main",
-        remoteUrl: "https://github.com/T3Tools/t3code.git",
+        remoteUrl: "https://github.com/T3Tools/subjectcode.git",
       });
 
       // No remote fetches the marked repository, and several marks leave gh's choice unknown.
@@ -525,7 +527,7 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
 
       yield* git(cwd, ["init"]);
       yield* git(cwd, ["remote", "add", "origin", "git@github.com:julius/t3code-fork.git"]);
-      yield* git(cwd, ["remote", "add", "upstream", "git@github.com:T3Tools/t3code.git"]);
+      yield* git(cwd, ["remote", "add", "upstream", "git@github.com:T3Tools/subjectcode.git"]);
       yield* git(cwd, ["config", "remote.origin.gh-resolved", "base"]);
       yield* git(other, ["init"]);
       yield* git(other, ["config", "remote.upstream.gh-resolved", "base"]);
@@ -549,7 +551,12 @@ it.layer(NodeServices.layer)("RepositoryIdentityResolverLive", (it) => {
       });
 
       yield* git(cwd, ["init"]);
-      yield* git(cwd, ["remote", "add", "origin", "git@gitlab.com:T3Tools/platform/t3code.git"]);
+      yield* git(cwd, [
+        "remote",
+        "add",
+        "origin",
+        "git@gitlab.com:T3Tools/platform/subjectcode.git",
+      ]);
 
       const resolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
       const identity = yield* resolver.resolve(cwd);

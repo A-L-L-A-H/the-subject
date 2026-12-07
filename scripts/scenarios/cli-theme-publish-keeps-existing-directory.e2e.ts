@@ -9,8 +9,8 @@ const BODY = "Notes for the original Nightfall palette";
 test(
   "Publishing a theme preserves files in an existing directory under the same name",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("theme-workspace", {
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("theme-workspace", {
       [NOTE]: BODY,
       "nightfall.json": JSON.stringify({
         name: "Nightfall",
@@ -19,7 +19,7 @@ test(
         accent: "#7aa2f7",
       }),
     });
-    const thread = await t3.thread({
+    const thread = await thesubject.thread({
       project,
       title: "Theme notes",
       messages: [`See :codex-file-citation{path="${NOTE}" line_range_start="1"}`],
@@ -27,7 +27,7 @@ test(
     const { cli } = makeState(project);
     await runPromise(cli(["theme", "set", `${project}/nightfall.json`], [0, 1]));
 
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByRole("button", /^Agent See/).tap();
     await screen.getByRole("link", /^notes\.txt/).tap();
 

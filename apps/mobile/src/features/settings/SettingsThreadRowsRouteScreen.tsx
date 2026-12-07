@@ -65,9 +65,9 @@ function useSampleContent() {
   const full: ThreadRowItemContent = {
     environmentId: SAMPLE_ENVIRONMENT_ID,
     title,
-    titleClassName: "text-base font-t3-medium text-foreground",
+    titleClassName: "text-base font-thesubject-medium text-foreground",
     project: {
-      title: "t3code",
+      title: "The Subject",
       projectIcon: { kind: "monogram", text: "T3", color: "blue" },
       workspaceRoot: null,
       faviconPath: null,
@@ -175,8 +175,8 @@ function PictureChoice(props: {
           className={cn(
             "shrink",
             props.selected
-              ? "font-t3-bold text-foreground"
-              : "font-t3-medium text-foreground-muted",
+              ? "font-thesubject-bold text-foreground"
+              : "font-thesubject-medium text-foreground-muted",
           )}
         >
           {props.label}
@@ -315,7 +315,7 @@ export function SettingsThreadRowsRouteScreen() {
               style={{ opacity: ready ? 1 : 0.4 }}
             >
               <SymbolView name="plus" size={14} tintColorClassName="accent-primary-text" />
-              <Text className="font-t3-medium text-primary-text">
+              <Text className="font-thesubject-medium text-primary-text">
                 {gt("Spacer", { $context: "flexible empty space in a layout" })}
               </Text>
             </Pressable>
@@ -334,7 +334,7 @@ export function SettingsThreadRowsRouteScreen() {
           />
         </SettingsSection>
         <View className="gap-2">
-          <Text textRole="footnote" className="px-2 font-t3-medium text-foreground-muted">
+          <Text textRole="footnote" className="px-2 font-thesubject-medium text-foreground-muted">
             {gt("Row height")}
           </Text>
           <View className="flex-row gap-2.5">

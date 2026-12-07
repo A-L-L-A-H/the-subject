@@ -6,17 +6,21 @@ import { environmentId, runPromise, test, WEB } from "./t3.ts";
 test(
   "A pasted thread link with nested brackets becomes a clean chip",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const source = await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const source = await thesubject.thread({
       project,
       title: "Release checklist",
       messages: ["Checklist"],
     });
-    const target = await t3.thread({ project, title: "Release notes", messages: ["Notes"] });
+    const target = await thesubject.thread({
+      project,
+      title: "Release notes",
+      messages: ["Notes"],
+    });
     const environment = await runPromise(environmentId(app.baseUrl ?? ""));
-    const href = `https://app.t3.codes/threads/${environment}/${encodeURIComponent(source.threadId)}`;
-    await t3.open(target);
+    const href = `https://app.thesubject.codes/threads/${environment}/${encodeURIComponent(source.threadId)}`;
+    await thesubject.open(target);
     await screen.getByRole("textbox").tap();
 
     await browser.evaluate((text) => {

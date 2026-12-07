@@ -12,10 +12,10 @@ const GIF =
 test(
   "Saving an annotated GIF from its open preview downloads a .png file",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Image work", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Image work", messages: ["Start"] });
+    await thesubject.open(thread);
 
     const input = '[data-chat-composer-form] input[type="file"]';
     await browser.locator(input).waitFor({ state: "attached" });

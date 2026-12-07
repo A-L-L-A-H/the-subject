@@ -27,7 +27,7 @@ Yes, for the source code. The [MIT License](../../LICENSE) covers source code on
 
 ## Can I connect more than 3 machines with The Subject Connect?
 
-Yes. Link a paid The Subject Chat account from your account menu → **The Subject Chat → Link The Subject Chat**: The Subject Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with The Subject Chat](./remote-access.md#more-machines-with-t3-chat).
+Yes. Link a paid The Subject Chat account from your account menu → **The Subject Chat → Link The Subject Chat**: The Subject Chat Pro raises the limit to 10 machines, and Premier raises it to 100. See [More machines with The Subject Chat](./remote-access.md#more-machines-with-thesubject-chat).
 
 ## Why is my Claude 5-hour limit draining so fast?
 
@@ -77,7 +77,7 @@ Yes—on-device speech on iOS, Android, and macOS 26+ desktop, or via a paired e
 
 ## Does it work on Windows, Mac, and Linux?
 
-Yes, all three (desktop app and CLI). Note: there is no standalone `t3` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
+Yes, all three (desktop app and CLI). Note: there is no standalone `thesubject` binary for Intel Macs (use the desktop app there), and Windows users can also run agents inside WSL. See [Install](./install.md).
 
 ## Why is my provider not showing up?
 

@@ -114,10 +114,10 @@ const SUBJECT_MCP_SERVER_ALIASES = new Set([
   "subject-code-direct",
   "subject_code_direct",
   // Legacy aliases for backward compatibility
-  "t3-code",
+  "thesubject-code",
   "t3_code",
   "t3code",
-  "t3-code-direct",
+  "thesubject-code-direct",
   "t3_code_direct",
 ]);
 
@@ -602,7 +602,7 @@ function parseSubjectMcpToolName(value: string): string | null {
   }
 
   const namespaceMatch =
-    /^(?<server>subject[-_]code[-_]direct|t3[-_]code[-_]direct|subject-code|subject_code|subjectcode|t3-code|t3_code|t3code)(?:[.:/]|__|\s*·\s*)(?<tool>.+)$/i.exec(
+    /^(?<server>subject[-_]code[-_]direct|t3[-_]code[-_]direct|subject-code|subject_code|subjectcode|thesubject-code|t3_code|t3code)(?:[.:/]|__|\s*·\s*)(?<tool>.+)$/i.exec(
       label,
     );
   if (namespaceMatch?.groups) {

@@ -527,7 +527,7 @@ export function LlmRouterEnvironmentPanel({
             <Text textRole="footnote" className="text-foreground-muted">
               {gt("Gateway Status")}
             </Text>
-            <Text textRole="body" className="font-t3-medium text-foreground">
+            <Text textRole="body" className="font-thesubject-medium text-foreground">
               {snapshot === null
                 ? gt("Not loaded")
                 : snapshot.gatewayEnabled
@@ -640,7 +640,7 @@ export function LlmRouterEnvironmentPanel({
               >
                 <View className="gap-1.5 px-4 pt-3 pb-2">
                   <View className="flex-row items-center justify-between gap-2">
-                    <Text textRole="body" className="font-t3-semibold text-foreground">
+                    <Text textRole="body" className="font-thesubject-semibold text-foreground">
                       {provider.name}
                     </Text>
                     <View className="flex-row items-center gap-2">
@@ -686,7 +686,10 @@ export function LlmRouterEnvironmentPanel({
                   <View key={account.id} className="border-t border-border-subtle">
                     <View className="gap-1 px-4 pt-3 pb-1">
                       <View className="flex-row items-center justify-between gap-2">
-                        <Text textRole="footnote" className="font-t3-medium text-foreground">
+                        <Text
+                          textRole="footnote"
+                          className="font-thesubject-medium text-foreground"
+                        >
                           {account.label}
                         </Text>
                         <Text textRole="caption" className="font-mono text-foreground-muted">
@@ -839,7 +842,7 @@ export function LlmRouterEnvironmentPanel({
               <View key={vk.id} className="border-t border-border-subtle">
                 <View className="gap-1 px-4 pt-3 pb-1">
                   <View className="flex-row items-center justify-between gap-2">
-                    <Text textRole="footnote" className="font-t3-semibold text-foreground">
+                    <Text textRole="footnote" className="font-thesubject-semibold text-foreground">
                       {vk.name}
                     </Text>
                     <Text textRole="caption" className="font-mono text-foreground-muted">

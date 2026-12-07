@@ -64,7 +64,7 @@ Browser tabs belong to the host environment so you and your agents share them fr
 The first server browser tab downloads ~120 MB headless Chromium (shared with [HTML renders](./html-renders.md)). On Ubuntu 23.10+ or minimal Linux containers, run the one-time setup command on the host:
 
 ```sh
-sudo t3 browser setup
+sudo thesubject browser setup
 ```
 
 This installs an AppArmor profile for Chrome's sandbox plus missing libraries and fonts. Never run the T3 server as root (Chrome's sandbox rejects root); if sandboxing is impossible on your host, set `THESUBJECT_SERVER_BROWSER_SANDBOX=0` in the server environment and restart.

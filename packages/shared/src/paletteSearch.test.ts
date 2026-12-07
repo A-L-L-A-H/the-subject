@@ -209,15 +209,15 @@ describe("scoreThreadSearch", () => {
   it("ranks a title holding the words above the app's own branch prefix and project name", () => {
     const busy = { activityAt: NOW, opens: { openedAt: NOW, score: 6, picks: [] } };
     expect(
-      rankTitles("t3 connect", [
+      rankTitles("thesubject connect", [
         thread("Diagnose Connect provisioning failures", {
           ...busy,
           branch: "t3/diagnose-connect",
           projectTitle: "subjectcode",
         }),
-        thread("T3 Connect Tunnel Lifecycle Review", { projectTitle: "subjectcode" }),
+        thread("The Subject Connect Tunnel Lifecycle Review", { projectTitle: "subjectcode" }),
       ])[0],
-    ).toBe("T3 Connect Tunnel Lifecycle Review");
+    ).toBe("The Subject Connect Tunnel Lifecycle Review");
     expect(
       rankTitles("subjectcode", [
         thread("Fix sidebar lag", {
@@ -344,12 +344,16 @@ describe("scoreThreadSearch beyond Latin text and titles", () => {
       ranges: [{ start: 0, end: 7 }],
     });
     expect(scoreThreadSearch("trim", subject, NOW)?.explain?.()).toBeUndefined();
-    // Nor is it in the flat t3-<hex> form used when a `t3` branch blocks nested refs.
-    const flat = thread("Add search", { branch: "t3-abcd1234" });
+    // Nor is it in the flat thesubject-<hex> form used when a `thesubject` branch blocks nested refs.
+    const flat = thread("Add search", { branch: "thesubject-abcd1234" });
     expect(scoreThreadSearch("t3", flat, NOW)).toBeNull();
-    expect(scoreThreadSearch("t3 connect", flat, NOW)).toBeNull();
+    expect(scoreThreadSearch("thesubject connect", flat, NOW)).toBeNull();
     expect(scoreThreadSearch("abcd1234", flat, NOW)).not.toBeNull();
-    for (const query of ["t3-abcd", "t3-abcd1234 connect", "connect t3-abcd1234"]) {
+    for (const query of [
+      "thesubject-abcd",
+      "thesubject-abcd1234 connect",
+      "connect thesubject-abcd1234",
+    ]) {
       expect(scoreThreadSearch(query, { ...flat, projectTitle: "connect" }, NOW)).not.toBeNull();
     }
   });
@@ -379,7 +383,9 @@ describe("scoreThreadSearch beyond Latin text and titles", () => {
     // Short words before a mere prefix are a coincidence.
     expect(rankTitles("inth", [thread("Show skill names in thread overview")])).toEqual([]);
     expect(rankTitles("tos", [thread("Move Client State to Server")])).toEqual([]);
-    expect(rankTitles("t3co", [thread("T3 Code vs Gemini")])).toEqual(["T3 Code vs Gemini"]);
+    expect(rankTitles("t3co", [thread("The Subject vs Gemini")])).toEqual([
+      "The Subject vs Gemini",
+    ]);
     expect(rankTitles('"sidebar lag"', [thread("Fix sidebar lag")])).toEqual(["Fix sidebar lag"]);
     // A pasted query with a separate accent mark matches the composed title.
     expect(rankTitles("cafe\u0301", [thread("Café menu")])).toEqual(["Café menu"]);
@@ -516,16 +522,16 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
         {
           number: 22889,
           references: [
-            "pingdotgg/subjectcode#22889",
-            "https://github.com/pingdotgg/subjectcode/pull/22889",
+            "A-L-L-A-H/the-subject#22889",
+            "https://github.com/A-L-L-A-H/the-subject/pull/22889",
           ],
         },
       ],
     });
     for (const query of [
       "subjectcode#22889",
-      "github.com/pingdotgg/subjectcode/pull/22889",
-      "https://github.com/pingdotgg/subjectcode/pull/22889/files",
+      "github.com/A-L-L-A-H/the-subject/pull/22889",
+      "https://github.com/A-L-L-A-H/the-subject/pull/22889/files",
       "5fe6f59c",
       "beebox",
     ]) {
@@ -533,7 +539,7 @@ describe("scoreThreadSearch with heavy use and loose input", () => {
     }
     expect(scoreThreadSearch("github.com", subject, NOW)).toBeNull();
     // A number is never cut short.
-    for (const query of ["github.com/pingdotgg/subjectcode/pull/2288", "subjectcode#2288"]) {
+    for (const query of ["github.com/A-L-L-A-H/the-subject/pull/2288", "subjectcode#2288"]) {
       expect(scoreThreadSearch(foldSearchQuery(query), subject, NOW), query).toBeNull();
     }
   });

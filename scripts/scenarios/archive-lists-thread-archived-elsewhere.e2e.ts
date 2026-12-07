@@ -92,13 +92,17 @@ const archiveOverMcp = Effect.fn("scenario.archiveOverMcp")(function* (
 test(
   "Settings Archived lists a thread archived elsewhere while it is open",
   WEB,
-  async ({ t3, app, screen }) => {
+  async ({ thesubject, app, screen }) => {
     const settings = await runPromise(approvalRequiredThreads);
     try {
       await runPromise(settings.apply);
-      const project = await t3.project("demo");
-      const thread = await t3.thread({ project, title: "Archived elsewhere", messages: ["first"] });
-      await t3.open("/settings/archived");
+      const project = await thesubject.project("demo");
+      const thread = await thesubject.thread({
+        project,
+        title: "Archived elsewhere",
+        messages: ["first"],
+      });
+      await thesubject.open("/settings/archived");
       await expect(screen.getByText("No archived threads")).toBeVisible();
 
       await runPromise(archiveOverMcp(app.baseUrl ?? "", thread.threadId));

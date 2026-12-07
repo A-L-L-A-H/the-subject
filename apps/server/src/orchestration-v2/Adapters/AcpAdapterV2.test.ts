@@ -5684,7 +5684,10 @@ describe("AcpAdapterV2", () => {
       assert.deepEqual(webItem("grok-web-search", "completed"), {
         title: "Web search: The Subject",
         patterns: ["The Subject"],
-        results: [{ url: "https://t3.codes" }, { url: "https://github.com/pingdotgg/t3code" }],
+        results: [
+          { url: "https://thesubject.codes" },
+          { url: "https://github.com/A-L-L-A-H/the-subject" },
+        ],
       });
       assert.deepEqual(webItem("antigravity-web-search", "completed"), {
         title: "Web search: top story on Hacker News today",
@@ -5706,7 +5709,7 @@ describe("AcpAdapterV2", () => {
         results: [{ url: "https://example.com/streamed_(detail)" }],
       });
       assert.deepEqual(webItem("grok-web-fetch", "completed")?.results, [
-        { url: "https://t3.codes", snippet: "The Subject page" },
+        { url: "https://thesubject.codes", snippet: "The Subject page" },
       ]);
       const completedCompaction = items.find(
         (item) =>

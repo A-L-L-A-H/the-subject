@@ -5,10 +5,14 @@ import { test, WEB } from "./t3.ts";
 test(
   "Closing the right panel on a Browser tab that never navigated floats nothing",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Untouched browser", messages: ["first"] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({
+      project,
+      title: "Untouched browser",
+      messages: ["first"],
+    });
+    await thesubject.open(thread);
 
     await screen.getByRole("button", "Toggle right panel").tap();
     await screen.getByRole("button", "Browser B").tap();

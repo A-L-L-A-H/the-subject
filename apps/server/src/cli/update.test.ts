@@ -58,7 +58,7 @@ it.effect("authenticates each release page until the requested channel is found"
     const httpClient = HttpClient.make((request) => {
       const url = new URL(request.url);
       assert.equal(url.origin, "https://api.github.com");
-      assert.equal(url.pathname, "/repos/pingdotgg/t3code/releases");
+      assert.equal(url.pathname, "/repos/A-L-L-A-H/the-subject/releases");
       assert.equal(request.headers.accept, "application/vnd.github+json");
       assert.equal(request.headers.authorization, "Bearer gh-token");
       const page = url.searchParams.get("page") ?? "";
@@ -438,7 +438,7 @@ it.layer(NodeServices.layer)("thesubject update launcher", (it) => {
               ),
         }),
       );
-      // A later server start prunes with no idea how this machine launches t3.
+      // A later server start prunes with no idea how this machine launches thesubject.
       const removed = yield* prunePinnedRuntimes({ baseDir: root, keep: [] }).pipe(
         Effect.provideService(ProcessRunner.ProcessRunner, unrelatedLsof),
         Effect.provideService(HostProcess.Platform, "darwin"),
@@ -637,7 +637,7 @@ it.layer(NodeServices.layer)("thesubject update with a background service", (it)
       yield* fs.makeDirectory(runtime.versionDir, { recursive: true });
       yield* fs.writeFileString(runtime.entryPath, "");
       yield* fs.writeFileString(runtime.sentinelPath, `${version}\n`);
-      const unitPath = path.join(baseDir, "t3code.service");
+      const unitPath = path.join(baseDir, "thesubject.service");
       const logPath = path.join(baseDir, "boot-service.log");
       // An earlier `thesubject update` pointed the service at this version without restarting it.
       const service = Layer.mock(BootService.BootService, {
@@ -719,7 +719,7 @@ it.layer(NodeServices.layer)("thesubject update with a service whose home it can
       yield* fs.makeDirectory(runtime.versionDir, { recursive: true });
       yield* fs.writeFileString(runtime.entryPath, "");
       yield* fs.writeFileString(runtime.sentinelPath, `${targetVersion}\n`);
-      const unitPath = path.join(baseDir, "t3code.service");
+      const unitPath = path.join(baseDir, "thesubject.service");
       // A unit that names no home The Subject can read, such as a quoted Environment= line.
       const service = Layer.mock(BootService.BootService, {
         status: Effect.succeed<BootService.BootServiceStatus>({
@@ -823,7 +823,7 @@ it.layer(NodeServices.layer)("thesubject update checks the database before switc
       launcherProtocol: 3,
       preflight: preflightOutput("", 1),
       failure:
-        "t3@0.1.8 could not confirm it supports this database (its check exited with code 1), so t3 did not switch to it.",
+        "t3@0.1.8 could not confirm it supports this database (its check exited with code 1), so thesubject did not switch to it.",
     },
     {
       // Newer builds keep accepting the current launcher protocol, which may drop 3.
@@ -854,7 +854,7 @@ it.layer(NodeServices.layer)("thesubject update checks the database before switc
           supported: true,
           installed: false,
           current: false,
-          unitPath: path.join(baseDir, "t3code.service"),
+          unitPath: path.join(baseDir, "thesubject.service"),
           logPath: path.join(baseDir, "boot-service.log"),
         }),
       });
@@ -925,7 +925,7 @@ it.layer(NodeServices.layer)("thesubject update checks the database before switc
           supported: true,
           installed: false,
           current: false,
-          unitPath: path.join(baseDir, "t3code.service"),
+          unitPath: path.join(baseDir, "thesubject.service"),
           logPath: path.join(baseDir, "boot-service.log"),
         }),
       });
@@ -982,7 +982,7 @@ it.layer(NodeServices.layer)("thesubject update checks the database before switc
           supported: true,
           installed: false,
           current: false,
-          unitPath: path.join(baseDir, "t3code.service"),
+          unitPath: path.join(baseDir, "thesubject.service"),
           logPath: path.join(baseDir, "boot-service.log"),
         }),
       });

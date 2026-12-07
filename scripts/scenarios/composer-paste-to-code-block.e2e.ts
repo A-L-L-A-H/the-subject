@@ -6,10 +6,14 @@ import { test, WEB } from "./t3.ts";
 test(
   "Pasting into an unfocused composer appends literal text inside its last code block",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Paste into code", messages: ["first"] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({
+      project,
+      title: "Paste into code",
+      messages: ["first"],
+    });
+    await thesubject.open(thread);
     const composer = screen.getByRole("textbox");
     await composer.tap();
 

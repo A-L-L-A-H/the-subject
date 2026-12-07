@@ -19,7 +19,7 @@ Your Host (Code + Git + Agent CLIs)
   └── The Subject Server (Bun 1.4.5+ · SQLite WAL · WebSocket/Effect)
         ├── Desktop App (Electron · terminal, preview browser, snapshots)
         ├── Web UI (local or self-hosted at port 3773)
-        ├── CLI (`t3` · server, pairing, workflows, diagnostics)
+        ├── CLI (`thesubject` · server, pairing, workflows, diagnostics)
         └── Mobile App (iOS & Android · approval, steering, diffs)
 ```
 
@@ -75,7 +75,7 @@ This repository's release workflow builds platform installers and attaches them 
 
 ### CLI / npm
 
-The CLI launcher package name is **`t3`**. The release workflow is configured to publish stable/nightly launcher packages with npm trusted publishing, but this repository does not independently prove that `t3@1.0.0` is currently resolvable. Verify the registry first:
+The CLI launcher package name is **`thesubject`**. The release workflow is configured to publish stable/nightly launcher packages with npm trusted publishing, but this repository does not independently prove that `t3@1.0.0` is currently resolvable. Verify the registry first:
 
 ```bash
 npm view t3@1.0.0 version
@@ -86,14 +86,14 @@ npx t3@1.0.0 serve
 Use the platform installer endpoints only when their availability is verified externally:
 
 ```bash
-# macOS / Linux, after verifying https://t3.codes/install.sh
-curl -fsSL https://t3.codes/install.sh | sh
+# macOS / Linux, after verifying https://thesubject.codes/install.sh
+curl -fsSL https://thesubject.codes/install.sh | sh
 
-# Windows PowerShell, after verifying https://t3.codes/install.ps1
-irm https://t3.codes/install.ps1 | iex
+# Windows PowerShell, after verifying https://thesubject.codes/install.ps1
+irm https://thesubject.codes/install.ps1 | iex
 ```
 
-Common commands: `t3`, `t3 serve`, `t3 up`, `t3 pair`, `t3 status`, `t3 update`, `t3 service`, `t3 doctor`, and `t3 thread`. The complete command list is in the [CLI reference](./docs/user/cli.md).
+Common commands: `thesubject`, `t3 serve`, `t3 up`, `t3 pair`, `t3 status`, `t3 update`, `t3 service`, `t3 doctor`, and `t3 thread`. The complete command list is in the [CLI reference](./docs/user/cli.md).
 
 ### Web
 
@@ -148,7 +148,7 @@ You can also connect provider instances from the UI. Provider authentication hap
 - **Parallel work:** Start threads in the main checkout or isolate changes in Git worktrees ([Working with threads](./docs/user/thread-sidebar.md)).
 - **Control:** Queue follow-ups, switch providers, and choose Supervised, Auto-accept edits, Auto, or Full access ([Permission modes](./docs/user/permission-modes.md)).
 - **Review:** Inspect turn diffs, integrated terminals, source-control changes, and live preview pages ([Diffs](./docs/user/diffs.md), [Built-in browser](./docs/user/browser.md)).
-- **Automate:** Run workflows and schedules or add repository actions in `subject.json` ([Workflows](./docs/user/workflows.md), [Project configuration](./docs/user/t3-json.md)).
+- **Automate:** Run workflows and schedules or add repository actions in `subject.json` ([Workflows](./docs/user/workflows.md), [Project configuration](./docs/user/thesubject-json.md)).
 - **Maintain:** Run `t3 doctor` for database checks or `t3 trace summary` for diagnostics ([CLI reference](./docs/user/cli.md)).
 
 See the complete [User Guide Index](./docs/user/README.md) for feature-by-feature documentation.

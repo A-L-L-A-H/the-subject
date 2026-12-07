@@ -15,11 +15,11 @@ declare global {
 test(
   "A pending send does not submit text typed while workspace defaults load",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", {
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", {
       "subject.json": '{"defaultThreadEnvMode":"local"}',
     });
-    await t3.thread({ project, title: "Earlier work", messages: ["first"] });
+    await thesubject.thread({ project, title: "Earlier work", messages: ["first"] });
 
     await browser.addInitScript(() => {
       const requested = Promise.withResolvers<void>();
@@ -60,7 +60,7 @@ test(
         },
       };
     });
-    await t3.open();
+    await thesubject.open();
 
     await browser.evaluate(async () => {
       await window.workspaceDefaultHold.requested;

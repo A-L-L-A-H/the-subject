@@ -10,10 +10,14 @@ const PREFIX = "See the ";
 test(
   "A hyperlink pasted into the composer keeps its destination",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Rich text paste", messages: ["first"] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({
+      project,
+      title: "Rich text paste",
+      messages: ["first"],
+    });
+    await thesubject.open(thread);
     await screen.getByRole("textbox").tap();
 
     await browser.evaluate(

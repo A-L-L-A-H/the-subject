@@ -6,7 +6,7 @@ import { test, WEB } from "./t3.ts";
 test(
   "An ODT preview keeps a list's uppercase Roman numeral markers",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     const document = await new JSZip()
       .file("mimetype", "application/vnd.oasis.opendocument.text", { compression: "STORE" })
       .file(
@@ -24,9 +24,13 @@ test(
         </office:document-content>`,
       )
       .generateAsync({ type: "uint8array" });
-    const project = await t3.project("demo", { "procedure.odt": document });
-    const thread = await t3.thread({ project, title: "Review the procedure", messages: ["Start"] });
-    await t3.open(thread);
+    const project = await thesubject.project("demo", { "procedure.odt": document });
+    const thread = await thesubject.thread({
+      project,
+      title: "Review the procedure",
+      messages: ["Start"],
+    });
+    await thesubject.open(thread);
     await screen.getByText("fixture turn complete", { exact: false }).waitFor();
     await browser.keyboard.press("Control+p");
     await screen.getByPlaceholder("Search files…").fill("procedure.odt");

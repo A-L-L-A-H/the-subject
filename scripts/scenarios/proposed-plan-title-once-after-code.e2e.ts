@@ -38,8 +38,8 @@ for await (const line of createInterface({ input: process.stdin })) {
 test(
   "A proposed plan shows its title once after a leading code example",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo", { "plan-agent.mjs": ACP });
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo", { "plan-agent.mjs": ACP });
     const restoreSettings = await runPromise(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -104,7 +104,7 @@ test(
         ]),
       );
       const { threadId } = JSON.parse(started.stdout) as { threadId: string };
-      await t3.open({ threadId });
+      await thesubject.open({ threadId });
       await screen.getByText("Run a smoke check.", { exact: true }).waitFor();
       await app.screenshot("proposed-plan-heading");
       await expect(screen.getByRole("heading", "Release plan", { exact: true })).toHaveCount(1);

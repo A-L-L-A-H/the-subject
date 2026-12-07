@@ -5,15 +5,15 @@ import { test, WEB } from "./t3.ts";
 test(
   "An expanded command shows the JSON line it printed, keys and all",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({
       project,
       title: "JSON output",
       messages: ["Print the JSON"],
       model: "command-output",
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
 
     await expect(screen.getByText("The command printed one JSON line.")).toBeVisible();
     await screen.getByRole("button", "Worked for", { exact: false }).tap();

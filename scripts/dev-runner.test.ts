@@ -547,7 +547,7 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
             Effect.provideService(FileSystem.FileSystem, {
               ...fs,
               exists: (file) =>
-                NodePath.basename(file) === "t3-resource-monitor"
+                NodePath.basename(file) === "thesubject-resource-monitor"
                   ? Effect.succeed(
                       built !== undefined && NodePath.basename(NodePath.dirname(file)) === built,
                     )
@@ -610,13 +610,22 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
             Effect.map((env) => env.THESUBJECT_HOME),
           );
 
-        assert.equal(yield* homeFor("~/t3-dev"), path.join("/home/dev", "t3-dev"));
+        assert.equal(yield* homeFor("~/thesubject-dev"), path.join("/home/dev", "thesubject-dev"));
         assert.equal(yield* homeFor("~"), "/home/dev");
-        assert.equal(yield* homeFor("~\\t3-dev"), path.join("/home/dev", "t3-dev"));
-        assert.equal(yield* homeFor("  ~/t3-dev  "), path.join("/home/dev", "t3-dev"));
-        assert.equal(yield* homeFor("~someone/t3-dev"), path.resolve("~someone/t3-dev"));
-        assert.equal(yield* homeFor("relative/t3-dev"), path.resolve("relative/t3-dev"));
-        assert.equal(yield* homeFor("/tmp/t3-dev"), path.resolve("/tmp/t3-dev"));
+        assert.equal(yield* homeFor("~\\thesubject-dev"), path.join("/home/dev", "thesubject-dev"));
+        assert.equal(
+          yield* homeFor("  ~/thesubject-dev  "),
+          path.join("/home/dev", "thesubject-dev"),
+        );
+        assert.equal(
+          yield* homeFor("~someone/thesubject-dev"),
+          path.resolve("~someone/thesubject-dev"),
+        );
+        assert.equal(
+          yield* homeFor("relative/thesubject-dev"),
+          path.resolve("relative/thesubject-dev"),
+        );
+        assert.equal(yield* homeFor("/tmp/thesubject-dev"), path.resolve("/tmp/thesubject-dev"));
         // An explicit ~/.t3 would put state in the live userdata; leaving it implicit selects ~/.subject/dev.
         assert.equal(yield* homeFor("~/.t3"), undefined);
         assert.equal(yield* homeFor("/home/dev/.subject/"), undefined);
@@ -832,7 +841,7 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
     describe("t3 home precedence", () => {
       const makeWorktree = Effect.acquireRelease(
         Effect.sync(() => {
-          const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-devrunner-"));
+          const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "thesubject-devrunner-"));
           NodeFS.writeFileSync(
             NodePath.join(root, ".git"),
             "gitdir: /elsewhere/.git/worktrees/x\n",

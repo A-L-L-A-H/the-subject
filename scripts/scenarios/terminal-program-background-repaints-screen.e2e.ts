@@ -28,10 +28,10 @@ process.stdin.on("data", (chunk) => {
 test(
   "A program setting the terminal's default background repaints the whole screen",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     await browser.emulateMedia({ colorScheme: "dark" });
-    const project = await t3.project("colors", { "program.mjs": PROGRAM });
-    const thread = await t3.thread({ project, title: "Colors", messages: ["hello"] });
+    const project = await thesubject.project("colors", { "program.mjs": PROGRAM });
+    const thread = await thesubject.thread({ project, title: "Colors", messages: ["hello"] });
     const read = (file: string) =>
       runPromise(
         Effect.gen(function* () {
@@ -39,7 +39,7 @@ test(
           return yield* fs.readFileString(`${project}/${file}`);
         }).pipe(Effect.orElseSucceed(() => "")),
       );
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByRole("button", "Toggle terminal drawer").tap();
     const terminal = screen.getByLabel("Terminal input");
 

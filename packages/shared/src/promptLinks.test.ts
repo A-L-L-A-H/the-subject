@@ -41,7 +41,7 @@ describe("sanitizeLinkedPrompt", () => {
 describe("parseNewThreadLink", () => {
   it("reads a shared prompt with its optional repository and model", () => {
     const result = parseNewThreadLink(
-      "?prompt=Rate+me&repo=https://github.com/pingdotgg/subjectcode.git&provider=Codex&model=gpt-5",
+      "?prompt=Rate+me&repo=https://github.com/A-L-L-A-H/the-subject.git&provider=Codex&model=gpt-5",
     );
     expect(result).toEqual({
       ok: true,
@@ -68,9 +68,9 @@ describe("parseNewThreadLink", () => {
 
   it("reads a pull request link, whose prompt is optional", () => {
     for (const pr of [
-      "pingdotgg/subjectcode/42",
-      "pingdotgg/subjectcode%2342",
-      "https://github.com/pingdotgg/subjectcode/pull/42/files",
+      "A-L-L-A-H/the-subject/42",
+      "A-L-L-A-H/the-subject%2342",
+      "https://github.com/A-L-L-A-H/the-subject/pull/42/files",
     ]) {
       expect(parseNewThreadLink(`?pr=${pr}`)).toEqual({
         ok: true,
@@ -140,19 +140,19 @@ describe("link round trips", () => {
     expect(promptLinkAppPath("thesubject-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
     expect(promptLinkAppPath("subjectcode://new?prompt=hi")).toBe("/new?prompt=hi");
     expect(promptLinkAppPath("subjectcode-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
-    expect(promptLinkAppPath("https://app.t3.codes/env-1/thread-1?prompt=go")).toBe(
+    expect(promptLinkAppPath("https://app.thesubject.codes/env-1/thread-1?prompt=go")).toBe(
       "/env-1/thread-1?prompt=go",
     );
-    expect(promptLinkAppPath("https://app.t3.codes/threads/env-1/thread-1")).toBe(
+    expect(promptLinkAppPath("https://app.thesubject.codes/threads/env-1/thread-1")).toBe(
       "/env-1/thread-1",
     );
-    expect(promptLinkAppPath("https://app.t3.codes/threads/env-1/thread-1?prompt=go")).toBe(
+    expect(promptLinkAppPath("https://app.thesubject.codes/threads/env-1/thread-1?prompt=go")).toBe(
       "/env-1/thread-1?prompt=go",
     );
     // The web app's own thread route, reloaded, is no link.
-    expect(promptLinkAppPath("https://app.t3.codes/env-1/thread-1")).toBeNull();
-    expect(promptLinkAppPath("https://app.t3.codes/threads/env-1")).toBeNull();
-    expect(promptLinkAppPath("https://app.t3.codes/settings/general")).toBeNull();
+    expect(promptLinkAppPath("https://app.thesubject.codes/env-1/thread-1")).toBeNull();
+    expect(promptLinkAppPath("https://app.thesubject.codes/threads/env-1")).toBeNull();
+    expect(promptLinkAppPath("https://app.thesubject.codes/settings/general")).toBeNull();
     expect(promptLinkAppPath("https://evil.test/new?prompt=hi")).toBeNull();
     expect(promptLinkAppPath("subjectcode://app/index.html")).toBeNull();
   });
@@ -161,8 +161,10 @@ describe("link round trips", () => {
     const canParse = URL.canParse;
     Reflect.deleteProperty(URL, "canParse");
     try {
-      expect(promptLinkAppPath("https://app.t3.codes/new?prompt=hi")).toBe("/new?prompt=hi");
-      expect(promptLinkAppPath("https://app.t3.codes/")).toBeNull();
+      expect(promptLinkAppPath("https://app.thesubject.codes/new?prompt=hi")).toBe(
+        "/new?prompt=hi",
+      );
+      expect(promptLinkAppPath("https://app.thesubject.codes/")).toBeNull();
       expect(promptLinkAppPath("not a url")).toBeNull();
     } finally {
       URL.canParse = canParse;

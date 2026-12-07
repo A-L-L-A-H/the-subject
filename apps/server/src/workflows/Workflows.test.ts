@@ -2786,7 +2786,7 @@ it.effect("a withdrawn question ends unanswered, and its run goes on and can ask
         const done = yield* workflows.waitFor(runId, status("completed"));
         assert.equal(done.result, "never");
         const again = (yield* workflows.get(runId)).steps.find((step) => step.name === "again");
-        assert.equal(again?.detail, "withdrawn by t3 CLI");
+        assert.equal(again?.detail, "withdrawn by thesubject CLI");
         assert.deepStrictEqual(again?.result, { withdrawn: { by: "t3 CLI", reason: null } });
       }),
     );

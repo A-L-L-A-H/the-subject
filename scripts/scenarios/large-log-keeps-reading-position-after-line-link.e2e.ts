@@ -11,14 +11,17 @@ const log =
 test(
   "A large log opened at a cited line keeps its reading position when switching file tabs",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", { "app.log": log, "notes.txt": "Review notes" });
-    const thread = await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", {
+      "app.log": log,
+      "notes.txt": "Review notes",
+    });
+    const thread = await thesubject.thread({
       project,
       title: "Review the log",
       messages: ['See :codex-file-citation{path="app.log" line_range_start="1000"}'],
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
     await browser.locator("button").filter({ hasText: "See :codex-file-citation" }).tap();
     await screen.getByRole("link", /^app\.log/).tap();
     const row = (index: number, text: string) =>

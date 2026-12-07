@@ -15,8 +15,8 @@ const decodeLaunched = Schema.decodeUnknownEffect(
 test(
   "Cancelling worktree setup during its post-checkout hook removes the new worktree",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo");
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo");
     const git = (...args: ReadonlyArray<string>) =>
       runPromise(run("git", args, { cwd: project })).then(({ stdout }) => stdout);
     const connected = Promise.withResolvers<void>();
@@ -77,7 +77,7 @@ test(
     );
 
     await connected.promise;
-    await t3.open(started);
+    await thesubject.open(started);
     await expect(screen.getByText("50%")).toBeVisible();
     await screen.getByRole("button", "Cancel").tap();
     await app.screenshot("after-cancel");

@@ -16,8 +16,8 @@ const decodeSettings = Schema.decodeSync(
 test(
   "Cleanup updates the displayed size of a kept worktree",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("cleanup-size", { "README.md": "Example project" });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("cleanup-size", { "README.md": "Example project" });
     const settingsPath = `${T3_HOME}/userdata/settings.json`;
     const original = await runPromise(
       Effect.flatMap(FileSystem.FileSystem, (fs) => fs.readFileString(settingsPath)),
@@ -48,7 +48,7 @@ test(
         }),
       );
 
-      await t3.open("/settings/maintenance");
+      await thesubject.open("/settings/maintenance");
       const runCleanup = screen.getByRole("button", "Delete now", { exact: true });
       await runCleanup.tap();
       await screen.getByRole("button", /^Last run/).tap();

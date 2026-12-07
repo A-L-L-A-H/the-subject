@@ -24,7 +24,7 @@ describe("parseSubjectProjectFile", () => {
   it("reads project defaults from JSONC with a URL in a block comment", () => {
     expect(
       parseSubjectProjectFile(`{
-        /* See https://t3.codes/schema/subject.json */
+        /* See https://thesubject.codes/schema/subject.json */
         "defaultThreadEnvMode": "worktree"
       }`),
     ).toEqual({ defaultThreadEnvMode: "worktree" });

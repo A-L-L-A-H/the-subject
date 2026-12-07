@@ -48,12 +48,12 @@ The issue is on the client device's network:
 
 ## Sign-in, account, or link problems
 
-- **Different account**: Sign in to the same The Subject Connect account on both sides (on host: `t3 connect logout && t3 connect`).
+- **Different account**: Sign in to the same The Subject Connect account on both sides (on host: `t3 connect logout && thesubject connect`).
 - **The Subject Connect disabled on host**: Turn on **Settings → Sharing & access → The Subject Connect** or run `t3 connect`.
 - **Link not yet applied**: Restart The Subject on the host (`t3 service restart` or restart desktop app).
 - **Expired session**: Sign out of The Subject Connect and sign back in.
 - **Waiting for device approval**: Approve the displayed code from an existing device or run `t3 auth connect-device approve <code>` on the host ([Approve new devices](./remote-access.md#approve-new-devices)).
-- **Machine limit reached**: Deregister an unused host or [link a paid The Subject Chat account](./remote-access.md#more-machines-with-t3-chat), then restart the host.
+- **Machine limit reached**: Deregister an unused host or [link a paid The Subject Chat account](./remote-access.md#more-machines-with-thesubject-chat), then restart the host.
 
 ## The clock is off
 
@@ -68,7 +68,7 @@ Update The Subject on the host machine ([Updating The Subject](./updating.md)).
 | Error                                            | Fix                                                                                                                           |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `environment_link_limit_exceeded` / tunnel limit | Deregister an unused host or link a paid The Subject Chat account, then restart the host.                                     |
-| `auth_invalid` / `invalid_bearer`                | Run `t3 connect login` (or `t3 connect logout && t3 connect`), then restart the server.                                       |
+| `auth_invalid` / `invalid_bearer`                | Run `t3 connect login` (or `t3 connect logout && thesubject connect`), then restart the server.                               |
 | Expired or invalid link proof                    | Sync system clock, update The Subject, and restart.                                                                           |
 | HTTP 403 (unrecognized)                          | If device approval is on, update the client and approve it; otherwise check proxies/firewalls and save any Cloudflare Ray ID. |
 | HTTP 408, 429, or 5xx                            | Temporary—wait a few minutes for automatic retry.                                                                             |

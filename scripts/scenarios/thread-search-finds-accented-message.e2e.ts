@@ -5,10 +5,10 @@ import { test, WEB } from "./t3.ts";
 test(
   "Thread search finds an accented message by a short unaccented word",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Weekly notes", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Weekly notes", messages: ["Start"] });
+    await thesubject.open(thread);
 
     // Search reads what the user wrote; messages the CLI sends count as an agent's.
     const composer = screen.getByRole("textbox");

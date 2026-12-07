@@ -9,7 +9,7 @@ const FILE = "C#/Program.cs";
 test(
   "An @-mention of a file whose folder has # opens it after the message is sent",
   WEB,
-  async ({ t3, app, screen, browser }) => {
+  async ({ thesubject, app, screen, browser }) => {
     // The editor renders in a shadow root that locators do not reach.
     const editorText = () =>
       browser.evaluate(() => {
@@ -20,9 +20,15 @@ test(
         return null;
       });
 
-    const project = await t3.project("demo", { [FILE]: "static void Main() {}\nProgram body\n" });
-    const thread = await t3.thread({ project, title: "Mention", messages: ["Show me around"] });
-    await t3.open(thread);
+    const project = await thesubject.project("demo", {
+      [FILE]: "static void Main() {}\nProgram body\n",
+    });
+    const thread = await thesubject.thread({
+      project,
+      title: "Mention",
+      messages: ["Show me around"],
+    });
+    await thesubject.open(thread);
 
     const composer = screen.getByRole("textbox");
     await composer.pressSequentially("Review @Program");

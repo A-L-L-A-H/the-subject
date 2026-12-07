@@ -47,11 +47,11 @@ const deliverStraddlingEmoji = Effect.fn("scenario.deliverStraddlingEmoji")(
 test(
   "A long webhook prompt in the delivery log does not end in a broken character",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("webhook-log");
+  async ({ thesubject, app, browser, screen }) => {
+    await thesubject.project("webhook-log");
     await runPromise(deliverStraddlingEmoji(app.baseUrl ?? ""));
 
-    await t3.open("/settings/scheduled-tasks");
+    await thesubject.open("/settings/scheduled-tasks");
     await screen.getByRole("button", "Actions for Webhook log").tap();
     await screen.getByRole("menuitem", "Deliveries").tap();
     const dialog = screen.getByRole("dialog");

@@ -10,11 +10,11 @@ const CONTENT = "Handoff notes from the shared file";
 test(
   "A citation finds one file listed by two overlapping projects",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const repository = await t3.project("reports", { [`docs/${FILE}`]: CONTENT });
+  async ({ thesubject, app, browser, screen }) => {
+    const repository = await thesubject.project("reports", { [`docs/${FILE}`]: CONTENT });
     const nested = `${repository}/docs`;
-    const project = await t3.project("planning");
-    const thread = await t3.thread({
+    const project = await thesubject.project("planning");
+    const thread = await thesubject.thread({
       project,
       title: "Find the report",
       messages: [`See :codex-file-citation{path="${FILE}" line_range_start="1"}`],
@@ -22,7 +22,7 @@ test(
     const { cli } = makeState(T3_HOME);
     await runPromise(cli(["project", "add", nested, "--title", "Report docs"]));
     try {
-      await t3.open(thread);
+      await thesubject.open(thread);
       await screen.getByRole("button", /^Agent See/).tap();
       await screen.getByRole("link", /^quarterly-handoff\.txt/).tap();
 

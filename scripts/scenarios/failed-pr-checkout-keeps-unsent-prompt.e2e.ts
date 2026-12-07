@@ -16,8 +16,8 @@ declare global {
 test(
   "A prompt submitted during a failed pull request checkout stays in the composer",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", {
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", {
       "subject.json": JSON.stringify({ defaultThreadEnvMode: "local" }),
     });
     await runPromise(
@@ -71,7 +71,7 @@ test(
       };
     });
 
-    await t3.open("/new?pr=example/demo/42");
+    await thesubject.open("/new?pr=example/demo/42");
     await screen.getByRole("button", "Check out", { exact: true }).tap();
     const composer = screen.getByRole("textbox");
     const prompt = "Explain the pull request changes";

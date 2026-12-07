@@ -14,9 +14,9 @@ import { rpcClient, runPromise, test, WEB } from "./t3.ts";
 test(
   "Dismissing clone progress leaves the later failure notification visible",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Other work", messages: ["Start"] });
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Other work", messages: ["Start"] });
     const gitRequest = Promise.withResolvers<NodeHttp.ServerResponse>();
     const remote = NodeHttp.createServer((_request, response) => {
       gitRequest.resolve(response);
@@ -36,7 +36,7 @@ test(
       );
       const name = "pending-clone";
       const origin = app.baseUrl ?? "";
-      await t3.open(thread);
+      await thesubject.open(thread);
       await screen.getByText("Start", { exact: true }).waitFor();
 
       await runPromise(

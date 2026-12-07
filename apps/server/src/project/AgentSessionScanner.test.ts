@@ -1069,7 +1069,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         yield* fileSystem.makeDirectory(path.join(repo, ".git"));
         yield* fileSystem.writeFileString(
           path.join(repo, ".git", "config"),
-          '[core]\n\tbare = false\n[remote "origin"]\n\turl = git@github.com:pingdotgg/t3code.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n',
+          '[core]\n\tbare = false\n[remote "origin"]\n\turl = git@github.com:A-L-L-A-H/the-subject.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n',
         );
         const worktreeGitDir = path.join(repo, ".git", "worktrees", "wt");
         yield* fileSystem.makeDirectory(worktreeGitDir, { recursive: true });
@@ -1084,7 +1084,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         yield* fileSystem.makeDirectory(submoduleGitDir, { recursive: true });
         yield* fileSystem.writeFileString(
           path.join(submoduleGitDir, "config"),
-          '[remote "origin"]\n\turl = ssh://gitlab.com/pingdotgg/libs/vendor.git\n',
+          '[remote "origin"]\n\turl = ssh://gitlab.com/A-L-L-A-H/libs/vendor.git\n',
         );
         yield* fileSystem.writeFileString(
           path.join(submodule, ".git"),
@@ -1097,7 +1097,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         yield* fileSystem.makeDirectory(worktreeOnlyGitDir, { recursive: true });
         yield* fileSystem.writeFileString(
           path.join(worktreeOnly, ".git", "config"),
-          '[remote "origin"]\n\turl = git@github.com:pingdotgg/other.git\n',
+          '[remote "origin"]\n\turl = git@github.com:A-L-L-A-H/other.git\n',
         );
         yield* fileSystem.writeFileString(path.join(worktreeOnlyGitDir, "commondir"), "../..\n");
         yield* fileSystem.writeFileString(
@@ -1158,14 +1158,14 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         ).toEqual([
           {
             path: worktreeOnly,
-            git: { remoteKey: "github.com/pingdotgg/other", repository: "pingdotgg/other" },
+            git: { remoteKey: "github.com/A-L-L-A-H/other", repository: "A-L-L-A-H/other" },
             threadCount: 1,
           },
           {
             path: submodule,
             git: {
-              remoteKey: "gitlab.com/pingdotgg/libs/vendor",
-              repository: "pingdotgg/libs/vendor",
+              remoteKey: "gitlab.com/A-L-L-A-H/libs/vendor",
+              repository: "A-L-L-A-H/libs/vendor",
             },
             threadCount: 1,
           },
@@ -1173,7 +1173,10 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           { path: plain, git: null, threadCount: 1 },
           {
             path: repo,
-            git: { remoteKey: "github.com/pingdotgg/t3code", repository: "pingdotgg/t3code" },
+            git: {
+              remoteKey: "github.com/A-L-L-A-H/the-subject",
+              repository: "A-L-L-A-H/the-subject",
+            },
             threadCount: 2,
           },
         ]);
@@ -1196,7 +1199,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           yield* fileSystem.makeDirectory(bareGitDir);
           yield* fileSystem.writeFileString(
             path.join(bareGitDir, "config"),
-            '[core] bare = "true" ; bare repository\n[remote "origin"]\nurl = git@github.com:pingdotgg/t3code.git\n',
+            '[core] bare = "true" ; bare repository\n[remote "origin"]\nurl = git@github.com:A-L-L-A-H/the-subject.git\n',
           );
           const dev = path.join(bare, "dev");
           const prod = path.join(bare, "prod");
@@ -1234,7 +1237,10 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
 
           const input = { claudeHomePath, codexHomePath, configBaseDir };
           const result = yield* runScan(input);
-          const git = { remoteKey: "github.com/pingdotgg/t3code", repository: "pingdotgg/t3code" };
+          const git = {
+            remoteKey: "github.com/A-L-L-A-H/the-subject",
+            repository: "A-L-L-A-H/the-subject",
+          };
           expect(
             result.candidates.map((candidate) => ({ path: candidate.path, git: candidate.git })),
           ).toEqual([
@@ -1429,7 +1435,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         const codexHomePath = yield* makeTempDir("t3code-codex-home-");
         const realBaseDir = yield* fileSystem.realPath(yield* makeTempDir("t3code-scanner-base-"));
         const linkParent = yield* makeTempDir("t3code-scanner-links-");
-        const configBaseDir = path.join(linkParent, "t3-home");
+        const configBaseDir = path.join(linkParent, "thesubject-home");
         yield* fileSystem.symlink(realBaseDir, configBaseDir);
 
         const worktreeCwd = path.join(realBaseDir, "worktrees", "t3code", "wt-4");
@@ -1457,7 +1463,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         );
         const realBaseDir = yield* fileSystem.realPath(yield* makeTempDir("t3code-scanner-base-"));
         const linkParent = yield* makeTempDir("t3code-scanner-links-");
-        const configBaseDir = path.join(linkParent, "t3-home");
+        const configBaseDir = path.join(linkParent, "thesubject-home");
         yield* fileSystem.symlink(realBaseDir, configBaseDir);
         const projectLink = path.join(realBaseDir, "project-link");
         yield* fileSystem.symlink(projectDir, projectLink);
@@ -2211,9 +2217,9 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           let realBaseDir = configBaseDir;
           if (layout === "symlinked into Downloads") {
             // A Downloads folder is scratch, so only the base's real spelling tells the sandbox apart.
-            realBaseDir = path.join(homeDir, "Downloads", "t3-data");
+            realBaseDir = path.join(homeDir, "Downloads", "thesubject-data");
             yield* fileSystem.makeDirectory(realBaseDir, { recursive: true });
-            configBaseDir = path.join(homeDir, "t3-link");
+            configBaseDir = path.join(homeDir, "thesubject-link");
             yield* fileSystem.symlink(realBaseDir, configBaseDir);
           }
           const projectDir = path.join(homeDir, "code", "my-project");
@@ -3438,7 +3444,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")(
           else
             yield* fileSystem.writeFileString(
               configPath,
-              `[remote "origin"]\n\turl = git@github.com:pingdotgg/repo-${index}.git\n`,
+              `[remote "origin"]\n\turl = git@github.com:A-L-L-A-H/repo-${index}.git\n`,
             );
           yield* writeTranscript({
             filePath: path.join(claudeHomePath, "projects", `-slug-${index}`, "a.jsonl"),
@@ -3472,12 +3478,12 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")(
           ).toEqual([
             {
               path: repos[2],
-              git: { remoteKey: "github.com/pingdotgg/repo-2", repository: "pingdotgg/repo-2" },
+              git: { remoteKey: "github.com/A-L-L-A-H/repo-2", repository: "A-L-L-A-H/repo-2" },
             },
             { path: repos[1], git: { remoteKey: null, repository: null } },
             {
               path: repos[0],
-              git: { remoteKey: "github.com/pingdotgg/repo-0", repository: "pingdotgg/repo-0" },
+              git: { remoteKey: "github.com/A-L-L-A-H/repo-0", repository: "A-L-L-A-H/repo-0" },
             },
           ]);
         }
@@ -3631,7 +3637,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")(
           yield* fileSystem.remove(configPath);
           yield* fileSystem.writeFileString(
             configPath,
-            `[remote "origin"]\n\turl = git@github.com:pingdotgg/unblocked.git\n`,
+            `[remote "origin"]\n\turl = git@github.com:A-L-L-A-H/unblocked.git\n`,
           );
           expect(yield* gitOfScan(scanner.scan), "a blocked path is skipped for a while").toEqual([
             { remoteKey: null, repository: null },
@@ -3639,7 +3645,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")(
 
           yield* TestClock.adjust("10 minutes");
           expect(yield* gitOfScan(scanner.scan)).toEqual([
-            { remoteKey: "github.com/pingdotgg/unblocked", repository: "pingdotgg/unblocked" },
+            { remoteKey: "github.com/A-L-L-A-H/unblocked", repository: "A-L-L-A-H/unblocked" },
           ]);
         }).pipe(Effect.provide(layerScannerTest({ claudeHomePath, codexHomePath })));
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),

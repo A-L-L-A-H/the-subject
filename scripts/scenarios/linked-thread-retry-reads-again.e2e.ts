@@ -14,8 +14,8 @@ const decodePairing = Schema.decodeEffect(
 test(
   "Try again immediately reads a linked thread once it is reachable",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("primary");
+  async ({ thesubject, app, browser, screen }) => {
+    await thesubject.project("primary");
     const origin = app.baseUrl ?? "";
     const server = startSecondServer(origin);
     try {
@@ -93,7 +93,7 @@ test(
         };
       });
 
-      await t3.open(`/linked/${via}/${linked}/${thread.threadId}`);
+      await thesubject.open(`/linked/${via}/${linked}/${thread.threadId}`);
       await screen.getByRole("button", "Try again", { exact: true }).tap();
       await app.screenshot("after-trying-again");
       // The automatic retry waits 15 seconds. This checks the user's explicit retry.

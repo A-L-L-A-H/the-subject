@@ -175,9 +175,9 @@ it("opens a linked Linear issue from an inactive thread's sidebar badge", async 
       pullRequests: [
         {
           host: "github.com",
-          repository: "pingdotgg/subjectcode",
+          repository: "A-L-L-A-H/the-subject",
           number: 124,
-          url: "https://github.com/pingdotgg/subjectcode/pull/124",
+          url: "https://github.com/A-L-L-A-H/the-subject/pull/124",
           source: "manual",
           linkedAt: "2026-01-01T00:00:00.000Z",
           snapshot: null,
@@ -237,9 +237,9 @@ it("opens a linked Linear issue from an inactive thread's sidebar badge", async 
         ? []
         : [
             {
-              repository: "pingdotgg/subjectcode",
+              repository: "A-L-L-A-H/the-subject",
               number: 124,
-              url: "https://github.com/pingdotgg/subjectcode/pull/124",
+              url: "https://github.com/A-L-L-A-H/the-subject/pull/124",
               title: "Fix keyboard shortcuts",
               state: "open",
               isDraft: false,
@@ -1360,7 +1360,7 @@ it("/clear after an unresolved context reference shows plain send during a runni
   await using view = await renderRunningThread("clear-dangling-reference");
   await userEvent.click(view.editor);
   const clipboardData = new DataTransfer();
-  clipboardData.setData("text/plain", "[Reply](t3-context://v1/response/response_gone) ");
+  clipboardData.setData("text/plain", "[Reply](thesubject-context://v1/response/response_gone) ");
   view.editor
     .element()
     .dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));

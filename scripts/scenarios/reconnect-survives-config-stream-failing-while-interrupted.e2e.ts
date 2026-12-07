@@ -10,9 +10,9 @@ interface Fault {
 test(
   "The app reconnects after its config stream fails while interrupted",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({
       project,
       title: "Earlier work",
       messages: ["Print the JSON"],
@@ -62,7 +62,7 @@ test(
       };
     });
     await browser.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-    await t3.open(thread);
+    await thesubject.open(thread);
 
     const reply = screen.getByText("The command printed one JSON line.");
     await expect(reply.first()).toBeVisible();

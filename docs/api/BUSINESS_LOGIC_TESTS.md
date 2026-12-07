@@ -31,5 +31,5 @@
 
 ## 3. Verification Scope Boundaries
 
-- Integration HTTP tests in `governanceHttp.test.ts` use in-memory `:memory:` SQLite + real `EnvironmentAuth` bearer sessions + injected `WorktreePortProber` over `HttpRouter.toWebHandler` rather than hitting external paid LLM APIs or live `T3 Code` processes.
+- Integration HTTP tests in `governanceHttp.test.ts` use in-memory `:memory:` SQLite + real `EnvironmentAuth` bearer sessions + injected `WorktreePortProber` over `HttpRouter.toWebHandler` rather than hitting external paid LLM APIs or live `The Subject` processes.
 - Additional repository quality gate `bun x vp run check:changed` verifies formatting, linting, typecheck, and changed-package tests prior to merge.

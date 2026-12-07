@@ -2,7 +2,7 @@
  * Web auth adapter for The Subject
  *
  * Uses thesubject_session cookie with HMAC tokens from server SessionStore.
- * No dependency on Clerk or T3 Connect.
+ * No dependency on Clerk or The Subject Connect.
  */
 
 export interface WebAuthConfig {

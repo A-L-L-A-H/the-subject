@@ -34,8 +34,8 @@ const linkEnvironments = Effect.fn("scenario.linkEnvironments")(function* (
 test(
   "Connect to interact opens the editable thread before a silent fallback times out",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("primary");
+  async ({ thesubject, app, browser, screen }) => {
+    await thesubject.project("primary");
     const primary = app.baseUrl ?? "";
     const secondServer = startSecondServer(primary);
     try {
@@ -70,7 +70,7 @@ test(
         };
       }, alternate.origin);
 
-      await t3.open(`/linked/${via}/${target}/${thread.threadId}`);
+      await thesubject.open(`/linked/${via}/${target}/${thread.threadId}`);
       await screen.getByRole("heading", "Linked handoff").waitFor();
       await screen.getByRole("button", "Connect to interact").tap();
 

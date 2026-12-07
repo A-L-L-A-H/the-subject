@@ -47,10 +47,10 @@ async function readAlongBook() {
 test(
   "An EPUB narration decoding error after playback starts is shown in the preview",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo", { "read-along.epub": await readAlongBook() });
-    const thread = await t3.thread({ project, title: "Read a book", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo", { "read-along.epub": await readAlongBook() });
+    const thread = await thesubject.thread({ project, title: "Read a book", messages: ["Start"] });
+    await thesubject.open(thread);
     await screen.getByText("fixture turn complete", { exact: false }).waitFor();
     await browser.keyboard.press("Control+p");
     await screen.getByPlaceholder("Search files…").fill("read-along.epub");

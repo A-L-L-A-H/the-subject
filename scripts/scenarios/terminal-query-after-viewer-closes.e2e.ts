@@ -36,10 +36,14 @@ const timer = setInterval(() => {
 test(
   "A second viewer answers terminal queries after the first viewer closes during a pending write",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     await browser.emulateMedia({ colorScheme: "dark" });
-    const project = await t3.project("demo", { "cursor-probe.mjs": PROBE });
-    const thread = await t3.thread({ project, title: "Shared terminal", messages: ["hello"] });
+    const project = await thesubject.project("demo", { "cursor-probe.mjs": PROBE });
+    const thread = await thesubject.thread({
+      project,
+      title: "Shared terminal",
+      messages: ["hello"],
+    });
     const read = (name: string) =>
       runPromise(
         Effect.gen(function* () {
@@ -69,7 +73,7 @@ test(
       };
     });
 
-    await t3.open(thread);
+    await thesubject.open(thread);
     const toggle = screen.getByRole("button", "Toggle terminal drawer");
     const first = screen.getByLabel("Terminal input");
     await browser.evaluate(() => {

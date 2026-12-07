@@ -12,9 +12,9 @@ const decodeCredential = Schema.decodeUnknownSync(Schema.Struct({ credential: Sc
 test(
   "A closed linked-thread tab does not take over the conversation when pairing finishes",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("primary");
-    const parent = await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("primary");
+    const parent = await thesubject.thread({
       project,
       title: "Current work",
       messages: ["Keep this conversation open"],
@@ -114,7 +114,7 @@ test(
         await route.continue();
       });
       try {
-        await t3.open(parent);
+        await thesubject.open(parent);
         await screen.getByText(linkedPrompt, { exact: true }).waitFor();
         const originalUrl = await browser.url();
         await screen.getByRole("button", "Connect to interact", { exact: true }).tap();

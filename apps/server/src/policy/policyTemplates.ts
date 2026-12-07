@@ -76,7 +76,7 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "Clients",
     title: "Allowed clients",
-    help: "What may connect to The Subject on this machine.\n\nWithout Remote, The Subject only listens on this machine, does not create pairing links, signs out devices that paired earlier, and turns T3 Connect off. Check at least one client.\n\nDisabled or Not Configured: no restriction.",
+    help: "What may connect to The Subject on this machine.\n\nWithout Remote, The Subject only listens on this machine, does not create pairing links, signs out devices that paired earlier, and turns The Subject Connect off. Check at least one client.\n\nDisabled or Not Configured: no restriction.",
     elements: [
       {
         kind: "checkbox",
@@ -96,15 +96,15 @@ const policies = (): ReadonlyArray<Policy> => [
         kind: "checkbox",
         list: "Clients",
         name: "remote",
-        label: "Remote: phones, other computers, app.t3.codes",
+        label: "Remote: phones, other computers, app.thesubject.codes",
         defaultChecked: false,
       },
     ],
   },
   {
     id: "Connect",
-    title: "Allow T3 Connect",
-    help: "Disabled turns T3 Connect off and unlinks this machine. Other remote access still follows Allowed clients.\n\nEnabled or Not Configured leaves T3 Connect available.",
+    title: "Allow The Subject Connect",
+    help: "Disabled turns The Subject Connect off and unlinks this machine. Other remote access still follows Allowed clients.\n\nEnabled or Not Configured leaves The Subject Connect available.",
     toggle: "Connect",
   },
   {
@@ -351,7 +351,7 @@ const nullPath = (
   return undefined;
 };
 
-/** A device configuration profile that installs `document` for `com.t3tools.t3code`. */
+/** A device configuration profile that installs `document` for `com.thesubject.thesubject`. */
 export function macosProfile(
   document: ManagedPolicyDocument,
   uuids: { readonly profile: string; readonly payload: string },
@@ -372,8 +372,8 @@ export function macosProfile(
     PayloadContent: [
       {
         PayloadDisplayName: "The Subject policy",
-        PayloadIdentifier: `com.t3tools.t3code.policy.${uuids.payload}`,
-        PayloadType: "com.t3tools.t3code",
+        PayloadIdentifier: `com.thesubject.thesubject.policy.${uuids.payload}`,
+        PayloadType: "com.thesubject.thesubject",
         PayloadUUID: uuids.payload,
         PayloadVersion: 1,
         ...document,
@@ -381,7 +381,7 @@ export function macosProfile(
     ],
     PayloadDescription: "Configures The Subject for every user on this Mac.",
     PayloadDisplayName: `The Subject policy for ${document.organization}`,
-    PayloadIdentifier: `com.t3tools.t3code.policy`,
+    PayloadIdentifier: `com.thesubject.thesubject.policy`,
     PayloadOrganization: document.organization,
     PayloadScope: "System",
     PayloadType: "Configuration",

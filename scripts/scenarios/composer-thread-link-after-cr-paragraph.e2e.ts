@@ -6,24 +6,24 @@ import { test, WEB } from "./t3.ts";
 test(
   "A pasted thread link after a carriage-return blank line becomes a chip",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const linked = await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const linked = await thesubject.thread({
       project,
       title: "Release notes",
       messages: ["Draft the notes"],
     });
-    const thread = await t3.thread({
+    const thread = await thesubject.thread({
       project,
       title: "Follow-up",
       messages: ["Start a follow-up"],
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
     const composer = screen.getByRole("textbox");
     await composer.tap();
     await browser.evaluate((threadId: string) => {
       const environmentId = decodeURIComponent(window.location.pathname.split("/")[1]!);
-      const href = `t3-thread://v2/${environmentId}/${threadId}`;
+      const href = `thesubject-thread://v2/${environmentId}/${threadId}`;
       const clipboardData = new DataTransfer();
       clipboardData.setData("text/plain", `First paragraph \`\r\r<${href}>\rSecond paragraph \``);
       const editor = document.activeElement;

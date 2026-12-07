@@ -62,7 +62,7 @@ const make = Effect.gen(function* () {
   const isProtectedPathTarget = (target: string): boolean => {
     const norm = normalizeForMatch(target);
     if (norm.includes(auditRootNorm)) return true;
-    if (norm.includes(".t3/userdata")) return true;
+    if (norm.includes(".t3/userdata") || norm.includes(".subject/userdata")) return true;
     return false;
   };
 

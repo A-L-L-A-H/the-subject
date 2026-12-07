@@ -74,10 +74,10 @@ export function RelayClientInstallDialog() {
           <DialogDescription>
             {isInstalling
               ? gt(
-                  "The Subject is preparing this environment for secure access through T3 Connect.",
+                  "The Subject is preparing this environment for secure access through The Subject Connect.",
                 )
               : gt(
-                  "The Subject needs the relay client to make this environment available through T3 Connect.",
+                  "The Subject needs the relay client to make this environment available through The Subject Connect.",
                 )}
           </DialogDescription>
         </DialogHeader>

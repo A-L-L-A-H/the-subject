@@ -11,12 +11,12 @@ const PICKED = "picker-note.txt";
 test(
   "A slow citation leaves the newer file picker choice active",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", {
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", {
       [`notes/${CITED}`]: "Text from the earlier citation",
       [PICKED]: "Text from the newer choice",
     });
-    const thread = await t3.thread({
+    const thread = await thesubject.thread({
       project,
       title: "File preview order",
       messages: [`See :codex-file-citation{path="${CITED}" line_range_start="1"}`],
@@ -70,7 +70,7 @@ test(
     }, CITED);
 
     const activeTab = browser.locator('[data-active-tab="true"]');
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByRole("button", /^Agent See/).tap();
     await screen.getByRole("link", /^cited-note\.txt/).tap();
     await browser.evaluate(async () => {

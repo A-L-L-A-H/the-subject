@@ -12,7 +12,9 @@ export const FEEDBACK_TRACE_TURNS = 5;
 
 const reportFields = {
   kind: AgentFeedbackKind,
-  subject: Schema.String.annotate({ description: "T3 tool name, `t3` command, or `general`." }),
+  subject: Schema.String.annotate({
+    description: "T3 tool name, `thesubject` command, or `general`.",
+  }),
   expected: FeedbackText,
   actual: FeedbackText,
   workaround: FeedbackText.annotate({ description: "What you did instead, or empty." }),
@@ -81,7 +83,7 @@ export type FeedbackSource = "mcp" | "cli";
 
 // Requested reports count when their card is shown, unprompted ones when stored.
 export const MAX_REPORTS_PER_TURN = 3;
-// Reports from no turn, such as `t3 feedback`, have no turn to count in.
+// Reports from no turn, such as `thesubject feedback`, have no turn to count in.
 export const MAX_REPORTS_OUTSIDE_TURNS_PER_HOUR = 10;
 
 export class FeedbackLimitError extends Schema.TaggedError<FeedbackLimitError>()(
@@ -120,46 +122,46 @@ export class FeedbackStorageError extends Schema.TaggedError<FeedbackStorageErro
   }
 }
 
-/** The MCP client label `t3 feedback` signs in with, so its reports count as `cli`. */
-export const FEEDBACK_CLI_CLIENT_LABEL = "t3 feedback cli";
+/** The MCP client label `thesubject feedback` signs in with, so its reports count as `cli`. */
+export const FEEDBACK_CLI_CLIENT_LABEL = "thesubject feedback cli";
 
-/** Listed `t3` command paths a report may name. A CLI test keeps this in step with binCli. */
+/** Listed `thesubject` command paths a report may name. A CLI test keeps this in step with binCli. */
 export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "t3",
   "thesubject help",
-  "t3 serve",
-  "t3 app",
-  "t3 pair",
-  "t3 auth",
-  "t3 auth connect-device",
-  "t3 auth connect-device approve",
-  "t3 auth connect-device list",
-  "t3 auth connect-device revoke",
-  "t3 auth pairing",
-  "t3 auth pairing create",
-  "t3 auth pairing list",
-  "t3 auth pairing revoke",
-  "t3 auth session",
-  "t3 auth session issue",
-  "t3 auth session list",
-  "t3 auth session revoke",
-  "t3 environment",
-  "t3 environment link",
-  "t3 environment list",
-  "t3 environment unlink",
+  "thesubject serve",
+  "thesubject app",
+  "thesubject pair",
+  "thesubject auth",
+  "thesubject auth connect-device",
+  "thesubject auth connect-device approve",
+  "thesubject auth connect-device list",
+  "thesubject auth connect-device revoke",
+  "thesubject auth pairing",
+  "thesubject auth pairing create",
+  "thesubject auth pairing list",
+  "thesubject auth pairing revoke",
+  "thesubject auth session",
+  "thesubject auth session issue",
+  "thesubject auth session list",
+  "thesubject auth session revoke",
+  "thesubject environment",
+  "thesubject environment link",
+  "thesubject environment list",
+  "thesubject environment unlink",
   "t3 browser",
   "t3 browser setup",
-  "t3 project",
-  "t3 project add",
-  "t3 project remove",
-  "t3 project rename",
-  "t3 thread",
-  "t3 thread list",
-  "t3 thread start",
-  "t3 thread send",
-  "t3 thread show",
-  "t3 feedback",
-  "t3 feedback list",
+  "thesubject project",
+  "thesubject project add",
+  "thesubject project remove",
+  "thesubject project rename",
+  "thesubject thread",
+  "thesubject thread list",
+  "thesubject thread start",
+  "thesubject thread send",
+  "thesubject thread show",
+  "thesubject feedback",
+  "thesubject feedback list",
   "t3 workflow",
   "t3 workflow start",
   "t3 workflow list",
@@ -175,7 +177,7 @@ export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "t3 workflow store set",
   "t3 workflow store delete",
   "thesubject up",
-  "t3 status",
+  "thesubject status",
   "thesubject service",
   "thesubject service install",
   "thesubject service restart",
@@ -185,50 +187,50 @@ export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "thesubject update",
   "thesubject install",
   "thesubject uninstall",
-  "t3 theme",
-  "t3 theme set",
-  "t3 theme clear",
-  "t3 theme show",
+  "thesubject theme",
+  "thesubject theme set",
+  "thesubject theme clear",
+  "thesubject theme show",
   "t3 trace",
   "t3 trace summary",
-  "t3 doctor",
+  "thesubject doctor",
   "t3 policy",
   "t3 policy show",
   "t3 policy check",
   "t3 policy templates",
   "t3 policy settings",
-  "t3 triage",
-  "t3 connect",
-  "t3 connect link",
-  "t3 connect login",
-  "t3 connect logout",
-  "t3 connect publish",
-  "t3 connect status",
-  "t3 connect unlink",
+  "thesubject triage",
+  "thesubject connect",
+  "thesubject connect link",
+  "thesubject connect login",
+  "thesubject connect logout",
+  "thesubject connect publish",
+  "thesubject connect status",
+  "thesubject connect unlink",
 ];
 
 export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
 export const FEEDBACK_SUBJECT_MESSAGE =
-  "Set subject to the exact T3 tool name, the t3 command, or `general`.";
+  "Set subject to the exact T3 tool name, the thesubject command, or `general`.";
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
-// Codex also registers `t3-code-direct` for T3 tools it keeps out of Code Mode.
+// Codex also registers `thesubject-code-direct` for T3 tools it keeps out of Code Mode.
 const T3_PREFIX = /^(?:mcp__t3[-_]?code(?:[-_]direct)?__|t3[-_]?code(?:[-_]direct)?[.:/])/iu;
 
 /** The bare name of a registered T3 tool however a provider prefixed it, else undefined. */
 export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>) => {
   const tool = resolveSubjectMcpToolId(name) ?? name.replace(T3_PREFIX, "");
   if (toolNames.includes(tool)) return tool;
-  // OpenCode 2 prefixes tools with `t3-code-<thread>_`, underscores and all: the longest name wins.
-  if (!/^t3-code-/iu.test(name)) return undefined;
+  // OpenCode 2 prefixes tools with `thesubject-code-<thread>_`, underscores and all: the longest name wins.
+  if (!/^thesubject-code-/iu.test(name)) return undefined;
   return toolNames
     .filter((candidate) => name.endsWith(`_${candidate}`))
     .toSorted((a, b) => b.length - a.length)[0];
 };
 
-/** The stored subject, or undefined when the value names no T3 tool, `t3` command, or `general`. */
+/** The stored subject, or undefined when the value names no T3 tool, `thesubject` command, or `general`. */
 export const resolveFeedbackSubject = (value: string, toolNames: ReadonlyArray<string>) => {
   const subject = value.trim();
   if (subject === "general" || T3_CLI_COMMANDS.includes(subject)) return subject;

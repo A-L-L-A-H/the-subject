@@ -11,10 +11,14 @@ const log = `Event 1\n${"x\n".repeat(1_200_000)}Last event`;
 test(
   "Streamed previews copy the full file, including when the browser rejects an async write",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("logs", { "events.csv": csv, "events.log": log });
-    const thread = await t3.thread({ project, title: "Review events", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("logs", { "events.csv": csv, "events.log": log });
+    const thread = await thesubject.thread({
+      project,
+      title: "Review events",
+      messages: ["Start"],
+    });
+    await thesubject.open(thread);
     await screen.getByRole("textbox", "Message Review events").waitFor();
 
     await browser.evaluate(() => {

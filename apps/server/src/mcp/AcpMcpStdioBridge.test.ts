@@ -423,7 +423,7 @@ describe("AcpMcpStdioBridge", () => {
       const fiber = yield* mcpToolSession({
         endpoint: "http://127.0.0.1:1/mcp",
         authorization: "Bearer bridge-test",
-        clientName: "t3-code-acp-cli",
+        clientName: "thesubject-code-acp-cli",
         fetchImplementation: pendingFetch(started),
       }).pipe(
         Effect.flatMap((session) => session.call("orchestrator_capabilities", {})),
@@ -443,7 +443,7 @@ describe("AcpMcpStdioBridge", () => {
       const result = yield* mcpToolSession({
         endpoint: "http://127.0.0.1:1/mcp",
         authorization: "Bearer bridge-test",
-        clientName: "t3-code-acp-cli",
+        clientName: "thesubject-code-acp-cli",
         fetchImplementation: async (_url, init) => {
           if (init?.method === "DELETE") return new Response(null, { status: 204 });
           const message = JSON.parse(String(init?.body)) as (typeof sent)[number];
@@ -478,7 +478,7 @@ describe("AcpMcpStdioBridge", () => {
       const error = yield* mcpToolSession({
         endpoint: "http://127.0.0.1:1/mcp",
         authorization: "Bearer bridge-test",
-        clientName: "t3-thread-cli",
+        clientName: "thesubject-thread-cli",
         fetchImplementation: async (_url, init) => {
           if (init?.method === "DELETE") return new Response(null, { status: 204 });
           const message = JSON.parse(String(init?.body)) as { id?: unknown; method?: string };
@@ -518,32 +518,34 @@ describe("AcpMcpStdioBridge", () => {
     }),
   );
 
-  it.effect("forwards t3-tool-exposure when toolExposure is configured on the stdio bridge", () =>
-    Effect.gen(function* () {
-      const seenHeaders: Array<string | null> = [];
-      const input = new NodeStream.PassThrough();
-      const written: Array<string> = [];
-      const bridge = runAcpMcpStdioBridge({
-        endpoint: "http://127.0.0.1:1/mcp",
-        authorization: "Bearer bridge-test",
-        toolExposure: "deferred-proxy",
-        input,
-        output: {
-          write: (chunk: string) => {
-            written.push(chunk);
+  it.effect(
+    "forwards thesubject-tool-exposure when toolExposure is configured on the stdio bridge",
+    () =>
+      Effect.gen(function* () {
+        const seenHeaders: Array<string | null> = [];
+        const input = new NodeStream.PassThrough();
+        const written: Array<string> = [];
+        const bridge = runAcpMcpStdioBridge({
+          endpoint: "http://127.0.0.1:1/mcp",
+          authorization: "Bearer bridge-test",
+          toolExposure: "deferred-proxy",
+          input,
+          output: {
+            write: (chunk: string) => {
+              written.push(chunk);
+            },
           },
-        },
-        fetchImplementation: async (_url, init) => {
-          seenHeaders.push(
-            new Request("http://127.0.0.1:1/mcp", init).headers.get("t3-tool-exposure"),
-          );
-          return Response.json({ jsonrpc: "2.0", id: 1, result: { tools: [] } });
-        },
-      });
-      input.end(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })}\n`);
-      yield* bridge;
-      expect(seenHeaders).toEqual(["deferred-proxy"]);
-      expect(written).toHaveLength(1);
-    }),
+          fetchImplementation: async (_url, init) => {
+            seenHeaders.push(
+              new Request("http://127.0.0.1:1/mcp", init).headers.get("thesubject-tool-exposure"),
+            );
+            return Response.json({ jsonrpc: "2.0", id: 1, result: { tools: [] } });
+          },
+        });
+        input.end(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })}\n`);
+        yield* bridge;
+        expect(seenHeaders).toEqual(["deferred-proxy"]);
+        expect(written).toHaveLength(1);
+      }),
   );
 });

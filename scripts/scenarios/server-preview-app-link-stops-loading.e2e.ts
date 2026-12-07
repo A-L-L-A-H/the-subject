@@ -15,7 +15,7 @@ const PAGE = `<!doctype html>
 test(
   "An app link clicked in the Browser leaves the page shown and loaded",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     const server = NodeHttp.createServer((_request, response) => {
       response.writeHead(200, { "content-type": "text/html" });
       response.end(PAGE);
@@ -25,9 +25,9 @@ test(
       const address = server.address();
       if (address === null || typeof address === "string") throw new Error("No page port.");
       const url = `http://127.0.0.1:${address.port}/`;
-      const project = await t3.project("demo");
-      const thread = await t3.thread({ project, title: "Note check", messages: ["first"] });
-      await t3.open(thread);
+      const project = await thesubject.project("demo");
+      const thread = await thesubject.thread({ project, title: "Note check", messages: ["first"] });
+      await thesubject.open(thread);
 
       await screen.getByRole("button", "Toggle right panel").tap();
       await screen.getByRole("button", "Browser B").tap();

@@ -9,7 +9,7 @@ import * as GitHubRest from "./GitHubRest.ts";
 describe("starred", () => {
   it.effect("checks and stars only a valid repository, true only on 204", () => {
     const paths: Array<string> = [];
-    const starred = new Set(["user/starred/pingdotgg/subjectcode"]);
+    const starred = new Set(["user/starred/A-L-L-A-H/the-subject"]);
     const api = Layer.mock(GitHubRest.GitHubRest)({
       rest: (input) => {
         paths.push(`${input.method ?? "GET"} ${input.path}`);
@@ -32,19 +32,19 @@ describe("starred", () => {
     return Effect.gen(function* () {
       const isStarred = yield* makeIsRepositoryStarred;
       const star = yield* makeStarRepository;
-      assert.isTrue(yield* isStarred("github.com", "pingdotgg/subjectcode"));
-      assert.isFalse(yield* isStarred("github.com", "pingdotgg/uploadthing"));
-      assert.isFalse(yield* isStarred("github.com", "pingdotgg/subjectcode/../../user"));
+      assert.isTrue(yield* isStarred("github.com", "A-L-L-A-H/the-subject"));
+      assert.isFalse(yield* isStarred("github.com", "A-L-L-A-H/uploadthing"));
+      assert.isFalse(yield* isStarred("github.com", "A-L-L-A-H/the-subject/../../user"));
       assert.isFalse(yield* isStarred("github.com", "../repos"));
-      assert.isTrue(yield* star("github.com", "pingdotgg/subjectcode"));
-      assert.isFalse(yield* star("github.com", "pingdotgg/uploadthing"));
-      assert.isFalse(yield* star("github.com", "pingdotgg/subjectcode/../../user"));
+      assert.isTrue(yield* star("github.com", "A-L-L-A-H/the-subject"));
+      assert.isFalse(yield* star("github.com", "A-L-L-A-H/uploadthing"));
+      assert.isFalse(yield* star("github.com", "A-L-L-A-H/the-subject/../../user"));
       assert.isFalse(yield* star("github.com", "../repos"));
       assert.deepStrictEqual(paths, [
-        "GET user/starred/pingdotgg/subjectcode",
-        "GET user/starred/pingdotgg/uploadthing",
-        "PUT user/starred/pingdotgg/subjectcode",
-        "PUT user/starred/pingdotgg/uploadthing",
+        "GET user/starred/A-L-L-A-H/the-subject",
+        "GET user/starred/A-L-L-A-H/uploadthing",
+        "PUT user/starred/A-L-L-A-H/the-subject",
+        "PUT user/starred/A-L-L-A-H/uploadthing",
       ]);
     }).pipe(Effect.provide(api));
   });

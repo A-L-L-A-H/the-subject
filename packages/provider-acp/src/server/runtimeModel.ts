@@ -1130,7 +1130,7 @@ function acpMcpFallbackInput(value: string | undefined): Record<string, unknown>
   return undefined;
 }
 
-// The MCP server answers to both the legacy t3-code name and the current subject-code name.
+// The MCP server answers to both the legacy thesubject-code name and the current subject-code name.
 const T3_MCP_SERVER_NAME = /^(?:t3[-_ ]?code|subject[-_ ]?code)$/i;
 
 // Known T3 inventory gates matches, so server-name separators can stay loose. Kiro titles "@subject-code/<tool>".

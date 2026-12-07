@@ -308,17 +308,17 @@ static inline void load_data(u8* dest, const u8* src, size_t n) {
     ret_kw name##_unchecked(wasm_rt_local_memory_base, mem, addr, val1, val2); \
   }
 
-#define DEFINE_LOAD(name, t1, t2, t3, force_read)                             \
-  static inline t3 name##_unchecked(uint8_t* const wasm_rt_local_memory_base, \
+#define DEFINE_LOAD(name, t1, t2, thesubject, force_read)                             \
+  static inline thesubject name##_unchecked(uint8_t* const wasm_rt_local_memory_base, \
                                     wasm_rt_memory_t* mem, u64 addr) {        \
     t1 result;                                                                \
     wasm_rt_memcpy(&result, MEM_ADDR_MEMOP(mem, addr, sizeof(t1)),            \
                    sizeof(t1));                                               \
-    t3 ret = (t3)(t2)result;                                                  \
+    thesubject ret = (t3)(t2)result;                                                  \
     force_read(ret);                                                          \
     return ret;                                                               \
   }                                                                           \
-  DEF_MEM_CHECKS0(name, _, t1, return, t3)
+  DEF_MEM_CHECKS0(name, _, t1, return, thesubject)
 
 #define DEFINE_STORE(name, t1, t2)                                     \
   static inline void name##_unchecked(                                 \

@@ -76,10 +76,10 @@ async function download(url, file) {
 }
 
 async function install(dir, key) {
-  const archive = `subject-${version}-${key}.${process.platform === "win32" ? "zip" : "tar.gz"}`;
+  const archive = `thesubject-${version}-${key}.${process.platform === "win32" ? "zip" : "tar.gz"}`;
   const base = (
     process.env.THESUBJECT_RELEASE_BASE_URL ||
-    "https://github.com/pingdotgg/subjectcode/releases/download"
+    "https://github.com/A-L-L-A-H/the-subject/releases/download"
   ).replace(/\/+$/, "");
   const sums = await (await get(`${base}/v${version}/SHA256SUMS`)).text();
   const expected = /^([0-9a-f]{64})\s+\*?(.+)$/im;
@@ -180,7 +180,7 @@ async function main() {
   if (!SUPPORTED.includes(key)) {
     throw new Error(
       `no Subject CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).\n` +
-        "The desktop app is at https://github.com/pingdotgg/subjectcode/releases",
+        "The desktop app is at https://github.com/A-L-L-A-H/the-subject/releases",
     );
   }
   const dir = path.join(subjectHome(), "runtime", "versions", version);

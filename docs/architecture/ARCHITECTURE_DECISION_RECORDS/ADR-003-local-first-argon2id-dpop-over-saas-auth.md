@@ -5,7 +5,7 @@
 
 ## Context
 
-Legacy upstream origins carried Clerk SaaS dependencies (`T3CODE_CLERK_*`), creating external account coupling, offline login blockers, and leaked corporate identity assumptions for local/self-hosted users.
+Legacy upstream origins carried Clerk SaaS dependencies (`THESUBJECT_CLERK_*`), creating external account coupling, offline login blockers, and leaked corporate identity assumptions for local/self-hosted users.
 
 ## Options Considered
 

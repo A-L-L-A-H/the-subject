@@ -475,7 +475,10 @@ function GovernanceDetail({ environmentId }: { readonly environmentId: Environme
             auditResult.entries.map((entry) => (
               <View key={entry.seq} className="gap-1 border-t border-border-subtle px-4 py-3">
                 <View className="flex-row items-center justify-between gap-2">
-                  <Text textRole="footnote" className="font-mono font-t3-semibold text-foreground">
+                  <Text
+                    textRole="footnote"
+                    className="font-mono font-thesubject-semibold text-foreground"
+                  >
                     #{entry.seq} · {entry.decision} · {entry.riskTier}
                   </Text>
                   <Text textRole="caption" className="font-mono text-foreground-muted">
@@ -708,7 +711,10 @@ function GovernanceDetail({ environmentId }: { readonly environmentId: Environme
             ) : null}
             {breakerStatus ? (
               <View className="gap-2 rounded-xl border border-border p-3">
-                <Text textRole="footnote" className="font-mono font-t3-semibold text-foreground">
+                <Text
+                  textRole="footnote"
+                  className="font-mono font-thesubject-semibold text-foreground"
+                >
                   {gt("State: {state}", { state: breakerStatus.evaluation.state })}
                 </Text>
                 <Text textRole="footnote" className="text-foreground-muted">
@@ -820,7 +826,7 @@ function GovernanceDetail({ environmentId }: { readonly environmentId: Environme
                   <Text
                     selectable
                     textRole="footnote"
-                    className="font-mono font-t3-semibold text-foreground"
+                    className="font-mono font-thesubject-semibold text-foreground"
                   >
                     {lease.worktreeId}
                   </Text>

@@ -6,7 +6,7 @@
 
 - **Primary Mark (`BrandMark`):** Rectangular ink-framed monogram **`TS`** cut by a diagonal registration slash (`32x32` viewBox, `2.5px` stroke border, `rx="1"`).
 - **App Icon Asset Pack (Zine Riot):**
-  - Windows ICO: [assets/prod/t3-black-windows.ico](../../assets/prod/t3-black-windows.ico) (bundled into `The-Subject-0.1.13-x64.exe`).
+  - Windows ICO: [assets/prod/thesubject-black-windows.ico](../../assets/prod/thesubject-black-windows.ico) (bundled into `The-Subject-0.1.13-x64.exe`).
   - macOS / Linux / iOS 1024px: `assets/prod/black-{macos,universal,ios}-1024.png`.
   - Web Favicons & PWA: `apps/web/public/{favicon.ico,favicon-16x16.png,favicon-32x32.png,apple-touch-icon.png,icon-192x192.png,icon-512x512.png}`.
 - **Usage Rules:**

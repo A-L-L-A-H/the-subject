@@ -48,9 +48,9 @@ const listen = Effect.fn("scenario.listen")(function* (threadId: string, arg: st
 test(
   "An agent browser's DevTools port is not listed with the thread's servers",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Dev server", messages: ["Start"] });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Dev server", messages: ["Start"] });
     const [serverPort, devToolsPort] = [await freePort(), await freePort()];
     const scope = await runPromise(Scope.make());
     try {
@@ -61,7 +61,7 @@ test(
         ]).pipe(Scope.provide(scope)),
       );
       await browser.setViewport({ width: 1920, height: 1000 });
-      await t3.open(thread);
+      await thesubject.open(thread);
 
       const servers = screen.getByRole("region", "Servers");
       await servers.getByText(`localhost:${serverPort}`).waitFor({ timeout: 60_000 });

@@ -47,7 +47,7 @@
     "sync:pierre-icons": "bun scripts/sync-pierre-file-icons.mjs",
     "generate": "bun scripts/generate-uniwind-themes.mts",
     "generate:highlights": "bun scripts/generate-highlights.mts",
-    "generate:nitro": "cd modules/t3-highlights && nitrogen",
+    "generate:nitro": "cd modules/subject-highlights && nitrogen",
     "eas-build-on-success": "bun scripts/upload-sourcemaps.mts build",
     "test": "vp test run --project unit --project react",
     "typecheck": "effect-tsgo tsrs --noEmit"

@@ -9,10 +9,10 @@ const MESSAGE = "Contact [Support](mailto:support@example.com?subject=Help) for 
 test(
   "A copied message pastes its labelled email link with the address",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Support", messages: [MESSAGE] });
-    await t3.open(thread);
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Support", messages: [MESSAGE] });
+    await thesubject.open(thread);
     // A message sent through the CLI shows collapsed under its sender.
     await screen.getByRole("button", /^Agent Contact/).tap();
     await expect(screen.getByRole("link", "Support")).toBeVisible();
