@@ -1210,17 +1210,9 @@ jobs:
           image="ghcr.io/a-l-l-a-h/the-subject"
 
           if [[ "$CHANNEL" == "stable" ]]; then
-            if [[ "$VERSION" != "1.0.0" ]]; then
-              # The production image path is documented for 1.0.0 only
-              # (docs/operations/03_release.md). A later stable version ships
-              # its GitHub Release, desktop builds and npm launcher; the image
-              # follows once its production path is documented.
-              echo "::notice::Skipping stable Docker publish: the production image path publishes version 1.0.0 only; received $VERSION."
-              exit 0
-            fi
             docker buildx build --pull --push --platform linux/amd64 \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-              --tag "$image:1.0.0" --tag "$image:latest" .
+              --tag "$image:$VERSION" --tag "$image:latest" .
           elif [[ "$CHANNEL" == "nightly" ]]; then
             if [[ -z "$IMMUTABLE_TAG" || ! "$IMMUTABLE_TAG" =~ ^nightly-[0-9]{8}-[1-9][0-9]*-[0-9a-f]{12}$ ]]; then
               echo "Refusing to publish invalid immutable nightly tag: $IMMUTABLE_TAG" >&2
