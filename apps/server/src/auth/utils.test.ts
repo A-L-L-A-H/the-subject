@@ -111,7 +111,7 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 5775,
       host: "127.0.0.1",
-      instanceKey: "/tmp/t3-agent-one",
+      instanceKey: "/tmp/thesubject-agent-one",
       environmentId: "environment-one",
       development: true,
     });
@@ -119,7 +119,7 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 5775,
       host: "127.0.0.1",
-      instanceKey: "/tmp/t3-agent-two",
+      instanceKey: "/tmp/thesubject-agent-two",
       environmentId: "environment-two",
       development: true,
     });
@@ -135,7 +135,7 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 3773,
       host: "192.168.1.50",
-      instanceKey: "/srv/t3-one",
+      instanceKey: "/srv/thesubject-one",
       environmentId: "environment-one",
       development: false,
     });
@@ -143,7 +143,7 @@ describe("session cookie isolation", () => {
       mode: "web",
       port: 5775,
       host: "192.168.1.50",
-      instanceKey: "/srv/t3-two",
+      instanceKey: "/srv/thesubject-two",
       environmentId: "environment-two",
       development: false,
     });

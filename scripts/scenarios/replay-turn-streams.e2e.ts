@@ -5,9 +5,9 @@ import { test, WEB } from "./t3.ts";
 test(
   "A replayed turn streams a reply, shows its tool calls, and finishes",
   WEB,
-  async ({ t3, app, screen }) => {
-    await t3.project("demo", { "src/math.ts": "export const sum = 1 + 1;\n" });
-    await t3.open();
+  async ({ thesubject, app, screen }) => {
+    await thesubject.project("demo", { "src/math.ts": "export const sum = 1 + 1;\n" });
+    await thesubject.open();
 
     await screen.getByRole("textbox").fill("Give me a short tour");
     await screen.getByRole("textbox").press("Enter");

@@ -37,7 +37,7 @@ class LocalTracer extends Context.Reference("@thesubject/shared/relayTracing/Loc
   defaultValue: () => Option.none<Tracer.Tracer>(),
 }) {}
 
-/** Export only T3 Connect spans; wrap local work with {@link withLocalTracing}. */
+/** Export only The Subject Connect spans; wrap local work with {@link withLocalTracing}. */
 export const withRelayClientTracing = <A, E, R>(
   effect: Effect.Effect<A, E, R>,
 ): Effect.Effect<A, E, R> =>

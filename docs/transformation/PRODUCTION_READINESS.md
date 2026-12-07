@@ -14,7 +14,7 @@
 | Does Visual DNA align with Design System?              | **PASS** | All CSS tokens in `DESIGN_SYSTEM.md` & `BRAND_GUIDELINES.md` match `packages/design-tokens/src/styles.css` (`da95e15c`)         |
 | Does Information Architecture align with real routes?  | **PASS** | `INFORMATION_ARCHITECTURE.md` maps directly to all 47 files in `apps/web/src/routes/`                                           |
 | Does Technical Blueprint support UX without conflicts? | **PASS** | `subtle` `140ms` motion + O(1) heap metrics + Bun 1.4.5 meet performance & HCI low-cognitive-load goals                         |
-| Does Roadmap cover every Audit finding?                | **PASS** | Every open gap (31 TODOs, `t3-black-*` names, 4 stale desktop build tests, `mw-design`/`mw-moonwitness`) is tracked in P1–P4    |
+| Does Roadmap cover every Audit finding?                | **PASS** | Every open gap (31 TODOs, `thesubject-black-*` names, 4 stale desktop build tests, `mw-design`/`mw-moonwitness`) is tracked in P1–P4    |
 
 ---
 

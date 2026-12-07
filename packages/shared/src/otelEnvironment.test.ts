@@ -39,7 +39,7 @@ describe("OtelEnvironment", () => {
       warnings: [],
     },
     {
-      name: "unreadable t3 warns and falls through",
+      name: "unreadable thesubject warns and falls through",
       env: { THESUBJECT_OTEL_SDK_DISABLED: "maybe", OTEL_SDK_DISABLED: "true" },
       disabled: true,
       warnings: [
@@ -344,19 +344,19 @@ describe("OtelEnvironment", () => {
   it.effect("an exporter of none keeps the Settings endpoint from re-enabling its signal", () =>
     Effect.gen(function* () {
       const otel = yield* load({ OTEL_LOGS_EXPORTER: "none" });
-      const t3 = {
+      const thesubject = {
         url: undefined,
         export: { protocol: "http/json", headers: undefined, exportIntervalMs: 10_000 },
       } as const;
       assert.strictEqual(
-        OtelEnvironment.resolveSignalEndpoint(otel, "logs", t3, {
+        OtelEnvironment.resolveSignalEndpoint(otel, "logs", thesubject, {
           bootstrapUrl: undefined,
           settingsUrl: "http://settings:4318/v1/logs",
         }),
         undefined,
       );
       assert.strictEqual(
-        OtelEnvironment.resolveSignalEndpoint(otel, "traces", t3, {
+        OtelEnvironment.resolveSignalEndpoint(otel, "traces", thesubject, {
           bootstrapUrl: undefined,
           settingsUrl: "http://settings:4318/v1/traces",
         })?.url,

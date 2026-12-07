@@ -73,7 +73,7 @@ describe("HtmlRender", () => {
       const encodedPng = path.join(directory, "sh%6Ft.png");
       const literalPercent = path.join(directory, "100%25.png");
       const ampersandPngBytes = new Uint8Array([...PNG_BYTES, 0x01]);
-      const commented = `<!-- 📸\r\n<img src="/t3-missing/shot.png"> -->`;
+      const commented = `<!-- 📸\r\n<img src="/thesubject-missing/shot.png"> -->`;
       yield* fileSystem.writeFile(png, PNG_BYTES);
       yield* fileSystem.writeFile(ampersandPng, ampersandPngBytes);
       yield* fileSystem.writeFile(copyPng, PNG_BYTES);
@@ -116,8 +116,8 @@ describe("HtmlRender", () => {
       expect(prepared).toContain(`['${pngUri}', \`${svgUri}\`, '${pngUri}', '${pngUri}']`);
       expect(prepared).not.toContain(directory);
       for (const src of kept) expect(prepared).toContain(`<img src="${src}">`);
-      expect(prepared.indexOf("<head>")).toBeLessThan(prepared.indexOf('<style id="t3-theme">'));
-      expect(prepared.indexOf('<style id="t3-theme">')).toBeLessThan(prepared.indexOf("<title>"));
+      expect(prepared.indexOf("<head>")).toBeLessThan(prepared.indexOf('<style id="thesubject-theme">'));
+      expect(prepared.indexOf('<style id="thesubject-theme">')).toBeLessThan(prepared.indexOf("<title>"));
     }).pipe(Effect.provide(layerTest)),
   );
 
@@ -287,7 +287,7 @@ describe("HtmlRender", () => {
       });
       expect(stored?.endsWith(".html")).toBe(true);
       const html = yield* fileSystem.readFileString(stored ?? "");
-      expect(html).toContain('<style id="t3-theme">');
+      expect(html).toContain('<style id="thesubject-theme">');
       expect(html).toContain("<p>Quarterly revenue</p>");
       // Antigravity reports the call without its result, so the thread's
       // provider session keeps the page for one call with these arguments.

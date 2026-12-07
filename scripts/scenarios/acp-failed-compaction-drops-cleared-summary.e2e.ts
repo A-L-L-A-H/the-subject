@@ -44,8 +44,8 @@ for await (const line of createInterface({ input: process.stdin })) {
 test(
   "A failed ACP compaction does not show the draft summary its agent cleared",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo");
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo");
     const script = NodePath.join(project, "compaction-acp.mjs");
     const settingsPath = NodePath.join(T3_HOME, "userdata/settings.json");
     const originalSettings = await NodeFSP.readFile(settingsPath, "utf8");
@@ -95,7 +95,7 @@ test(
       }
       if (threadId === undefined) throw new Error("Could not start the compaction turn.");
 
-      await t3.open({ threadId });
+      await thesubject.open({ threadId });
       await screen.getByText(REPLY, { exact: true }).waitFor({ timeout: 60_000 });
       const separator = screen.getByRole("separator", /^Context compaction failed/);
       await separator.waitFor({ timeout: 15_000 });

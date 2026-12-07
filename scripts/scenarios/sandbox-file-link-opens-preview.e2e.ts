@@ -13,8 +13,8 @@ const CONTENT = "Example checklist content";
 test(
   "A labeled sandbox link opens an absolute file in the thread's right panel",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
     const destination = await runPromise(
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -24,12 +24,12 @@ test(
         return `sandbox:${(yield* path.toFileUrl(file)).pathname}`;
       }),
     );
-    const thread = await t3.thread({
+    const thread = await thesubject.thread({
       project,
       title: "Review generated checklist",
       messages: [`See [${LABEL}](${destination})`],
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByRole("button", /^Agent See/).tap();
 
     try {

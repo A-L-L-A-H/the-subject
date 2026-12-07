@@ -180,7 +180,7 @@ function fakeOpenCode() {
 test(
   "An OpenCode 1.x background task's result wakes its settled thread",
   WEB,
-  async ({ t3, app, screen }) => {
+  async ({ thesubject, app, screen }) => {
     const opencode = fakeOpenCode();
     await new Promise<void>((resolve) => opencode.server.listen(0, "127.0.0.1", resolve));
     try {
@@ -194,7 +194,7 @@ test(
       };
       await NodeFSP.writeFile(settingsPath, JSON.stringify(settings));
 
-      const project = await t3.project("demo");
+      const project = await thesubject.project("demo");
       const { cli } = makeState(T3_HOME);
       const start = [
         "thread",
@@ -222,7 +222,7 @@ test(
         )
         .toBe(true);
       const { threadId } = JSON.parse(started) as { threadId: string };
-      await t3.open({ threadId });
+      await thesubject.open({ threadId });
 
       await expect(screen.getByText("PARENT_OK")).toBeVisible({ timeout: 60_000 });
       opencode.finishBackgroundTask();

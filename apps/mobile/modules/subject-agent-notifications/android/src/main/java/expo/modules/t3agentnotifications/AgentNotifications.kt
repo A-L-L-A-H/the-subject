@@ -43,11 +43,11 @@ class AgentActivityExpiryReceiver : BroadcastReceiver() {
 
 /** Handles data pushes natively so delivery does not depend on a running JS bridge. */
 object AgentNotifications {
-  private const val STORE = "t3-agent-notifications"
+  private const val STORE = "thesubject-agent-notifications"
   private const val ACTIVITY_CHANNEL = "agent-activity"
   private const val ALERT_CHANNEL = "agent-alerts"
-  private const val ACTIVITY_TAG = "t3-agent-activity"
-  private const val ALERT_TAG = "t3-agent-alert"
+  private const val ACTIVITY_TAG = "thesubject-agent-activity"
+  private const val ALERT_TAG = "thesubject-agent-alert"
   private const val ALERT_THREAD_TAG = "$ALERT_TAG-thread:"
   private const val ACTIVITY_ID = 73001
   private const val MAX_MESSAGE_AGE_MS = 10 * 60 * 1000L

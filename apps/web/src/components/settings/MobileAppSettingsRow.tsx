@@ -17,7 +17,7 @@ const stores = [
   {
     label: "Android",
     store: "Google Play",
-    url: "https://play.google.com/store/apps/details?id=com.t3tools.subjectcode",
+    url: "https://play.google.com/store/apps/details?id=com.thesubject.thesubject",
     Icon: AndroidIcon,
   },
 ];

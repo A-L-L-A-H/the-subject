@@ -7,8 +7,8 @@ import { test, WEB } from "./t3.ts";
 test(
   "A failed local checkout does not show its error on another pull request",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("demo");
+  async ({ thesubject, app, browser, screen }) => {
+    await thesubject.project("demo");
     await browser.setViewport({ width: 1280, height: 800 });
     await browser.addInitScript(() => {
       const send = WebSocket.prototype.send;
@@ -65,7 +65,7 @@ test(
       };
     });
 
-    await t3.open("/");
+    await thesubject.open("/");
     await browser
       .locator('[data-slot="combobox-trigger"][aria-label^="Branch:"]:visible')
       .first()

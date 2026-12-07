@@ -6,7 +6,7 @@ enum T3ComposerClipboard {
 
   // Pasted thread links become chips in JS; packages/shared/src/threadLinks.ts parses them.
   static func hasThreadLink(_ text: String) -> Bool {
-    text.contains("t3-thread://v2/") || text.contains("https://app.t3.codes/threads/")
+    text.contains("thesubject-thread://v2/") || text.contains("https://app.thesubject.codes/threads/")
   }
 
   static func write(text: String, fragment: String) {
@@ -25,7 +25,7 @@ enum T3ComposerClipboard {
         let attribute = raw.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
         let escaped = text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: ">", with: "&gt;")
         items[fragmentType] = encoded
-        items["public.html"] = Data("<pre data-t3-context-fragment=\"\(attribute)\">\(escaped)</pre>".utf8)
+        items["public.html"] = Data("<pre data-thesubject-context-fragment=\"\(attribute)\">\(escaped)</pre>".utf8)
       }
     }
     UIPasteboard.general.items = [items]

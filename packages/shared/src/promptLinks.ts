@@ -114,15 +114,15 @@ export type PromptLinkError =
 function englishPromptLinkError(error: PromptLinkError): string {
   switch (error) {
     case "prompt-too-long":
-      return `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so T3 Code did not open it.`;
+      return `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so The Subject did not open it.`;
     case "prompt-only-hidden":
-      return "This prompt had only hidden characters, so it may be malicious. T3 Code did not open it.";
+      return "This prompt had only hidden characters, so it may be malicious. The Subject did not open it.";
     case "unreadable-pull-request":
-      return "This link names a pull request T3 Code cannot read.";
+      return "This link names a pull request The Subject cannot read.";
     case "missing-prompt":
       return "This link has no prompt.";
     case "unreadable-repository":
-      return "This link names a repository T3 Code cannot read.";
+      return "This link names a repository The Subject cannot read.";
   }
 }
 
@@ -210,7 +210,7 @@ export function buildNewThreadLink(input: {
 
 const APP_SCHEME = /^(?:thesubject|subjectcode)(?:-[a-z]+)?:$/;
 // Links copied before the rebrand stay readable: both hosts name the same app.
-const LEGACY_HOSTED_APP_ORIGIN = "https://app.t3.codes";
+const LEGACY_HOSTED_APP_ORIGIN = "https://app.thesubject.codes";
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
 export function promptLinkAppPath(

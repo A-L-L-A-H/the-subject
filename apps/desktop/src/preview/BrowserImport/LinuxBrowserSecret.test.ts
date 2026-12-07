@@ -24,7 +24,7 @@ it.layer(NodeServices.layer)("Linux browser secret path", (it) => {
         "browser-secret",
         "build",
         "x64",
-        "t3-browser-secret",
+        "thesubject-browser-secret",
       );
       const staged = path.join(
         root,
@@ -32,9 +32,9 @@ it.layer(NodeServices.layer)("Linux browser secret path", (it) => {
         "desktop",
         "prod-resources",
         "browser-secret",
-        "t3-browser-secret",
+        "thesubject-browser-secret",
       );
-      const packaged = path.join(resourcesPath, "browser-secret", "t3-browser-secret");
+      const packaged = path.join(resourcesPath, "browser-secret", "thesubject-browser-secret");
       for (const filename of [native, staged, packaged]) {
         yield* fileSystem.makeDirectory(path.dirname(filename), { recursive: true });
         yield* fileSystem.writeFileString(filename, "helper");

@@ -7,9 +7,9 @@ import { makeState, runPromise, test, WEB } from "./t3.ts";
 test(
   "Removing an environment closes the in-app notifications it raised",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo");
-    const primaryThread = await t3.thread({
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo");
+    const primaryThread = await thesubject.thread({
       project,
       title: "Finished here",
       messages: ["first"],
@@ -26,7 +26,7 @@ test(
         messages: ["first"],
       });
 
-      await t3.open("/settings/general");
+      await thesubject.open("/settings/general");
       await screen.getByRole("switch", "In-app notifications").check();
       await app.open("/settings/connections");
       await screen.getByRole("button", "Add environment").tap();

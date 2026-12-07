@@ -135,7 +135,7 @@ function findBashExecutable() {
 }
 
 function recordTag(commitOf, failedFetches = 0) {
-  const directory = mkdtempSync(join(tmpdir(), "t3-record-tag-"));
+  const directory = mkdtempSync(join(tmpdir(), "thesubject-record-tag-"));
   const gitExecutable = findGitExecutable();
   const bashExecutable = findBashExecutable();
   assert.ok(gitExecutable, "Git executable not found");

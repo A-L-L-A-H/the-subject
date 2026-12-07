@@ -5,14 +5,14 @@ import { test, WEB } from "./t3.ts";
 test(
   "A seeded thread opens by its link and shows its history",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({
       project,
       title: "Earlier work",
       messages: ["first", "second"],
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
 
     await expect(screen.getByText("second fixture turn complete", { exact: false })).toBeVisible();
     await app.screenshot("thread");

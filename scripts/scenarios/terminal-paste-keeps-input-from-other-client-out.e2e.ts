@@ -42,9 +42,9 @@ interface PasteGate {
 test(
   "A second connection cannot insert input inside a web terminal paste",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const cwd = await t3.project("demo", { "paste-probe.mjs": PROBE });
-    const thread = await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const cwd = await thesubject.project("demo", { "paste-probe.mjs": PROBE });
+    const thread = await thesubject.thread({
       project: cwd,
       title: "Shared terminal paste",
       messages: ["hello"],
@@ -86,7 +86,7 @@ test(
       };
     }, TAIL);
     await browser.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByRole("button", "Toggle terminal drawer").tap();
     const terminal = screen.getByLabel("Terminal input");
     // The terminal surface can appear before its session can accept keystrokes.

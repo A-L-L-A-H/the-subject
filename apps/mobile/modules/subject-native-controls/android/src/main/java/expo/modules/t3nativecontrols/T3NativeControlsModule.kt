@@ -93,7 +93,7 @@ class T3NativeControlsModule : Module() {
     Function("getShowcaseScene") {
       val storedScene = appContext.reactContext
         ?.filesDir
-        ?.resolve("t3-showcase-scene")
+        ?.resolve("thesubject-showcase-scene")
         ?.takeIf { it.isFile }
         ?.readText()
         ?.trim()
@@ -114,7 +114,7 @@ class T3NativeControlsModule : Module() {
     Function("markShowcaseReady") { scene: String ->
       appContext.reactContext
         ?.filesDir
-        ?.resolve("t3-showcase-ready")
+        ?.resolve("thesubject-showcase-ready")
         ?.writeText(scene)
     }
   }
@@ -127,7 +127,7 @@ private fun saveImageToPictures(context: Context, source: Uri, mimeType: String,
   val values = ContentValues().apply {
     put(MediaStore.Images.Media.DISPLAY_NAME, name)
     put(MediaStore.Images.Media.MIME_TYPE, mimeType)
-    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/T3 Code")
+    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/The Subject")
     put(MediaStore.Images.Media.IS_PENDING, 1)
   }
   val target = resolver.insert(

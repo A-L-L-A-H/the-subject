@@ -14,13 +14,13 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Use The Subject in another app
 
 - **Claude Code**:
   ```sh
-  claude mcp add --transport http t3 https://<environment-address>/mcp
-  claude mcp login t3   # add --no-browser on headless hosts
+  claude mcp add --transport http thesubject https://<environment-address>/mcp
+  claude mcp login thesubject   # add --no-browser on headless hosts
   ```
 - **Codex**:
   ```sh
-  codex mcp add t3 --url https://<environment-address>/mcp
-  codex mcp login t3    # add --no-browser on headless hosts
+  codex mcp add thesubject --url https://<environment-address>/mcp
+  codex mcp login thesubject    # add --no-browser on headless hosts
   ```
 - **ChatGPT / other OAuth MCP clients**: Add a custom remote MCP server pointing to `https://<environment-address>/mcp` with **OAuth** authentication (no client ID or secret needed).
 

@@ -26,9 +26,9 @@ const readConfig = (origin: string) =>
 test(
   "Retrying a shortcut file error saves the shortcut for the original action",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Project work", messages: ["Start"] });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Project work", messages: ["Start"] });
     const origin = app.baseUrl ?? "";
     const { keybindingsConfigPath } = await readConfig(origin);
     const original = await runPromise(
@@ -42,7 +42,7 @@ test(
       );
 
     await browser.setViewport({ width: 1920, height: 1000 });
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByRole("button", "Add project script", { exact: true }).tap();
     await browser.locator("#script-name").fill("Run smoke checks");
     await browser.locator("#script-command").fill("echo checks");

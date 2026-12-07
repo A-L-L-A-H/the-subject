@@ -13,7 +13,7 @@ const DEFINITION = `export default T3.workflow("review-links", { version: 1, pay
   }));
 `;
 
-test("Workflow timeline keeps nested link labels", WEB, async ({ t3, app, screen }) => {
+test("Workflow timeline keeps nested link labels", WEB, async ({ thesubject, app, screen }) => {
   const definition = await runPromise(
     Effect.gen(function* () {
       return (yield* Path.Path).join(T3_HOME, "workflows", "review-links.ts");
@@ -36,13 +36,13 @@ test("Workflow timeline keeps nested link labels", WEB, async ({ t3, app, screen
         yield* fs.writeFileString(definition, DEFINITION);
       }),
     );
-    await t3.project("demo");
+    await thesubject.project("demo");
     await workflowsOn(true);
     const started = await runPromise(
       makeState(T3_HOME).cli(["workflow", "start", "review-links", "--key", "one", "--json"]),
     );
     const { run } = JSON.parse(started.stdout);
-    await t3.open(`/workflows?run=${run.runId}`);
+    await thesubject.open(`/workflows?run=${run.runId}`);
 
     const step = screen.getByRole("button", /^Check draft See/);
     const summary = step.getByText(/^See /);

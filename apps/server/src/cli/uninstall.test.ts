@@ -129,7 +129,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))(
         otherFromRead: Infinity,
         removed: [],
         output:
-          "A The Subject service definition was found, but its T3 home could not be determined, so it was not removed. Check /home/me/.config/systemd/user/t3code.service.",
+          "A The Subject service definition was found, but its T3 home could not be determined, so it was not removed. Check /home/me/.config/systemd/user/thesubject.service.",
       },
     ])("$label", (input) =>
       Effect.gen(function* () {
@@ -151,7 +151,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))(
                   ? {}
                   : { installedBaseDir: input.installedBaseDir }),
                 ...(++reads >= input.otherFromRead ? { otherBaseDir: "/home/me/.t3" } : {}),
-                unitPath: "/home/me/.config/systemd/user/t3code.service",
+                unitPath: "/home/me/.config/systemd/user/thesubject.service",
                 logPath: "/home/me/.t3/userdata/logs/boot-service.log",
               })),
               withStopped: (operation) => operation,
@@ -227,7 +227,7 @@ it.layer(NodeServices.layer)("thesubject uninstall launcher", (it) => {
         ),
         script,
       );
-      const editedScript = path.join(scriptDir, "t3-edited");
+      const editedScript = path.join(scriptDir, "thesubject-edited");
       yield* fs.writeFileString(editedScript, `${posixLauncherScript(exe)}# mine\n`);
 
       // On Windows, only the shim exactly as written is ours; a user's wrapper stays.
@@ -247,10 +247,10 @@ it.layer(NodeServices.layer)("thesubject uninstall launcher", (it) => {
 
       // npx can run another version than the installed one, so uninstall also reads the
       // recorded launchers: through a symlinked home, and dangling after a prune.
-      const throughAlias = path.join(root, "bin/t3-alias");
-      const pruned = path.join(root, "bin/t3-pruned");
-      const scriptThroughAlias = path.join(scriptDir, "t3-alias");
-      const prunedScript = path.join(scriptDir, "t3-pruned");
+      const throughAlias = path.join(root, "bin/thesubject-alias");
+      const pruned = path.join(root, "bin/thesubject-pruned");
+      const scriptThroughAlias = path.join(scriptDir, "thesubject-alias");
+      const prunedScript = path.join(scriptDir, "thesubject-pruned");
       yield* fs.symlink(root, path.join(root, "alias"));
       yield* fs.symlink(path.join(root, "alias/runtime/versions/1.0.0/t3"), throughAlias);
       yield* fs.symlink(path.join(versionsDir, "0.9.0/t3"), pruned);
@@ -265,7 +265,7 @@ it.layer(NodeServices.layer)("thesubject uninstall launcher", (it) => {
         { mode: 0o755 },
       );
       // Another program inside a version is not a launcher.
-      const sibling = path.join(root, "bin/t3-sibling");
+      const sibling = path.join(root, "bin/thesubject-sibling");
       yield* fs.symlink(path.join(versionsDir, "1.0.0/node"), sibling);
       yield* fs.writeFileString(
         path.join(root, "runtime/launchers"),
@@ -294,7 +294,7 @@ it.layer(NodeServices.layer)("thesubject uninstall launcher", (it) => {
         ]);
       }
 
-      // On Windows only an unedited t3.cmd is ours; a hand-edited wrapper belongs to the user.
+      // On Windows only an unedited thesubject.cmd is ours; a hand-edited wrapper belongs to the user.
       const cmd = path.join(root, "bin/t3.cmd");
       const edited = path.join(root, "bin/edited.cmd");
       yield* fs.writeFileString(cmd, `@echo off\r\n"${exe}" %*`);

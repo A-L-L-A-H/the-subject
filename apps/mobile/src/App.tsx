@@ -141,7 +141,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
 const appLinking = {
   prefixes: [
     Linking.createURL("/"),
-    "t3code://",
+    "thesubject://",
     "t3code-dev://",
     "t3code-preview://",
     DEFAULT_HOSTED_APP_URL,

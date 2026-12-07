@@ -12,9 +12,9 @@ declare global {
 test(
   "An earlier theme file cannot become the draft after its replacement is rejected",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("demo");
-    await t3.open("/settings/appearance");
+  async ({ thesubject, app, browser, screen }) => {
+    await thesubject.project("demo");
+    await thesubject.open("/settings/appearance");
     await screen.getByRole("button", "Add theme", { exact: true }).tap();
     const dialog = screen.getByRole("dialog", "Add a theme");
 

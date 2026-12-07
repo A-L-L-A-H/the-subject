@@ -29,7 +29,7 @@ export class DeviceError extends Schema.TaggedError<DeviceError>()("DeviceError"
   message: Schema.String,
 }) {}
 
-export const APP_ID = "com.t3tools.subjectcode.dev";
+export const APP_ID = "com.thesubject.thesubject.dev";
 export const SCHEME = "subjectcode-dev";
 
 export interface ProbeState {
@@ -234,7 +234,7 @@ export function makeDevice(options: DeviceOptions) {
 
   const screenSize = run([
     "screenshot",
-    NodePath.join(NodeOS.tmpdir(), "t3-mobile-behavior-screen.png"),
+    NodePath.join(NodeOS.tmpdir(), "thesubject-mobile-behavior-screen.png"),
     "--json",
   ]).pipe(
     Effect.map((out) => {

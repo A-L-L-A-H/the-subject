@@ -186,9 +186,9 @@ const container = { width: 1200, height: 800 };
 const placement = { x: 908, y: 0, right: 12, width: 280, height: 400 } as const;
 const linkedPullRequest: ThreadPullRequestLink = {
   host: "github.com",
-  repository: "pingdotgg/subjectcode",
+  repository: "A-L-L-A-H/the-subject",
   number: 27513,
-  url: "https://github.com/pingdotgg/subjectcode/pull/27513",
+  url: "https://github.com/A-L-L-A-H/the-subject/pull/27513",
   source: "manual",
   linkedAt: "2026-10-30T00:00:00.000Z",
   snapshot: null,

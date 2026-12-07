@@ -21,7 +21,7 @@ import * as ScheduledTaskService from "./ScheduledTaskService.ts";
 export const WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;
 
 // The relay records this outcome header.
-const WEBHOOK_OUTCOME_HEADER = "x-t3-hook-outcome";
+const WEBHOOK_OUTCOME_HEADER = "x-thesubject-hook-outcome";
 
 const json = (
   status: number,
@@ -98,7 +98,7 @@ export const layer = HttpApiBuilder.group(
       const relayDeliveryId = Option.isSome(relay) ? relay.value.deliveryId : undefined;
       const relayReceivedAt = Option.isSome(relay) ? relay.value.receivedAt : undefined;
 
-      // A relay delivery joins the relay's trace, and goes to the T3 Connect
+      // A relay delivery joins the relay's trace, and goes to the The Subject Connect
       // tracer with it. Anyone else's traceparent is never trusted.
       const relayParent = Option.isSome(relay)
         ? HttpTraceContext.fromHeaders(request.headers)

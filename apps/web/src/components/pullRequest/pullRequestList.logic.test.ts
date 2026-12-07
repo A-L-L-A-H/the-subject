@@ -61,9 +61,9 @@ function entry(
     host: "github.com",
     projectId: "project-1",
     projectTitle: "subjectcode",
-    repository: "pingdotgg/subjectcode",
+    repository: "A-L-L-A-H/the-subject",
     title: "Add the pull requests page",
-    url: `https://github.com/pingdotgg/subjectcode/pull/${overrides.number}`,
+    url: `https://github.com/A-L-L-A-H/the-subject/pull/${overrides.number}`,
     author: { login: "octocat", name: null, avatarUrl: null },
     headBranch: `feat/branch-${overrides.number}`,
     baseBranch: "main",
@@ -93,7 +93,7 @@ describe("visible pull request line-count targets", () => {
       {
         environmentId: ENV_1,
         projectId: "project-1",
-        repository: "pingdotgg/subjectcode",
+        repository: "A-L-L-A-H/the-subject",
         number: 1,
         additions: 1,
         deletions: 1,
@@ -111,7 +111,7 @@ describe("visible pull request line-count targets", () => {
       {
         projectId: "project-1",
         host: "github.com",
-        repository: "pingdotgg/subjectcode",
+        repository: "A-L-L-A-H/the-subject",
         number: 2,
       },
     ]);
@@ -122,7 +122,7 @@ describe("visible pull request line-count targets", () => {
     const stat = {
       environmentId: ENV_1,
       projectId: "project-1",
-      repository: "pingdotgg/subjectcode",
+      repository: "A-L-L-A-H/the-subject",
       number: 42,
       deletions: 0,
     };
@@ -789,7 +789,7 @@ describe("pull request list overrides", () => {
   const entry = (number: number, state: "open" | "closed" | "merged") =>
     ({
       host: "github.com",
-      repository: "pingdotgg/subjectcode",
+      repository: "A-L-L-A-H/the-subject",
       number,
       state,
       isDraft: false,
@@ -922,7 +922,7 @@ describe("refresh page size", () => {
         entry({
           number: index + 1,
           provider: SourceControlProviderKind.make(provider),
-          repository: `pingdotgg/${name}`,
+          repository: `A-L-L-A-H/${name}`,
         }),
       ),
     );

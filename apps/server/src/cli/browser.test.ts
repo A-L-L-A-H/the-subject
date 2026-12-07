@@ -106,7 +106,7 @@ const LOAD = `apparmor_parser -r ${PreviewBrowserHost.APPARMOR_PROFILE_PATH}`;
 
 const CUSTOMIZED_PROFILE = PreviewBrowserHost.APPARMOR_PROFILE.replace(
   "  userns,\n",
-  "  userns,\n  deny /tmp/t3-admin-private/** rw,\n",
+  "  userns,\n  deny /tmp/thesubject-admin-private/** rw,\n",
 );
 
 it.effect.each([

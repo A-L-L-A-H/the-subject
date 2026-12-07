@@ -5,9 +5,9 @@ import { test, WEB } from "./t3.ts";
 test(
   "Labs' Boring sidebar switches are read-only while a project is selected",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    await t3.project("demo");
-    await t3.open("/settings/labs");
+  async ({ thesubject, app, browser, screen }) => {
+    await thesubject.project("demo");
+    await thesubject.open("/settings/labs");
 
     await screen.getByRole("switch", "Boring sidebar (group by project)").check();
     await expect(screen.getByRole("switch", "Two-line folder rows")).toBeVisible();

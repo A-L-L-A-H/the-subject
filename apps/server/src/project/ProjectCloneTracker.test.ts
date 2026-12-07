@@ -24,7 +24,7 @@ const startInput = {
   projectId,
   title: "t3code",
   createdAt: "2026-01-01T00:00:00.000Z",
-  remoteUrl: "git@github.com:octocat/t3code.git",
+  remoteUrl: "git@github.com:octocat/subjectcode.git",
   destinationPath: "/workspace/t3code",
 };
 
@@ -250,8 +250,8 @@ describe("ProjectCloneTracker", () => {
           prepareClone: (input) =>
             Effect.succeed({
               destinationPath: input.destinationPath,
-              remoteUrl: "https://github.com/octocat/t3code.git",
-              cloneUrl: "https://user:s3cret@github.com/octocat/t3code.git",
+              remoteUrl: "https://github.com/octocat/subjectcode.git",
+              cloneUrl: "https://user:s3cret@github.com/octocat/subjectcode.git",
               repository: null,
             }),
           cloneRepository: (input) =>
@@ -267,8 +267,8 @@ describe("ProjectCloneTracker", () => {
       const tracker = yield* ProjectCloneTracker.ProjectCloneTracker;
       const result = yield* tracker.start(startInput, harness.hooks);
       yield* Effect.yieldNow;
-      expect(result.remoteUrl).toBe("https://github.com/octocat/t3code.git");
-      expect(cloneUrls).toEqual(["https://user:s3cret@github.com/octocat/t3code.git"]);
+      expect(result.remoteUrl).toBe("https://github.com/octocat/subjectcode.git");
+      expect(cloneUrls).toEqual(["https://user:s3cret@github.com/octocat/subjectcode.git"]);
     }).pipe(Effect.provide(layer));
   });
 

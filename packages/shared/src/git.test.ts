@@ -242,12 +242,12 @@ describe("parseOriginUrlFromGitConfig", () => {
       '[remote "upstream"]',
       "\turl = https://github.com/other/repo.git",
       '[remote "origin"]',
-      "\turl = git@github.com:pingdotgg/subjectcode.git",
+      "\turl = git@github.com:A-L-L-A-H/the-subject.git",
       "\tfetch = +refs/heads/*:refs/remotes/origin/*",
       '[branch "main"]',
       "\tremote = origin",
     ].join("\n");
-    expect(parseOriginUrlFromGitConfig(config)).toBe("git@github.com:pingdotgg/subjectcode.git");
+    expect(parseOriginUrlFromGitConfig(config)).toBe("git@github.com:A-L-L-A-H/the-subject.git");
   });
 
   it("strips inline comments and quotes from the url value", () => {
@@ -379,7 +379,7 @@ describe("isTemporaryWorktreeBranch", () => {
     );
   });
 
-  it("matches the flat fallback used when a plain t3 branch exists", () => {
+  it("matches the flat fallback used when a plain thesubject branch exists", () => {
     const flat = flattenTemporaryWorktreeBranchName(`${WORKTREE_BRANCH_PREFIX}/deadbeef`);
     expect(flat).toBe(`${WORKTREE_BRANCH_PREFIX}-deadbeef`);
     expect(isTemporaryWorktreeBranch(flat)).toBe(true);

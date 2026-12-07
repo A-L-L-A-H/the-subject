@@ -6,7 +6,7 @@
 
 ### Sprint 1 — Asset & Desktop Parity Cleanup (`P1-02`, `P4-01`)
 
-1. Rename `assets/prod/t3-black-*` -> `assets/prod/subject-*` in [scripts/lib/brand-assets.ts](../../scripts/lib/brand-assets.ts) and sync `dev`/`nightly` icon variants.
+1. Rename `assets/prod/thesubject-black-*` -> `assets/prod/subject-*` in [scripts/lib/brand-assets.ts](../../scripts/lib/brand-assets.ts) and sync `dev`/`nightly` icon variants.
 2. Update remaining macOS/Linux legacy assertions in `scripts/build-desktop-artifact.test.ts` so all 57 desktop build tests pass.
 3. Gate: `bun x vp test run scripts/build-desktop-artifact.test.ts` + `bun .github/scripts/check-brand-auth.cjs` green.
 

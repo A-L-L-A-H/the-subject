@@ -77,9 +77,9 @@ describe("sourceControlClients.parseChangeRequestUrl", () => {
   it("claims nothing it cannot be sure of", () => {
     for (const link of [
       "https://github.com/t3tools/subjectcode/issues/123",
-      "https://git.cafe/pingdotgg/subjectcode/issues/23897",
-      "https://git.cafe/pingdotgg/subjectcode/pull/abc",
-      "https://git.cafe/pingdotgg/subjectcode",
+      "https://git.cafe/A-L-L-A-H/the-subject/issues/23897",
+      "https://git.cafe/A-L-L-A-H/the-subject/pull/abc",
+      "https://git.cafe/A-L-L-A-H/the-subject",
       "https://github.com/t3tools/subjectcode/commit/0a1b2c3",
       "https://github.com/t3tools/subjectcode",
       "https://github.com/t3tools/subjectcode/pull/abc",
@@ -100,7 +100,7 @@ describe("sourceControlClients.parseChangeRequestUrl", () => {
 });
 
 describe("sourceControlClients.isSameChangeRequest", () => {
-  const linked = "https://github.com/pingdotgg/subjectcode/pull/42";
+  const linked = "https://github.com/A-L-L-A-H/the-subject/pull/42";
 
   it("matches the same pull request whatever its case or trailing path", () => {
     expect(

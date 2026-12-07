@@ -37,9 +37,9 @@ const DISABLED = "\x1b[?1004;2$y";
 test(
   "The web terminal reports focus changes only while a program enables DEC 1004",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", { "focus-probe.mjs": PROBE });
-    const thread = await t3.thread({ project, title: "Focus", messages: ["hello"] });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", { "focus-probe.mjs": PROBE });
+    const thread = await thesubject.thread({ project, title: "Focus", messages: ["hello"] });
     const read = (file: string) =>
       runPromise(
         Effect.gen(function* () {
@@ -47,12 +47,12 @@ test(
           return yield* fs.readFileString(`${project}/${file}`);
         }).pipe(Effect.orElseSucceed(() => "")),
       );
-    await t3.open(thread);
+    await thesubject.open(thread);
     await browser.evaluate(() => {
       localStorage.setItem("subjectcode:theme", "dark");
       return null;
     });
-    await t3.open(thread);
+    await thesubject.open(thread);
 
     await screen.getByRole("button", "Toggle terminal drawer").tap();
     const terminal = screen.getByLabel("Terminal input");

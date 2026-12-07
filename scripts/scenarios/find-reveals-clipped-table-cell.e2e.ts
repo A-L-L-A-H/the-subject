@@ -15,10 +15,10 @@ const TABLE = [
 test(
   "Find reveals a match in the last column of a wide table",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("wide-table");
-    const thread = await t3.thread({ project, title: "Diagnostics table", messages: [TABLE] });
-    await t3.open(thread);
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("wide-table");
+    const thread = await thesubject.thread({ project, title: "Diagnostics table", messages: [TABLE] });
+    await thesubject.open(thread);
     await screen.getByText("first fixture turn complete", { exact: false }).waitFor({
       timeout: 120_000,
     });
@@ -32,7 +32,7 @@ test(
         .poll(
           () =>
             browser.evaluate((query) => {
-              const active = CSS.highlights.get("t3-thread-find-active");
+              const active = CSS.highlights.get("thesubject-thread-find-active");
               const match =
                 active &&
                 [...active].find((range) => range instanceof Range && range.toString() === query);

@@ -13,10 +13,10 @@ Account\emspace Name\enspace Jean\_ Luc\par
 test(
   "An RTF preview keeps the spaces and hyphens written as named control words",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo", { "contacts.rtf": JDK_RTF });
-    const thread = await t3.thread({ project, title: "Review contacts", messages: ["Start"] });
-    await t3.open(thread);
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo", { "contacts.rtf": JDK_RTF });
+    const thread = await thesubject.thread({ project, title: "Review contacts", messages: ["Start"] });
+    await thesubject.open(thread);
     await expect(screen.getByText("fixture turn complete", { exact: false })).toBeVisible();
 
     await browser.keyboard.press("Control+p");

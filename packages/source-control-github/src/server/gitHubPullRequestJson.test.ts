@@ -55,7 +55,7 @@ const user = (login: string, fields: Record<string, unknown> = {}) => ({
 const row = (fields: Record<string, unknown>) => ({
   number: 1,
   title: "Add the pull requests page",
-  url: "https://github.com/pingdotgg/subjectcode/pull/1",
+  url: "https://github.com/A-L-L-A-H/the-subject/pull/1",
   author: null,
   headRefName: "feat/page",
   baseRefName: "main",
@@ -67,7 +67,7 @@ const row = (fields: Record<string, unknown>) => ({
   createdAt: "2026-07-01T00:00:00Z",
   updatedAt: "2026-07-02T00:00:00Z",
   mergedAt: null,
-  repository: { nameWithOwner: "pingdotgg/subjectcode" },
+  repository: { nameWithOwner: "A-L-L-A-H/the-subject" },
   reviewRequests: { nodes: [] },
   labels: { nodes: [] },
   commits: { nodes: [] },
@@ -388,7 +388,7 @@ describe("pull request detail decoding", () => {
           pullRequest: {
             number: 7,
             title: "Detail",
-            url: "https://github.com/pingdotgg/subjectcode/pull/7",
+            url: "https://github.com/A-L-L-A-H/the-subject/pull/7",
             body: "Body",
             state: "OPEN",
             isDraft: false,
@@ -992,7 +992,7 @@ describe("review thread decoding", () => {
         reviewJson({
           requested: [
             {
-              combinedSlug: "pingdotgg/ping-devs",
+              combinedSlug: "A-L-L-A-H/ping-devs",
               teamName: "Ping Devs",
               teamAvatarUrl: "https://avatars.githubusercontent.com/t/6692390?s=400&v=4",
             },
@@ -1006,7 +1006,7 @@ describe("review thread decoding", () => {
 
     expect(result.reviewers).toEqual([
       {
-        login: "pingdotgg/ping-devs",
+        login: "A-L-L-A-H/ping-devs",
         name: "Ping Devs",
         avatarUrl: "https://avatars.githubusercontent.com/t/6692390?s=400&v=4",
       },

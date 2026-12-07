@@ -36,5 +36,5 @@
 - **Track A1 — Live Browser & Responsive QA:** Verified Desktop (`1440x900`) and Mobile (`390x844`) on `/settings/diagnostics` (`#governance-control`) in Microsoft Edge 158 (`0px` overflow, `9/9` HTTP `200`, `PaneFrame` dark-token contrast + `flexWrap` + `p-3 sm:p-4` + `variant="outline"` fixes).
 - **Track A2 — Relay Automatic DPoP Proof Renewal:** Integrated via `EnvironmentGovernanceHttpApi` (`packages/contracts/src/environmentHttp.ts`) and `@thesubject/client-runtime/state/governance`.
 - **Track A3 — Native Mobile UI Surface:** Delivered in `apps/mobile/src/features/settings/SettingsGovernanceRouteScreen.tsx` + `Stack.tsx`.
-- **Track B1 — `managedRelay.test.ts` Typecheck:** Updated `"t3-mobile"` literals to `"thesubject-mobile"` (`@thesubject/client-runtime typecheck` exits 0).
+- **Track B1 — `managedRelay.test.ts` Typecheck:** Updated `"thesubject-mobile"` literals to `"thesubject-mobile"` (`@thesubject/client-runtime typecheck` exits 0).
 - **Track B2 — i18n Resolution & Catalog Drift:** Fixed Windows hoisted `gt` resolution in `scripts/i18n-check.ts` and synced 11-locale catalogs across `apps/web`, `apps/mobile`, and `apps/desktop` (`vp run i18n:check` exits 0).

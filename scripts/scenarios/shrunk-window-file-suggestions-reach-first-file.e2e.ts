@@ -12,7 +12,7 @@ import { test, WEB } from "./t3.ts";
 test(
   "After the window shrinks, file suggestions wheel up to a first suggestion the pointer can pick",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     await browser.setViewport({ width: 375, height: 500 });
     await openThreadWithManyFiles(t3);
     await openFileSuggestionsUnderTallDraft(browser, screen);

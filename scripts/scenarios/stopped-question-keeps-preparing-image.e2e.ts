@@ -57,9 +57,9 @@ for await (const line of createInterface({ input: process.stdin })) {
 test(
   "Stopping an unanswered question keeps a screenshot that is still preparing",
   WEB,
-  async ({ t3, app, browser }) => {
+  async ({ thesubject, app, browser }) => {
     await holdImageCompression(browser);
-    const project = await t3.project("demo", { "question-agent.mjs": ACP });
+    const project = await thesubject.project("demo", { "question-agent.mjs": ACP });
     const instanceId = ProviderInstanceId.make("scenario-question-agent");
     await runPromise(
       Effect.gen(function* () {
@@ -104,7 +104,7 @@ test(
       ),
     );
     const { threadId } = JSON.parse(started.stdout) as { threadId: string };
-    await t3.open({ threadId });
+    await thesubject.open({ threadId });
 
     const composer = browser.locator('[data-chat-composer-form="true"]');
     const question = browser.locator(

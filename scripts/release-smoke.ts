@@ -19,8 +19,8 @@ const workspaceFiles = [
   "apps/web/package.json",
   "apps/mobile/package.json",
   "apps/mobile/modules/subject-highlights/package.json",
-  "apps/mobile/modules/t3-source-text/package.json",
-  "apps/mobile/modules/t3-review-diff/package.json",
+  "apps/mobile/modules/thesubject-source-text/package.json",
+  "apps/mobile/modules/thesubject-review-diff/package.json",
   "apps/mobile/modules/subject-terminal/package.json",
   "oxlint-plugin-thesubject/package.json",
   "packages/client-runtime/package.json",
@@ -247,7 +247,7 @@ function findNodeExecutable(): string {
 }
 
 const nodeExecutable = findNodeExecutable();
-const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-release-smoke-"));
+const tempRoot = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "thesubject-release-smoke-"));
 
 try {
   NodeChildProcess.execFileSync(
@@ -319,7 +319,7 @@ try {
   );
   assertContains(
     nightlyReleaseMetadata,
-    "name=T3 Code Nightly 9.9.10-nightly.20260413.321 (abcdef123456)",
+    "name=The Subject Nightly 9.9.10-nightly.20260413.321 (abcdef123456)",
     "Expected nightly metadata to include the short commit SHA in the release name.",
   );
 

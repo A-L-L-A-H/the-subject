@@ -55,7 +55,7 @@ class ComposerPasteTest {
   @Config(sdk = [33, 36])
   fun sentImageCopySurvivesAClipboardBridgeDroppingHtml() {
     val id = "file_sent-image"
-    val copiedText = "Review this image\n ![android-smoke.png](t3-context://v1/image/$id)"
+    val copiedText = "Review this image\n ![android-smoke.png](thesubject-context://v1/image/$id)"
     val fragment = """
       {
         "version": 1,
@@ -281,7 +281,7 @@ class ComposerPasteTest {
       ClipData.newHtmlText(
         "test",
         "plain text",
-        "<pre data-t3-context-fragment=\"x\">plain text</pre>"
+        "<pre data-thesubject-context-fragment=\"x\">plain text</pre>"
       )
     )
     editor.setSelection(0)

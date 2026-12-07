@@ -54,9 +54,9 @@ const linkEnvironments = Effect.fn("scenario.linkEnvironments")(function* (
 test(
   "The @ picker finds an older settled thread on a linked machine",
   WEB,
-  async ({ t3, app, screen }) => {
-    const project = await t3.project("primary");
-    const current = await t3.thread({ project, title: "Current work", messages: ["first"] });
+  async ({ thesubject, app, screen }) => {
+    const project = await thesubject.project("primary");
+    const current = await thesubject.thread({ project, title: "Current work", messages: ["first"] });
     const server = startSecondServer(app.baseUrl ?? "");
     try {
       const { host, token } = await server.ready;
@@ -76,7 +76,7 @@ test(
       }
       await runPromise(settle(SECOND_HOME, host, threadIds));
 
-      await t3.open("/settings/connections");
+      await thesubject.open("/settings/connections");
       await screen.getByRole("button", "Add environment").tap();
       const dialog = screen.getByRole("dialog");
       await dialog.getByPlaceholder("backend.example.com").fill(host);
@@ -86,7 +86,7 @@ test(
         timeout: 60_000,
       });
 
-      await t3.open(current);
+      await thesubject.open(current);
       await screen.getByRole("textbox").fill("@Ancient");
       try {
         await expect(

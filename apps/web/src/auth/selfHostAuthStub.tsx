@@ -64,8 +64,8 @@ export function useT3ConnectAuthPrompt(): { readonly openAuthPrompt: () => void 
 
 export const T3_CONNECT_ACCOUNT_PAGES = [
   { url: "mobile-clients" },
-  { url: "t3-connect" },
-  { url: "t3-chat" },
+  { url: "thesubject-connect" },
+  { url: "thesubject-chat" },
 ] as const;
 
 export type T3ConnectAccountPageUrl = (typeof T3_CONNECT_ACCOUNT_PAGES)[number]["url"];

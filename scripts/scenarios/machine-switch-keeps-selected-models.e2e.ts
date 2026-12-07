@@ -11,7 +11,7 @@ import { makeState, runPromise, test, WEB } from "./t3.ts";
 test(
   "A new draft keeps its selected models when it moves to another machine",
   WEB,
-  async ({ t3, app, screen, browser }) => {
+  async ({ thesubject, app, screen, browser }) => {
     const primary = makeState(T3_HOME);
     const second = makeState(SECOND_HOME);
     // Machines share a project through its repository, which needs a remote to be named by.
@@ -48,7 +48,7 @@ test(
       const { host, token } = await server.ready;
       await runPromise(second.cli(["project", "add", workspace, "--title", "demo"]));
 
-      await t3.open("/settings/connections");
+      await thesubject.open("/settings/connections");
       await screen.getByRole("button", "Add environment").tap();
       const dialog = screen.getByRole("dialog");
       await dialog.getByPlaceholder("backend.example.com").fill(host);

@@ -4,10 +4,10 @@ import { test, WEB } from "./t3.ts";
 test(
   "Moving the caret onto /mod leaves editing keys with the text",
   WEB,
-  async ({ t3, app, screen, browser }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Caret control", messages: ["Hello"] });
-    await t3.open(thread);
+  async ({ thesubject, app, screen, browser }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Caret control", messages: ["Hello"] });
+    await thesubject.open(thread);
     const composer = screen.getByRole("textbox");
 
     await composer.pressSequentially("/mod ab");

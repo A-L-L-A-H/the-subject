@@ -110,9 +110,9 @@ describe("applyOrchestrationV2ProjectionEvent", () => {
   it("applies a compact PR sync without replacing other links or thread metadata", () => {
     const link = (number: number): ThreadPullRequestLink => ({
       host: "github.com",
-      repository: "pingdotgg/subjectcode",
+      repository: "A-L-L-A-H/the-subject",
       number,
-      url: `https://github.com/pingdotgg/subjectcode/pull/${number}`,
+      url: `https://github.com/A-L-L-A-H/the-subject/pull/${number}`,
       source: "manual",
       linkedAt: DateTime.formatIso(now),
       snapshot: null,

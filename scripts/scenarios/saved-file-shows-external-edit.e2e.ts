@@ -12,7 +12,7 @@ const chmod = (path: string, mode: number) =>
 test(
   "A saved file shows a later external edit after its post-save read failed",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     // Logs each file RPC's outcome in order, so the test can wait for the read after the save.
     await browser.addInitScript(() => {
       const log: Array<string> = [];
@@ -69,10 +69,10 @@ test(
         return null;
       });
 
-    const project = await t3.project("demo", { "notes.txt": "before save" });
+    const project = await thesubject.project("demo", { "notes.txt": "before save" });
     const notes = `${project}/notes.txt`;
-    const thread = await t3.thread({ project, title: "Notes", messages: ["first"] });
-    await t3.open(thread);
+    const thread = await thesubject.thread({ project, title: "Notes", messages: ["first"] });
+    await thesubject.open(thread);
     await expect(screen.getByText("first fixture turn complete", { exact: false })).toBeVisible();
     await screen.getByRole("button", "Toggle right panel").tap();
     await screen.getByText("Files").tap();

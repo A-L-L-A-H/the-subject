@@ -25,7 +25,7 @@
 
 - **Fixed in `da95e15c`:** `RiotBadge` previously set `color: var(--ts-paper)` on light `--ts-primary` (`#ffe031` yellow background + `#f5efdf` cream text = illegible contrast). Now fixed with `--ts-primary-ink: #0a0a0c` and `--ts-accent-ink: #fff9eb`.
 - **Remaining:**
-  - `assets/prod/t3-black-*` filenames still use legacy `t3-black` naming despite containing Zine Riot art (mapped in [brand-assets.ts](../../scripts/lib/brand-assets.ts)).
+  - `assets/prod/thesubject-black-*` filenames still use legacy `thesubject-black` naming despite containing Zine Riot art (mapped in [brand-assets.ts](../../scripts/lib/brand-assets.ts)).
   - `assets/dev/` and `assets/nightly/` still hold blueprint/T3 source icons (`scripts/export-brand-icons.ts`).
   - macOS `.icns` and Linux icon variants should be regenerated from the Zine Riot master PNG in CI/build workflows for full cross-OS parity.
 

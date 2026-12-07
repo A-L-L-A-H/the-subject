@@ -28,12 +28,12 @@ const threadRuntimeSettings = Effect.gen(function* () {
 test(
   "A queued message runs with the model chosen while editing it",
   WEB,
-  async ({ t3, app, screen, browser }) => {
+  async ({ thesubject, app, screen, browser }) => {
     const settings = await runPromise(threadRuntimeSettings);
     try {
       await runPromise(settings.supervise);
-      const project = await t3.project("demo");
-      const thread = await t3.thread({
+      const project = await thesubject.project("demo");
+      const thread = await thesubject.thread({
         project,
         title: "Queued model",
         messages: ["Change the file"],
@@ -41,7 +41,7 @@ test(
       });
       const { cli } = makeState(T3_HOME);
       await runPromise(cli(["thread", "send", thread.threadId, "Queued message"]));
-      await t3.open(thread);
+      await thesubject.open(thread);
       await screen.getByRole("button", "Edit queued message").tap();
       await browser.locator("[data-chat-provider-model-picker-label]").first().tap();
       await browser.keyboard.type("Showcase");

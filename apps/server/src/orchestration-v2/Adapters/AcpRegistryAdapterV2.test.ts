@@ -1582,7 +1582,7 @@ describe("AcpRegistryAdapterV2", () => {
           url: endpoint,
           headers: [
             { name: "Authorization", value: authorization },
-            { name: "t3-tool-exposure", value: "deferred" },
+            { name: "thesubject-tool-exposure", value: "deferred" },
           ],
         },
       ];

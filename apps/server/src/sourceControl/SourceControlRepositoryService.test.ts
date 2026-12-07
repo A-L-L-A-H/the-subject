@@ -30,7 +30,7 @@ import * as SourceControlRepositoryService from "./SourceControlRepositoryServic
 const CLONE_URLS = {
   nameWithOwner: "octocat/t3code",
   url: "https://github.com/octocat/t3code",
-  sshUrl: "git@github.com:octocat/t3code.git",
+  sshUrl: "git@github.com:octocat/subjectcode.git",
 };
 
 function makeProvider(
@@ -96,7 +96,7 @@ function layer(input: {
       ServerConfig.layerTest(
         process.cwd(),
         input.fileSystem
-          ? "/tmp/t3-source-control-repos"
+          ? "/tmp/thesubject-source-control-repos"
           : { prefix: "thesubject-source-control-repos-" },
       ),
     ),
@@ -322,7 +322,7 @@ it.effect("reports clone progress from git's stderr and keeps its error text on 
       "Receiving objects:  40% (4/10), 1.00 MiB | 2.00 MiB/s",
       "Receiving objects: 100% (10/10), 2.50 MiB | 2.00 MiB/s, done.",
       "fatal: early EOF",
-      "fatal: unable to access 'https://user:s3c@ret@github.com/octocat/t3code.git/': could not resolve host",
+      "fatal: unable to access 'https://user:s3c@ret@github.com/octocat/subjectcode.git/': could not resolve host",
     ];
     const error = yield* Effect.gen(function* () {
       const service = yield* SourceControlRepositoryService.SourceControlRepositoryService;
@@ -361,7 +361,7 @@ it.effect("reports clone progress from git's stderr and keeps its error text on 
     ]);
     assert.strictEqual(
       error.detail,
-      "fatal: early EOF fatal: unable to access 'https://github.com/octocat/t3code.git/': could not resolve host",
+      "fatal: early EOF fatal: unable to access 'https://github.com/octocat/subjectcode.git/': could not resolve host",
     );
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
@@ -560,8 +560,8 @@ it.effect("retries a clone over HTTPS when the SSH login is refused", () =>
       remoteUrl: CLONE_URLS.sshUrl,
     });
 
-    assert.deepStrictEqual(urls, [CLONE_URLS.sshUrl, "https://github.com/octocat/t3code.git"]);
-    assert.strictEqual(result.remoteUrl, "https://github.com/octocat/t3code.git");
+    assert.deepStrictEqual(urls, [CLONE_URLS.sshUrl, "https://github.com/octocat/subjectcode.git"]);
+    assert.strictEqual(result.remoteUrl, "https://github.com/octocat/subjectcode.git");
   }),
 );
 
@@ -631,7 +631,7 @@ it.effect.each([
         ? "https://github.com"
         : token === "path-token"
           ? "https://github.com/octocat/t3code's.git"
-          : "https://github.com/octocat/t3code.git";
+          : "https://github.com/octocat/subjectcode.git";
     const error = yield* Effect.flip(
       cloneInTemporaryDirectory(
         {
@@ -684,7 +684,7 @@ it.effect("strips embedded credentials from the remote URL it reports", () =>
     const result = yield* Effect.gen(function* () {
       const service = yield* SourceControlRepositoryService.SourceControlRepositoryService;
       return yield* service.prepareClone({
-        remoteUrl: "https://user:s3cret@github.com/octocat/t3code.git",
+        remoteUrl: "https://user:s3cret@github.com/octocat/subjectcode.git",
         destinationPath,
       });
     }).pipe(
@@ -700,8 +700,8 @@ it.effect("strips embedded credentials from the remote URL it reports", () =>
         }),
       ),
     );
-    assert.equal(result.remoteUrl, "https://github.com/octocat/t3code.git");
-    assert.equal(result.cloneUrl, "https://user:s3cret@github.com/octocat/t3code.git");
+    assert.equal(result.remoteUrl, "https://github.com/octocat/subjectcode.git");
+    assert.equal(result.cloneUrl, "https://user:s3cret@github.com/octocat/subjectcode.git");
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
@@ -748,15 +748,15 @@ it.effect("redacts query tokens and userinfo containing '@' from reported URLs",
     yield* Effect.gen(function* () {
       const service = yield* SourceControlRepositoryService.SourceControlRepositoryService;
       const query = yield* service.prepareClone({
-        remoteUrl: "https://github.com/octocat/t3code.git?access_token=s3cret",
+        remoteUrl: "https://github.com/octocat/subjectcode.git?access_token=s3cret",
         destinationPath: path.join(parent, "a"),
       });
-      assert.equal(query.remoteUrl, "https://github.com/octocat/t3code.git");
+      assert.equal(query.remoteUrl, "https://github.com/octocat/subjectcode.git");
       const nested = yield* service.prepareClone({
-        remoteUrl: "https://user:pa@rt@github.com/octocat/t3code.git",
+        remoteUrl: "https://user:pa@rt@github.com/octocat/subjectcode.git",
         destinationPath: path.join(parent, "b"),
       });
-      assert.equal(nested.remoteUrl, "https://github.com/octocat/t3code.git");
+      assert.equal(nested.remoteUrl, "https://github.com/octocat/subjectcode.git");
     }).pipe(Effect.provide(layer({})));
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );

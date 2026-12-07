@@ -35,9 +35,9 @@ const KEYPAD = [
 test(
   "NumLock-off keypad navigation keys reach a terminal program",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", { "keypad-probe.mjs": PROBE });
-    const thread = await t3.thread({ project, title: "Keypad", messages: ["hello"] });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", { "keypad-probe.mjs": PROBE });
+    const thread = await thesubject.thread({ project, title: "Keypad", messages: ["hello"] });
     const read = (file: string) =>
       runPromise(
         Effect.gen(function* () {
@@ -45,7 +45,7 @@ test(
           return yield* fs.readFileString(`${project}/${file}`);
         }).pipe(Effect.orElseSucceed(() => "")),
       );
-    await t3.open(thread);
+    await thesubject.open(thread);
 
     await screen.getByRole("button", "Toggle terminal drawer").tap();
     const terminal = screen.getByLabel("Terminal input");

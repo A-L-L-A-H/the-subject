@@ -13,7 +13,7 @@ export const browserApiCorsAllowedHeaders = [
 export const DESKTOP_RENDERER_ORIGINS = [
   "thesubject://app",
   "thesubject-dev://app",
-  "t3code://app",
+  "thesubject://app",
   "t3code-dev://app",
 ] as const;
 

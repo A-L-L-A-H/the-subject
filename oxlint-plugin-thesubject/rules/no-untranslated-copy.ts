@@ -111,8 +111,8 @@ const WHOLE_TEXT_NAMES = new Set([
 const PROPER_NOUNS = [
   "The Subject",
   "Thesubject",
-  "T3 Code",
-  "T3 Connect",
+  "The Subject",
+  "The Subject Connect",
   "T3 Chat",
   "GitHub",
   "GitLab",

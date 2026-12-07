@@ -54,11 +54,11 @@ const installVoltaOpenCode = Effect.gen(function* () {
 test(
   "OpenCode installed through a Volta script shim offers a Volta update",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ thesubject, app, browser, screen }) => {
     await browser.emulateMedia({ colorScheme: "dark" });
-    await t3.project("demo");
+    await thesubject.project("demo");
     await runPromise(installVoltaOpenCode);
-    await t3.open("/settings/providers?instanceId=opencode");
+    await thesubject.open("/settings/providers?instanceId=opencode");
 
     // The list row and the detail header both carry the button; take the header's.
     const details = screen.getByRole("button", /view details/).last();

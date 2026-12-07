@@ -78,7 +78,7 @@ describe("readEnvironmentFromLoginShell", () => {
     "captures Nushell PATH and multiline values without external tools",
     () => {
       const shell = process.env.T3_TEST_NU_PATH!;
-      const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-nu-env-"));
+      const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "thesubject-nu-env-"));
       try {
         const toolPath = NodePath.join(home, "nu tools", "bin");
         const extraToolPath = NodePath.join(home, "extra-tools", "bin");
@@ -124,7 +124,7 @@ describe("readEnvironmentFromLoginShell", () => {
   it.runIf(NodeFS.existsSync("/bin/bash"))(
     "captures values when the profile replaces PATH and a DEBUG trap echoes commands",
     () => {
-      const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-bash-env-"));
+      const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "thesubject-bash-env-"));
       try {
         const tools = NodePath.join(home, "tools 'quoted $dir");
         NodeFS.mkdirSync(tools);
@@ -926,7 +926,7 @@ console.log(JSON.stringify({ resolved, resolvedGit }));
         const empty = yield* fs.realPath(
           yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-empty-path-absent-" }),
         );
-        const command = "t3-empty-path-cli";
+        const command = "thesubject-empty-path-cli";
         const inCwd = path.join(cwd, command);
         const inListed = path.join(listed, command);
         const gitShim = path.join(listed, "git");
@@ -1118,7 +1118,7 @@ console.log(JSON.stringify({ ...result, cached: cache.size }));
         const parent = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-gone-cwd-parent-" });
         const removed = path.join(parent, "removed");
         yield* fs.makeDirectory(removed);
-        const command = "t3-gone-cwd-cli";
+        const command = "thesubject-gone-cwd-cli";
         const inListed = path.join(listed, command);
         const gitShim = path.join(listed, "git");
         const xcodeGit = path.join(listed, "xcode-git");
@@ -1177,7 +1177,7 @@ console.log(JSON.stringify(resolved));
         const path = yield* Path.Path;
         const parent = yield* fs.makeTempDirectoryScoped({ prefix: "thesubject-renamed-cwd-" });
         const cwd = path.join(parent, "before");
-        const command = "t3-renamed-cwd-cli";
+        const command = "thesubject-renamed-cwd-cli";
         yield* fs.makeDirectory(path.join(cwd, "bin"), { recursive: true });
         yield* fs.writeFileString(path.join(cwd, "bin", command), "#!/bin/sh\n", { mode: 0o755 });
 

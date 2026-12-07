@@ -39,7 +39,7 @@ import { themeServerEnvironmentThemesAtom } from "../state/server";
 export { EMBER_THEME, GROVE_THEME, IRIS_THEME, OCEAN_THEME, T3_CHAT_THEME, THEME_COLOR_ROLES };
 export type { ThemeAppearance, ThemeColorRole, ThemeColors, ThemeDefinition, ThemeVariants };
 
-const T3_CHAT_THEME_ID = "t3-chat" as const;
+const T3_CHAT_THEME_ID = "thesubject-chat" as const;
 const GROVE_THEME_ID = "grove" as const;
 const OCEAN_THEME_ID = "ocean" as const;
 const EMBER_THEME_ID = "ember" as const;
@@ -51,7 +51,7 @@ export const THEME_APPEARANCE_MODE_STORAGE_KEY = "subjectcode:theme-appearance-m
 export const THEME_HALVES_STORAGE_KEY = "subjectcode:theme-halves:v1";
 export const ENVIRONMENT_THEMES_STORAGE_KEY = "subjectcode:environment-themes:v1";
 
-const LEGACY_T3_CHAT_DARK_THEME_ID = "t3-chat-dark";
+const LEGACY_T3_CHAT_DARK_THEME_ID = "thesubject-chat-dark";
 
 export const ThemePreference = Schema.String;
 export type ThemePreference = typeof ThemePreference.Type;
@@ -304,7 +304,7 @@ function environmentThemeDefinition(theme: EnvironmentTheme): ThemeDefinition {
 
 /**
  * Published palettes this client can render. Reserved ids are dropped here rather
- * than rendered: a published `t3-iris.json` would show this palette on its
+ * than rendered: a published `thesubject-iris.json` would show this palette on its
  * card while "Use" resolved the built-in, and a published `dark.json` would
  * capture everyone whose stored preference is the stock `"dark"`.
  */
@@ -408,10 +408,10 @@ export function subscribeToCustomThemes(listener: () => void): () => void {
 
 const LEGACY_THEME_ID_ALIASES: Readonly<Record<string, string>> = {
   [LEGACY_T3_CHAT_DARK_THEME_ID]: T3_CHAT_THEME_ID,
-  "t3-grove": GROVE_THEME_ID,
-  "t3-ocean": OCEAN_THEME_ID,
-  "t3-ember": EMBER_THEME_ID,
-  "t3-iris": IRIS_THEME_ID,
+  "thesubject-grove": GROVE_THEME_ID,
+  "thesubject-ocean": OCEAN_THEME_ID,
+  "thesubject-ember": EMBER_THEME_ID,
+  "thesubject-iris": IRIS_THEME_ID,
 };
 
 function normalizeThemeId(themeId: string): string {

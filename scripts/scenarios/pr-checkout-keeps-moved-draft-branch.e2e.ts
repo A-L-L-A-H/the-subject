@@ -17,8 +17,8 @@ declare global {
 test(
   "A pull request checkout cannot change the branch after the draft moves to another project",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo", {
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo", {
       "subject.json": JSON.stringify({ defaultThreadEnvMode: "local" }),
     });
     await runPromise(
@@ -27,7 +27,7 @@ test(
       }),
     );
 
-    await t3.project("other-project", {
+    await thesubject.project("other-project", {
       "subject.json": JSON.stringify({ defaultThreadEnvMode: "local" }),
     });
     const worktree = `${project}-review`;
@@ -79,7 +79,7 @@ test(
       };
     }, prepared);
 
-    await t3.open("/new?pr=example/demo/42");
+    await thesubject.open("/new?pr=example/demo/42");
     await screen.getByRole("button", "Check out", { exact: true }).tap();
     const composer = screen.getByRole("textbox");
     const prompt = "Explain the pull request changes";

@@ -46,7 +46,7 @@ const damagedDatabaseError = (dbPath: string, cause: SqlError.SqlError) =>
     reason: new SqlError.UnknownError({
       cause,
       operation: "open",
-      message: `The The Subject database at ${dbPath} is damaged or is not a SQLite database, so The Subject cannot start. To recover, quit The Subject, then move that file and any -wal and -shm files next to it out of the folder, or replace them with a backup. The Subject creates a new database on the next start.`,
+      message: `The Subject database at ${dbPath} is damaged or is not a SQLite database, so The Subject cannot start. To recover, quit The Subject, then move that file and any -wal and -shm files next to it out of the folder, or replace them with a backup. The Subject creates a new database on the next start.`,
     }),
   });
 

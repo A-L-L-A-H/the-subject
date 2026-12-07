@@ -64,7 +64,7 @@ describe("Local Session Authentication", () => {
       token: "subject-local-session-token",
     };
     expect(mockRemoteConfig.token).not.toContain("clerk");
-    expect(mockRemoteConfig.token).not.toContain("t3-");
+    expect(mockRemoteConfig.token).not.toContain("thesubject-");
 
     const mockMcpOAuthToken = {
       iss: "thesubject",

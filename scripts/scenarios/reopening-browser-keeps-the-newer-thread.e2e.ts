@@ -19,10 +19,10 @@ declare global {
 test(
   "A browser tab finishing its reopen leaves the newer conversation on screen",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const owner = await t3.thread({ project, title: "Browser owner", messages: ["first"] });
-    await t3.thread({
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const owner = await thesubject.thread({ project, title: "Browser owner", messages: ["first"] });
+    await thesubject.thread({
       project,
       title: "Newer conversation",
       messages: ["Stay in this conversation"],
@@ -73,7 +73,7 @@ test(
       };
     });
 
-    await t3.open(owner);
+    await thesubject.open(owner);
     await screen.getByRole("button", "Toggle right panel").tap();
     await screen.getByRole("button", "Browser B").tap();
     await screen.getByRole("button", "Close Browser", { exact: true }).tap();

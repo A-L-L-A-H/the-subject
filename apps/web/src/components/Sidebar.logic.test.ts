@@ -1711,7 +1711,7 @@ describe("resolveSidebarRouteReveal", () => {
 describe("sidebarFolderExpansionKeys", () => {
   it("honors a collapse the legacy sidebar saved under a member's cwd", () => {
     const keys = sidebarFolderExpansionKeys({
-      projectKey: "github.com/pingdotgg/subjectcode",
+      projectKey: "github.com/A-L-L-A-H/the-subject",
       memberProjects: [
         { physicalProjectKey: "local:/code/subjectcode", workspaceRoot: "/code/subjectcode" },
       ],

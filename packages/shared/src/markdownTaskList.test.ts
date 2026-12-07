@@ -90,7 +90,7 @@ describe("markdownTaskMarkerOffset", () => {
 
     const similar = "- [ ] Similar\n\n```text\nseparator\n```\n\n- [ ] Similar<br>different\n";
     for (const label of [
-      "Similar [docs](https://github.com/pingdotgg/subjectcode)",
+      "Similar [docs](https://github.com/A-L-L-A-H/the-subject)",
       "Similar $x$",
     ]) {
       const attachment = similar.replace("Similar<br>different", label);

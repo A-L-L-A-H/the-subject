@@ -6,11 +6,11 @@ import { test, WEB } from "./t3.ts";
 test(
   "A repository lookup stays dismissed after going Back",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const thread = await t3.thread({ project, title: "Current work", messages: ["Start"] });
+  async ({ thesubject, app, browser, screen }) => {
+    const project = await thesubject.project("demo");
+    const thread = await thesubject.thread({ project, title: "Current work", messages: ["Start"] });
 
-    await t3.open(thread);
+    await thesubject.open(thread);
     await screen.getByText("Start", { exact: true }).waitFor({ timeout: 30_000 });
     await browser.evaluate(() => {
       const send = WebSocket.prototype.send;
