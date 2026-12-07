@@ -67,7 +67,7 @@ function useSampleContent() {
     title,
     titleClassName: "text-base font-thesubject-medium text-foreground",
     project: {
-      title: "t3code",
+      title: "The Subject",
       projectIcon: { kind: "monogram", text: "T3", color: "blue" },
       workspaceRoot: null,
       faviconPath: null,

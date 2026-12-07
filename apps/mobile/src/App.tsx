@@ -142,8 +142,8 @@ const appLinking = {
   prefixes: [
     Linking.createURL("/"),
     "thesubject://",
-    "t3code-dev://",
-    "t3code-preview://",
+    "thesubject-dev://",
+    "thesubject-preview://",
     DEFAULT_HOSTED_APP_URL,
   ],
   config: { initialRouteName: "Home" },

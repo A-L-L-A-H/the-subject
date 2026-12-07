@@ -139,10 +139,12 @@
           "ember",
           "iris",
           "thesubject-chat-dark",
-          "thesubject-grove",
-          "thesubject-ocean",
-          "thesubject-ember",
-          "thesubject-iris",
+          "t3-chat",
+          "t3-chat-dark",
+          "t3-grove",
+          "t3-ocean",
+          "t3-ember",
+          "t3-iris",
         ];
         const setThemeColor = (color) => {
           for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
@@ -227,8 +229,15 @@
             "thesubject-ocean": "ocean",
             "thesubject-ember": "ember",
             "thesubject-iris": "iris",
+            "t3-chat-dark": "thesubject-chat",
+            "t3-chat": "thesubject-chat",
+            "t3-grove": "grove",
+            "t3-ocean": "ocean",
+            "t3-ember": "ember",
+            "t3-iris": "iris",
           };
-          const isLegacyT3ChatDark = storedTheme === "thesubject-chat-dark";
+          const isLegacyT3ChatDark =
+            storedTheme === "thesubject-chat-dark" || storedTheme === "t3-chat-dark";
           const themeId =
             storedTheme === null ? "" : (LEGACY_THEME_IDS[storedTheme] ?? storedTheme);
           const legacyMode = isLegacyT3ChatDark ? "dark" : null;

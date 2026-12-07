@@ -170,7 +170,7 @@ if (-not $version) {
   $version = $tag.Substring(1)
 }
 if ($version -match '-preview\.') {
-  Write-Warning "t3 $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set THESUBJECT_CHANNEL=stable (the default) for a supported build."
+  Write-Warning "thesubject $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set THESUBJECT_CHANNEL=stable (the default) for a supported build."
   if ($channel -ne "preview" -and -not $env:THESUBJECT_VERSION) {
     Fail "refusing a preview build that was not explicitly requested"
   }

@@ -20,17 +20,17 @@ set -eu
 repo="A-L-L-A-H/the-subject"
 base_url="${THESUBJECT_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 thesubject_home="${THESUBJECT_HOME:-$HOME/.subject}"
-case "$t3_home" in
+case "$thesubject_home" in
   /*) ;;
   *)
     # Preserve cwd's trailing newlines; trim only pwd's newline and the sentinel.
     t3_cwd="$(pwd -P && printf .)"
-    t3_home="${t3_cwd%??}/$t3_home"
+    thesubject_home="${t3_cwd%??}/$thesubject_home"
     ;;
 esac
 bin_dir="${THESUBJECT_INSTALL_BIN_DIR:-$HOME/.local/bin}"
 # Trailing slashes would put `//` in the paths the thesubject command guard compares.
-while [ "${t3_home%/}" != "$t3_home" ] && [ "$t3_home" != / ]; do t3_home="${t3_home%/}"; done
+while [ "${thesubject_home%/}" != "$thesubject_home" ] && [ "$thesubject_home" != / ]; do thesubject_home="${thesubject_home%/}"; done
 while [ "${bin_dir%/}" != "$bin_dir" ] && [ "$bin_dir" != / ]; do bin_dir="${bin_dir%/}"; done
 # Absolute, so the PATH hint never adds a folder that changes with the working directory.
 case "$bin_dir" in /*) ;; *) bin_dir="$PWD/$bin_dir" ;; esac

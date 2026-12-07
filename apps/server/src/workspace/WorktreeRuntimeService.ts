@@ -170,7 +170,11 @@ const make = Effect.gen(function* () {
 
   const checkProtectedPath = (targetPath: string) => {
     const norm = targetPath.replace(/\\/g, "/").toLowerCase();
-    if (norm.includes(".t3/userdata") || norm.includes(auditDirNorm)) {
+    if (
+      norm.includes(".t3/userdata") ||
+      norm.includes(".subject/userdata") ||
+      norm.includes(auditDirNorm)
+    ) {
       return Effect.fail(new WorktreeProtectedPathError({ path: targetPath }));
     }
     return Effect.void;

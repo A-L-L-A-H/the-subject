@@ -51,7 +51,7 @@ export const THEME_APPEARANCE_MODE_STORAGE_KEY = "subjectcode:theme-appearance-m
 export const THEME_HALVES_STORAGE_KEY = "subjectcode:theme-halves:v1";
 export const ENVIRONMENT_THEMES_STORAGE_KEY = "subjectcode:environment-themes:v1";
 
-const LEGACY_T3_CHAT_DARK_THEME_ID = "thesubject-chat-dark";
+const LEGACY_T3_CHAT_DARK_THEME_ID = "t3-chat-dark";
 
 export const ThemePreference = Schema.String;
 export type ThemePreference = typeof ThemePreference.Type;
@@ -408,10 +408,13 @@ export function subscribeToCustomThemes(listener: () => void): () => void {
 
 const LEGACY_THEME_ID_ALIASES: Readonly<Record<string, string>> = {
   [LEGACY_T3_CHAT_DARK_THEME_ID]: T3_CHAT_THEME_ID,
-  "thesubject-grove": GROVE_THEME_ID,
-  "thesubject-ocean": OCEAN_THEME_ID,
-  "thesubject-ember": EMBER_THEME_ID,
-  "thesubject-iris": IRIS_THEME_ID,
+  // Pre-rebrand ids, kept so stored themes keep resolving.
+  "t3-chat": T3_CHAT_THEME_ID,
+  "t3-grove": GROVE_THEME_ID,
+  "t3-ocean": OCEAN_THEME_ID,
+  "t3-ember": EMBER_THEME_ID,
+  "t3-iris": IRIS_THEME_ID,
+  "thesubject-chat-dark": T3_CHAT_THEME_ID,
 };
 
 function normalizeThemeId(themeId: string): string {
@@ -429,7 +432,7 @@ function themeIdFromPreference(theme: ThemePreference): string {
 }
 
 function legacyThemeMode(theme: ThemePreference): ThemeAppearance | null {
-  return theme === LEGACY_T3_CHAT_DARK_THEME_ID ? "dark" : null;
+  return theme === LEGACY_T3_CHAT_DARK_THEME_ID || theme === "thesubject-chat-dark" ? "dark" : null;
 }
 
 export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors {
