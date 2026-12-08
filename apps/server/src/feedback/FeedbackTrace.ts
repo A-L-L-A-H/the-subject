@@ -38,7 +38,7 @@ const toolName = (
   if (item.type !== "dynamic_tool") return item.type;
   const name = item.toolName ?? "";
   const thesubject = resolveT3ToolName(name, t3Tools);
-  if (t3 !== undefined) return thesubject;
+  if (thesubject !== undefined) return thesubject;
   return namesBuiltIns &&
     item.toolSource?.kind !== "integration" &&
     !/^mcp/iu.test(name) &&
