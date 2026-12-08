@@ -100,7 +100,8 @@ export const resolveServerInstallation = Effect.gen(function* () {
       baseDir: linked[1] || "/",
     } satisfies ServerInstallation;
   }
-  const match = /^(.*)\/lib\/node_modules\/thesubject\/(?:dist\/bin\.mjs|bin\/thesubject\.mjs)$/.exec(entry);
+  const match =
+    /^(.*)\/lib\/node_modules\/thesubject\/(?:dist\/bin\.mjs|bin\/thesubject\.mjs)$/.exec(entry);
   if (!match) {
     const runner = detectCliRunner(entry);
     return runner === null
