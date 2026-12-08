@@ -724,7 +724,7 @@ it("rebuilds the template from this checkout and sends a child T3's task prompt"
   });
   assert.notInclude(String(child.system[2]?.text), "mcp__subject-code__watch_pull_request");
   assert.notInclude(
-    child.t3.map((tool) => tool.name),
+    child.thesubject.map((tool) => tool.name),
     "mcp__subject-code__unwatch_pull_request",
   );
   const reminders = buildMessages(makeSample(childCase, base))[0]?.content.map((b) => b.text);
@@ -745,11 +745,11 @@ it("lists link tools only while a case turns the beta on, and sends chips as T3 
     links: true,
   });
   assert.notInclude(
-    off.t3.map((tool) => tool.name),
+    off.thesubject.map((tool) => tool.name),
     "mcp__subject-code__t3_environment_link",
   );
   assert.include(
-    on.t3.map((tool) => tool.name),
+    on.thesubject.map((tool) => tool.name),
     "mcp__subject-code__t3_environment_link",
   );
 
@@ -1512,7 +1512,7 @@ it.effect("the raw arm drops T3's forge tools and text; both arms meet T3's refu
       keepUserInstructions: false,
       arm: "raw",
     });
-    const names = (base: typeof tools) => base.t3.map((tool) => tool.name);
+    const names = (base: typeof tools) => base.thesubject.map((tool) => tool.name);
     assert.include(names(tools), "mcp__subject-code__pull_request_read");
     assert.notInclude(names(raw), "mcp__subject-code__pull_request_read");
     assert.notInclude(names(raw), "mcp__subject-code__link_issue");
